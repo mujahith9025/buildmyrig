@@ -782,7 +782,7 @@ export function PcBuilderWorkspace({
 
       {/* Main Responsive Split: Left Component Slots / Right Overview */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-8">
+        <div className="min-w-0 space-y-4 lg:col-span-8">
           <h2 className="font-display text-lg font-bold">Core PC Components</h2>
           {coreCategories.length === 0 ? (
             <Card>
@@ -801,15 +801,15 @@ export function PcBuilderWorkspace({
                 type="button"
                 variant="outline"
                 onClick={() => setOptionalExpanded((v) => !v)}
-                className="flex min-h-11 w-full justify-between"
+                className="flex h-auto min-h-11 w-full justify-between py-2.5 text-left whitespace-normal"
               >
-                <span>
+                <span className="min-w-0 pr-2">
                   Optional Hardware &amp; Peripherals ({optionalCategories.length} categories)
                 </span>
                 {optionalExpanded ? (
-                  <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                  <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                  <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
               </Button>
               {optionalExpanded ? (

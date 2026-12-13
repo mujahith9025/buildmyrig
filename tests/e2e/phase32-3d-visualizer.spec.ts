@@ -41,6 +41,9 @@ test.describe("BuildMyRig Phase 32 Interactive 3D PC Builder & Cabinet Visualiza
     await fallbackBtn.click();
     await expect(page.getByText(/2D Schematic Fallback View Active/i)).toBeVisible();
 
+    // Wait for button variant transition-colors duration-150 to settle before contrast check
+    await page.waitForTimeout(250);
+
     // Verify Return to 2D Builder navigation stays functional
     await expect(page.getByRole("link", { name: /Return to 2D Builder/i })).toBeVisible();
 
