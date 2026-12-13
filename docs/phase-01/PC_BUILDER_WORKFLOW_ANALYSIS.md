@@ -1,0 +1,43 @@
+# Phase 01 – PC Builder Workflow Analysis
+
+**Audit Date:** 2026-12-11  
+**Sources:** `03_ux_analysis/CUSTOM_PC_CUSTOMER_JOURNEY.md`, `PREBUILT_CUSTOMER_JOURNEY.md`, `04_functionality/CUSTOM_PC_BUILDER.md`, `PREBUILT_PC_FUNCTIONALITY.md`, `PSU_CALCULATOR.md`, `07_backend_analysis/PC_BUILDER_BUSINESS_LOGIC.md`, `PSU_CALCULATION_LOGIC.md`, `12_reconstruction/KNOWN_LIMITATIONS_AND_UNKNOWNS.md`
+
+---
+
+## 1. Overview: NukePC's Four Split Builder Surfaces
+
+Unlike a unified custom PC configurator, NukePC separates PC configuration across **four distinct flows** (`A`/`B`/`D` verification noted per flow):
+
+1. **Consultative Enquiry Wizard (`/enquiry`)** — Captures intent (`Purpose`, `Budget`, `Timeline`, `Mobile OTP`) with **no hardware picker**.
+2. **Prebuilt Semi-Custom Configurator (`/prebuild/[slug]`)** — Fixed base CPU/GPU/Mobo/PSU; allows swapping **RAM, Primary Storage, Secondary Storage, and Cabinet**.
+3. **PSU Wattage & Component Calculator (`/power-supply-calculator`)** — Rich `597` CPU / `276` GPU hardware picker + compatibility rules + wattage/UPS math, but **disconnected from `/enquiry` and `/quote`**.
+4. **Authenticated Quote & Saved Configurations (`/quote`, `/quote/my-configurations`)** — Auth-gated workspace (`unk_7995e7...`); Redux `quote` slice & API calls verified in JS, UI visually unverified.
+
+---
+
+## 2. Step-by-Step Workflow Breakdown (11 Required Dimensions)
+
+| Workflow Dimension | `/enquiry` (Lead Wizard) | `/prebuild/[slug]` (Customizer) | `/power-supply-calculator` (PSU Tool) | `/quote` & `/quote/my-configurations` (Auth Builder) |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. How Users Start** | Hero `Build Now ↗` → `#get-quote`, 6 Use-Case cards (`/enquiry?purpose=...&src=home`), Mobile `+ BUILD NOW`, or PSU `Build Now` (`/enquiry?src=psu`). | `/prebuild` grid, `/` Sec 4 carousel, or PSU card `Buy` button. | Footer `Explore → PSU Calculator`, blog links, or `Check power` on a Popular Build preset. | Header `My Configurations` / Mobile `My Config` (redirects guests to `/sign-in` via `prevRoute`). |
+| **2. Component Categorization** | **No parts.** Uses 6 top-level purposes (16 sub-workloads in JS enum `15102`), 4 preset budgets + `CUSTOM`, 5 timelines. | `6` hardware spec cards (`Processor`, `Motherboard`, `RAM`, `Storage 1`, `Case`, `SMPS`); only `RAM`, `Primary SSD`, `Secondary HDD`, `Case` are editable. | `Processor` (`597` CPUs), `Graphics card` (`276` GPUs), `Memory` (`15`), `Storage` (`39`), `Motherboard and cooling` (`5×7`), `Fans and extras` (`8` + `15W` fixed). | Redux `quote` slice (`purpose`, `category`, `budget`, `primaryStorage`, `secondaryStorage`, `components[]`, `graphicsMemory`). |
+| **3. How Users Select Components** | Radio card taps (`Step 1` Purpose → `Step 2` Budget → `Step 3` Timeline). | Master `Customize this build` switch (`role="switch"`) unlocks option chip radios (`8GB/16GB`, `1x/2x`, `240GB/500GB/1TB`, `None/2TB`). | Brand filter pills (`All/AMD/Intel/NVIDIA`) + searchable combobox + manual watts (`1–1000W`) + accordion dropdowns + qty steppers. | Driven by Redux `quote` actions (`setComponents`, `setPrimaryStorage`, etc.); exact DOM UI is **Unknown (`unk_7995e7...`)**. |
+| **4. Selected Components Display** | Requirements summary on confirmation (`Use`, `Budget`, `Buying`). | Highlighted orange active chip + 6 fixed spec cards + `Included in this build` 4-col grid when `Customize` is OFF. | Selected CPU/GPU shown in combobox input; accordion headers show live wattage badge (e.g., `12 W`, `64 W`); animated SVG chassis + right summary panel. | Saved quote tier cards (`core`, `balanced`, `pro`) + part list inferred from JS/DB specs (`B`/`C`). |
+| **5. Replace Components** | `Back` button edits prior steps before OTP submit; post-submit edits require talking to consultant on phone. | Tapping another chip calls `<ConfigLink>` URL query change (`?ramStorageOption=...&ramStorageSticks=...`) and triggers server price recalc. | Selecting a new CPU/GPU/part immediately recalculates `Kf()` wattage; CPU change triggers DDR auto-migration `h(ram, cpu)`. | Edit/update inferred via `/user/enquiries` & quote state (`C`/`D`). |
+| **6. Remove Components** | N/A (single-choice radios). | Toggling `Customize` switch OFF shows spinner (`isResetting`), resets query params to base URL, and collapses options (`grid-rows-[0fr]` + `inert`). | Clear `×` button in CPU/GPU combobox, `None` / `0` qty in accordions, or `Start over` reset. | `DELETE /user/enquiries/bulk-delete` verified in JS (`B`). |
+| **7. Progress Display** | Sticky top `role="progressbar"` (`Step 1 of 3` `33%` → `67%` → `100%`, or `2` steps when `?purpose=` pre-selected). | `"Updating price…"` (`aria-busy`) spinner on `Add to Cart →` during Next.js RSC transition. | Instantaneous rAF animated wattage counter (`400ms`), segmented power bar, and `"Preparing..." → "Downloaded ✓"` PDF button. | `PENDING` / `SUBMITTED` / `Quotation Ready` (`24–48hr` badge) / `Expired` / `Closed` statuses in chunk `15102` (`B`). |
+| **8. Compatibility Communication** | None (deferred to human consultant). | Pre-validated combinations only (invalid combos not offered). | Inline alerts for: `board.socket !== cpu.socket`, DDR mismatch + auto-migration, `cpu.igpu === false` with `0` GPU (`display warning`), `> 2000 W`, `> 3000 VA`. | **Unknown** in UI (`D`). *(Physical case/GPU length/cooler height checks are `[Proposed]` in Phase 12, not verified in live NukePC JS.)* |
+| **9. How Configurations Are Saved** | Not saved anonymously; persisted server-side only after SMS OTP verification (`NUKE-ENQ-...`). | `localStorage["nukepc.prebuild.customize"]` (`on`/`off`) + `localStorage.prevRoute` (preserving query params across `/sign-in` redirect). | Auto-saved in `localStorage["psu-calculator:build"]` + shareable `#b=<Base64URL>` state hash + client-side PDF download. | Persisted server-side for logged-in users (`POST /user/enquiries` after `69563` profile/mobile verification) (`B`). |
+| **10. How Users Review Configurations** | Summary card shown after OTP submit (`Copy enquiry number`, Use, Budget, Buying). | Right Buy Box (`MRP`, `You pay`, `Save ₹...`) + `Tech specs` + `About This Build` + `Estimated Benchmarks`. | Right sticky telemetry panel (`RECOMMENDED W`, `FULL LOAD W`, `12 V` Amps, EPS pins, Efficiency, UPS VA, TNPDCL monthly bill). | `/quote/my-configurations/{quotationId}` detail view (`B` in JS / `D` visually). |
+| **11. How Enquiries Are Generated** | Final `Next` → Contact Modal (`name`, `email`, `mobile`, honeypot) → 6-digit SMS OTP (`/ad-leads/otp/send` → `/ad-leads/submit`) + 24h mobile dedup; OR WhatsApp `wa.me` pre-filled starter. | Does **not** generate enquiry; pushes directly to `/cart` (`Add to Cart →` → `/sign-in` if guest). | `Build Now` navigates to `/enquiry?src=psu` **without** transferring selected CPU/GPU/RAM/PSU parts. | `POST /user/enquiries` (injecting `graphicsMemory` only when `purpose === "ai-workstation"`). |
+
+---
+
+## 3. Workflow Gaps & Insufficiently Documented Areas (Must Address in BuildMyRig)
+
+1. **No Public Part-by-Part Custom PC Builder Observed (`unk_7995e7...`):** Because `/quote` and `/quote/my-configurations` are behind login, how NukePC's authenticated configurator renders category tabs or part cards is **Unknown** (`D`). BuildMyRig must design a clean, mobile-first unified Custom PC Builder from first principles rather than relying on NukePC's split `/enquiry` + `/power-supply-calculator` pattern.
+2. **Broken Handoff Between PSU Calculator & Enquiry:** NukePC loses all selected parts when clicking `Build Now` from `/power-supply-calculator`. BuildMyRig will integrate PSU wattage & compatibility checking **directly inside the Custom PC Builder** so selected parts flow directly into Build Saving and Enquiry Submission.
+3. **Unverified Prebuilt Customization Price Delta:** Secondary SSR fetch for `?ramStorageOption=...` timed out in Phase 4 (`B`). In BuildMyRig, customer UI hides all prices anyway, while shop-specific availability checks must resolve cleanly via fast API/state updates.
+4. **No Physical Clearance Validation in NukePC JS:** NukePC's client engine checks socket, DDR generation, iGPU presence, and wattage/makerMin PSU (`A`), whereas case form-factor, GPU length (`mm`), CPU cooler height (`mm`), RAM stick count (`<= ramSlots`), and storage M.2/SATA slot limits are **proposed/unverified** (`C`/`D`) and must be explicitly built into BuildMyRig's compatibility engine.
+5. **No Multi-Shop Context:** NukePC assumes a single seller's catalog. BuildMyRig requires **shop selection first (or shop-aware availability badges)** so every component slot reflects that shop's real inventory and active/approved status.

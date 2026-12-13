@@ -1,0 +1,7 @@
+# BuildMyRig – Responsive & Accessibility Defect Register
+
+| Defect ID | Severity | Location / File(s) | Description | Correction Applied | Verification | Status |
+|---|---|---|---|---|---|---|
+| `DEF-38-001` | **Serious (WCAG 4.1.2)** | `/visualizer` (`src/components/three/pc-3d-canvas.tsx`) | Axe WCAG 2.2 AA flagged `aria-prohibited-attr`: `aria-label` was placed on `<div data-testid="three-canvas-stage">` without a valid ARIA role. | Added `role="region"` to the interactive 3D viewport wrapper div. | Re-ran `A11Y-WCAG22-01` -> `0` critical/serious violations across all routes. | **Fixed** |
+| `MOB-001` | **Medium (Touch Target)** | `global-search-bar.tsx`, `public-catalogue-client.tsx`, `pc-builder-workspace.tsx`, `pc-3d-visualizer.tsx`, `shop-public-reviews.tsx` | Mobile filter chips, search icon trigger, 3D mode/zoom/reset controls, and rating filter rows used `min-h-8` / `min-h-9` / `h-10` (`32px`–`40px`). | Upgraded triggers & primary interactive chips to `min-h-11` (`44px`), and histogram bars to `min-h-10` (`40px`). | Re-verified `0` overflow across all 14 viewports (`320px`–`1920px`). | **Fixed** |
+| `MOB-002` | **Medium (Shop Mobile Comfort)** | `shop-enquiry-inbox-client.tsx`, `shop-enquiry-detail-client.tsx`, `my-enquiries-client.tsx` | Status filter pills, retry action, copy/reopen buttons, and internal note edit/delete buttons overrode `Button` height down to `h-8` / `min-h-9`. | Upgraded controls to `min-h-10`–`min-h-11`. | `typecheck`, `lint`, `build`, and Vitest (`115/115`) passed cleanly. | **Fixed** |

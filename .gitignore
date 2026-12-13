@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js / Build
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment Secrets (Never commit real keys)
+.env
+.env*.local
+!.env.example
+
+# Testing & Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+npm-debug.log*
+*.log
