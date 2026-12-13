@@ -4,8 +4,7 @@
 -- =============================================================================
 
 CREATE INDEX IF NOT EXISTS idx_profiles_role_status_created
-  ON public.profiles (role, account_status, created_at DESC)
-  WHERE deleted_at IS NULL;
+  ON public.profiles (role, account_status, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_shops_approval_active_created
   ON public.shops (approval_status, is_active, created_at DESC)

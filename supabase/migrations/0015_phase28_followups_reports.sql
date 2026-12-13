@@ -65,7 +65,7 @@ CREATE POLICY enquiry_follow_ups_shop_select ON public.enquiry_follow_ups
   FOR SELECT
   TO authenticated
   USING (
-    public.is_shop_member(shop_id)
+    public.is_approved_shop_member(shop_id)
     OR public.is_super_admin()
   );
 
