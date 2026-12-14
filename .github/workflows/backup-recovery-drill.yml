@@ -1,0 +1,157 @@
+name: BuildMyRig Backup & Restore Recovery Drill
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - staging
+    paths:
+      - ".github/workflows/backup-recovery-drill.yml"
+
+concurrency:
+  group: backup-drill-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pg_dump_restore_drill:
+    name: Non-Destructive pg_dump -> pg_restore Recovery Drill (Postgres 17)
+    runs-on: ubuntu-24.04
+    services:
+      ephemeral_postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ephemeral_drill_password
+          POSTGRES_DB: restore_drill
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d restore_drill"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Resolve Production Supabase session pooler endpoint & dump via pg_dump (Postgres 17)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          TARGET_REF: lcaavwhxeggboivzkhni
+        run: |
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ] || [ -z "${SUPABASE_DB_PASSWORD:-}" ]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD secrets are required."
+            exit 1
+          fi
+
+          POOLER_JSON="$(curl -fsSL -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" "https://api.supabase.com/v1/projects/${TARGET_REF}/config/database/pooler")"
+          SESSION_HOST="$(printf '%s' "$POOLER_JSON" | node -e '
+            const items = JSON.parse(require("fs").readFileSync(0, "utf8"));
+            const session = items.find((i) => i.pool_mode === "session") || items[0];
+            if (!session?.db_host) process.exit(1);
+            process.stdout.write(session.db_host);
+          ')"
+          SESSION_USER="$(printf '%s' "$POOLER_JSON" | node -e '
+            const items = JSON.parse(require("fs").readFileSync(0, "utf8"));
+            const session = items.find((i) => i.pool_mode === "session") || items[0];
+            process.stdout.write(session.db_user || `postgres.${process.env.TARGET_REF}`);
+          ')"
+          SESSION_DB="$(printf '%s' "$POOLER_JSON" | node -e '
+            const items = JSON.parse(require("fs").readFileSync(0, "utf8"));
+            const session = items.find((i) => i.pool_mode === "session") || items[0];
+            process.stdout.write(session.db_name || "postgres");
+          ')"
+          echo "Resolved IPv4 session pooler host for ${TARGET_REF}: ${SESSION_HOST}:5432 (db=${SESSION_DB})"
+
+          mkdir -p /tmp/bmr-drill
+          docker run --rm --network host \
+            -e PGPASSWORD="${SUPABASE_DB_PASSWORD}" \
+            -v /tmp/bmr-drill:/drill \
+            postgres:17 \
+            bash -euo pipefail -c "
+              psql --host=\"${SESSION_HOST}\" --port=5432 --username=\"${SESSION_USER}\" --dbname=\"${SESSION_DB}\" -Atc 'SELECT id FROM auth.users' > /drill/auth_user_ids.txt
+              pg_dump \
+                --host=\"${SESSION_HOST}\" \
+                --port=5432 \
+                --username=\"${SESSION_USER}\" \
+                --dbname=\"${SESSION_DB}\" \
+                --format=custom \
+                --no-owner \
+                --no-privileges \
+                --schema=public \
+                --schema=supabase_migrations \
+                --file=/drill/prod_pre_release.dump
+            "
+
+          ls -lh /tmp/bmr-drill/prod_pre_release.dump
+
+      - name: Restore dump via pg_restore into ephemeral Postgres 17 & verify schema, RLS, and row counts
+        run: |
+          docker run --rm --network host \
+            -e PGPASSWORD="ephemeral_drill_password" \
+            -v /tmp/bmr-drill:/drill \
+            postgres:17 \
+            bash -euo pipefail -c '
+              psql -h 127.0.0.1 -p 55432 -U postgres -d restore_drill -v ON_ERROR_STOP=1 <<SQL
+                CREATE EXTENSION IF NOT EXISTS pgcrypto;
+                CREATE EXTENSION IF NOT EXISTS pg_trgm;
+                CREATE ROLE authenticated NOINHERIT;
+                CREATE ROLE anon NOINHERIT;
+                CREATE ROLE service_role NOINHERIT BYPASSRLS;
+                CREATE SCHEMA IF NOT EXISTS auth;
+                CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY);
+                CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS \$\$ SELECT NULL::uuid \$\$;
+                CREATE OR REPLACE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS \$\$ SELECT '\''anon'\''::text \$\$;
+                CREATE OR REPLACE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS \$\$ SELECT '\''{}'\''::jsonb \$\$;
+                CREATE SCHEMA IF NOT EXISTS storage;
+                CREATE TABLE IF NOT EXISTS storage.buckets (id text PRIMARY KEY, name text);
+          SQL
+
+              while IFS= read -r uid; do
+                [ -n "$uid" ] && psql -h 127.0.0.1 -p 55432 -U postgres -d restore_drill -v ON_ERROR_STOP=1 -c "INSERT INTO auth.users (id) VALUES ('\''${uid}'\''::uuid) ON CONFLICT DO NOTHING;"
+              done < /drill/auth_user_ids.txt
+
+              pg_restore \
+                --host=127.0.0.1 \
+                --port=55432 \
+                --username=postgres \
+                --dbname=restore_drill \
+                --no-owner \
+                --no-privileges \
+                --exit-on-error \
+                /drill/prod_pre_release.dump
+
+              psql -h 127.0.0.1 -p 55432 -U postgres -d restore_drill -v ON_ERROR_STOP=1 <<SQL
+                DO \$\$
+                DECLARE
+                  v_tables int;
+                  v_rls int;
+                  v_migrations int;
+                  v_categories int;
+                  v_profiles int;
+                BEGIN
+                  SELECT count(*), count(*) FILTER (WHERE rowsecurity)
+                    INTO v_tables, v_rls
+                    FROM pg_tables WHERE schemaname = '\''public'\'';
+                  SELECT count(*) INTO v_migrations FROM supabase_migrations.schema_migrations;
+                  SELECT count(*) INTO v_categories FROM public.component_categories;
+                  SELECT count(*) INTO v_profiles FROM public.profiles;
+
+                  RAISE NOTICE '\''Restored Verification -> tables=%, rls=%, migrations=%, categories=%, profiles=%'\'',
+                    v_tables, v_rls, v_migrations, v_categories, v_profiles;
+
+                  IF v_tables <> 28 OR v_rls <> 28 THEN
+                    RAISE EXCEPTION '\''RLS/Table count mismatch: tables=%, rls=%'\'', v_tables, v_rls;
+                  END IF;
+                  IF v_migrations < 21 THEN
+                    RAISE EXCEPTION '\''Expected >= 21 migrations, found %'\'', v_migrations;
+                  END IF;
+                  IF v_categories <> 19 THEN
+                    RAISE EXCEPTION '\''Expected 19 component categories, found %'\'', v_categories;
+                  END IF;
+                END \$\$;
+          SQL
+            '
+
+      - name: Securely delete ephemeral dump artifacts from runner
+        if: always()
+        run: rm -rf /tmp/bmr-drill
