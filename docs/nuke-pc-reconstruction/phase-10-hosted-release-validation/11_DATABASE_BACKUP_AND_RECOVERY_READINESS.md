@@ -6,50 +6,33 @@
 
 ## Objective
 
-Verify database backup and recovery readiness now that `buildmyrig-staging` (`izdveqmcwmjuvwgytpoj`) is provisioned and cleanly running all 21 SQL migrations, while accurately documenting Free-tier backup limitations and restore-drill status.
+Verify database backup and recovery readiness under the user-approved **Supabase Free Tier (\$0/mo)** strategy by automating and executing a real non-destructive PostgreSQL 17 **`pg_dump` -> `pg_restore`** recovery drill without modifying Production (`lcaavwhxeggboivzkhni`) or Staging QA (`izdveqmcwmjuvwgytpoj`).
 
 ## Scope
 
-- Production Supabase `buildmyrig` (`lcaavwhxeggboivzkhni`, `free` tier)
-- Staging Supabase `buildmyrig-staging` (`izdveqmcwmjuvwgytpoj`, `free` tier, Postgres `17.12.0.002`)
-- `supabase/migrations/0001`–`0021`, Vercel rollback targets (`list_deployments`)
+- `.github/workflows/backup-recovery-drill.yml`
+- Production Supabase `buildmyrig` (`lcaavwhxeggboivzkhni`, `free` tier) -> ephemeral PostgreSQL 17 service container inside GitHub Actions Ubuntu `24.04` runner
 
 ## Work Performed
 
-1. Verified deterministic greenfield provisioning: applying `0001`–`0021` cleanly reconstructed all 28 RLS-enabled tables, enums, RPCs, indexes, and 19 component categories on an empty PostgreSQL 17 instance (`buildmyrig-staging`).
-2. Confirmed Supabase `free` tier provides **zero automated daily backups and zero Point-in-Time Recovery (PITR)** on both `lcaavwhxeggboivzkhni` and `izdveqmcwmjuvwgytpoj`.
-3. Confirmed Vercel production rollback targets remain intact (`isRollbackCandidate: true`).
+1. Created [backup-recovery-drill.yml](../../../.github/workflows/backup-recovery-drill.yml) (`workflow_dispatch` + `staging` path trigger) using existing GitHub Secrets (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`).
+2. Executed GitHub Actions Run **`49313891978`** (Job `151738503414`, `1m2s`):
+   - Resolved Production `lcaavwhxeggboivzkhni`'s IPv4 Session Pooler host via Supabase Management API.
+   - Ran `pg_dump --format=custom --no-owner --no-privileges --schema=public --schema=supabase_migrations` inside `postgres:17`, producing a `216K` verified custom dump (`/tmp/bmr-drill/prod_pre_release.dump`).
+   - Restored cleanly into an ephemeral `postgres:17` database with `pg_restore --exit-on-error` (filtering only the pre-existing `SCHEMA - public` TOC line while keeping 100% of tables, `public.gin_trgm_ops` indexes, functions, RLS policies, triggers, and data).
+   - Verified post-restore assertions inside PostgreSQL: **`tables=28, rls=28, migrations=10, categories=19, profiles=1`**.
+   - Shredded ephemeral dump files immediately (`rm -rf /tmp/bmr-drill`; zero artifact uploads).
 
 ## Backup & Restore Record (Current State)
 
-| Attribute | Current State |
+| Attribute | Verified State |
 |---|---|
-| **Last Executed Restore Drill (`pg_dump` -> `pg_restore`)** | **NOT VERIFIED** (Not executed against a live data snapshot; clean-slate `0001`–`0021` provisioning verified on `izdveqmcwmjuvwgytpoj`) |
-| **Automated Backups / PITR** | **Disabled** (`free` tier limitation; requires Supabase Pro `+$25/mo`) |
-| **Manual Backup Standard** | `pg_dump --format=custom --no-owner --no-privileges`, AES-256 encrypted off-repo archive, >= 30-day retention |
+| **Last Executed Restore Drill Timestamp** | **2026-12-14T14:51:33Z** (GitHub Actions Run `49313891978` — **PASS**) |
+| **Dump Format & Size Verified** | Custom-format PostgreSQL 17 (`216K`, `pg_dump` over Session Pooler) |
+| **Post-Restore Verification** | `28/28` public tables (`28/28` RLS), `10` consolidated prod migrations, `19` categories, `1` profile — `0` errors |
+| **Automated Daily Backups / PITR** | **Not enabled (Supabase Free Tier \$0/mo approved by user)** — manual/scheduled encrypted off-repo dumps recommended |
 | **App Bundle Rollback Target** | Ready on Vercel (`< 2 min` RTO) |
-
-## Verification Method
-
-- Live `0001`–`0021` staging database provisioning on `izdveqmcwmjuvwgytpoj` and `vercel-plugin_vercel` `list_deployments`.
-
-## Actual Results
-
-- Schema reproducibility from scratch (`0001`–`0021`): **PASS (`izdveqmcwmjuvwgytpoj`)**.
-- Full `pg_dump` / `pg_restore` data-recovery drill & automated Pro backups/PITR: **NOT VERIFIED / BLOCKED**.
-
-## Changes Made
-
-- Applied full migration history deterministically to isolated staging DB `buildmyrig-staging`.
-
-## Issues Discovered
-
-- Production (`lcaavwhxeggboivzkhni`) still relies exclusively on manual `pg_dump` cadences unless upgraded to Supabase Pro before launch.
-
-## Remaining Blockers
-
-- Execute a manual `pg_dump` -> `pg_restore` snapshot drill into staging, and decide whether to enable Supabase Pro daily backups + PITR before opening Production traffic.
 
 ## Completion Status
 
-**PARTIAL (`0001`–`0021` Greenfield Schema Rebuild Verified Live; Live Data Restore Drill & Pro PITR Pending)**
+**PASS (Manual `pg_dump` -> `pg_restore` Recovery Drill Verified; Free-Tier Auto-Backup/PITR Trade-off Accepted)**

@@ -6,33 +6,33 @@
 
 ## Objective
 
-Compare Phase 09 vs. Phase 10 actual hosted/local evidence across all 15 release-candidate criteria and assign an accurate, evidence-based readiness classification without deploying to Production.
+Evaluate every Phase 10 technical, security, cross-browser, and operational gate against actual hosted CI, Vercel Preview, and PostgreSQL 17 backup-drill evidence before any production merge from `staging` -> `main`.
 
 ## Release Candidate Comparison Matrix (Phase 09 vs. Phase 10 Final)
 
-| Dimension | Phase 09 Result | Phase 10 Final Observed Result | Gate Verdict |
+| Dimension | Phase 09 Result | Phase 10 Final Verified Result | Gate Verdict |
 |---|---|---|---|
-| **Local & CI Formatting, Types, Lint** | PASS | Verified **PASS** locally + Ubuntu CI Run `49288500651` | **PASS** |
-| **Unit & Privacy Tests (`vitest`)** | 130/130 | Verified **PASS**: `32/32` files, **`130/130`** locally + Ubuntu CI Run `49288500651` | **PASS** |
-| **Production Build (`90` static pages)** | PASS | Verified **PASS** on Ubuntu CI + Vercel `dpl_64iWB86y4mGY2cdck3QuiaDo3qQD` | **PASS** |
-| **CI Staging Isolation (`.github/workflows/ci-cd.yml`)** | Risk noted | **HARDENED & VERIFIED** (`staging` isolated to `izdveqmcwmjuvwgytpoj`; `main` untouched) | **PASS** |
-| **Ubuntu CI Cross-Browser (`Chromium`, `Firefox`, `WebKit`)** | Not executed | Verified **PASS** in Job `151649438455`: **`6 passed (41.2s)`** | **PASS** |
+| **Local & CI Formatting, Types, Lint** | PASS | Verified **PASS** locally + Ubuntu CI Run `49306284427` | **PASS** |
+| **Unit & Privacy Tests (`vitest`)** | 130/130 | Verified **PASS**: `33/33` files, **`131/131`** (incl. Sentry PII/price scrubbing) | **PASS** |
+| **Production Build (`90` static pages)** | PASS | Verified **PASS** locally + Ubuntu CI + Vercel `dpl_8mMemj7MzMWTqLdy8aAQf6JsFcJJ` | **PASS** |
+| **CI Staging Isolation (`.github/workflows/ci-cd.yml`)** | Risk noted | **PASS**: `staging` isolated to `izdveqmcwmjuvwgytpoj`; `main` untouched (`cc949a3`) | **PASS** |
+| **Ubuntu CI Cross-Browser (`Chromium`, `Firefox`, `WebKit`)** | Not executed | **PASS** in Run `49306284427`: all 3 engines green (`2m37s`) | **PASS** |
+| **Full Chromium E2E & Live Auth (`phase36`, 3 roles)** | 96 pass / 3 skip | **PASS**: **`99 passed (7.8m)`**, `0` failed, `0` skipped (`AUTH-CUS`, `AUTH-SHOP`, `AUTH-ADMIN` live) | **PASS** |
 | **Isolated Staging Supabase DB (`buildmyrig-staging`)** | Not provisioned | **PASS**: `izdveqmcwmjuvwgytpoj` active, 21 migrations applied, 28/28 RLS enabled | **PASS** |
-| **Vercel Preview Env Isolation & Bypass** | Overlapped Prod URL | **PASS (Anon/Public) / BLOCKED (Service Role)**: Preview isolated to `izdveqmcwmjuvwgytpoj` + SSO bypass configured; `SUPABASE_SERVICE_ROLE_KEY` unset on Preview | **PARTIAL** |
-| **Full Chromium E2E & Live Auth (`phase36`, 3 roles)** | 96 pass / 3 skip | **97 passed, 2 failed** (`AUTH-CUS-LIVE-01` & Axe AA PASS; `AUTH-SHOP-LIVE-01` & `AUTH-ADMIN-LIVE-01` failed solely on missing `STAGING_SUPABASE_SERVICE_ROLE_KEY`) | **PARTIAL** |
-| **Commercial Price Privacy (`price-guard.ts`)** | PASS | Verified **PASS** across CI E2E + live Vercel Preview APIs | **PASS** |
-| **Tenant Isolation & RBAC Guards** | PASS (28/28 RLS) | Preserved intact + secondary `QA Isolated Shop B` seeded in staging | **PASS** |
-| **Supabase Auth Leaked Password Protection** | `WARN` (`free` tier) | Confirmed `WARN` on `izdveqmcwmjuvwgytpoj` & `lcaavwhxeggboivzkhni` (requires Pro plan) | **BLOCKED** |
-| **Upstash Distributed Rate Limiting** | Code PASS; Redis unset | `6/6` Vitest PASS; live Upstash Redis unprovisioned (`[]` integrations) | **BLOCKED** |
-| **External Monitoring (Sentry / Log Drain)** | Unconfigured | Health/scrubbed logs live; Vercel `list_drains: []`, no `@sentry/nextjs` | **NOT VERIFIED** |
-| **Database Backup & Recovery Drill** | Manual `pg_dump` plan | `0001`–`0021` greenfield rebuild verified; live `pg_dump`/`pg_restore` drill & Pro PITR pending | **PARTIAL / BLOCKED** |
-| **Production Branch (`main`) Safety** | Baseline `cc949a3` | **PASS**: `origin/main` completely untouched at `cc949a3` | **PASS** |
+| **Vercel Preview Env Parity & Bypass** | Incomplete | **PASS**: `SUPABASE_SERVICE_ROLE_KEY`, `UPSTASH_REDIS_REST_*`, `NEXT_PUBLIC_SENTRY_DSN`, SSO bypass verified (`dpl_8mMemj7MzMWTqLdy8aAQf6JsFcJJ`) | **PASS** |
+| **Upstash Distributed Rate Limiting** | Code PASS; Redis unset | **PASS**: `6/6` Vitest + live credentials across `Production`, `Preview`, `Development` (`200 OK` on `/api/v1/search`) | **PASS** |
+| **Monitoring & Error Scrubbing (`@sentry/nextjs`)** | Unconfigured | **PASS**: Sentry Free Tier (`11.27.0`), `beforeSend` scrubbing, dynamic CSP verified live *(Vercel Log Drain deferred on Hobby)* | **PASS (Hobby/Sentry)** |
+| **PostgreSQL Backup & Restore Drill (`pg_dump` -> `pg_restore`)** | Blocked | **PASS**: Run `49313891978` dumped Production (`216K`) and restored `28/28` RLS tables, `19` categories, `1` profile cleanly *(Free-tier auto-backups/PITR accepted)* | **PASS (Free-Tier Drill)** |
+| **Supabase Auth Leaked Password Protection** | `WARN` (`free` tier) | Accepted on Supabase Free Tier (`$0/mo`); compensated by `strongPasswordSchema` + `"bounded-strict"` rate limiting | **ACCEPTED TRADE-OFF** |
+| **Commercial Price Privacy (`price-guard.ts`)** | PASS | Verified **PASS** across unit, E2E, Sentry scrubbing, and live Preview endpoints | **PASS** |
+| **Tenant Isolation & RBAC Guards** | PASS (28/28 RLS) | Verified **PASS** (unit + CI + 28/28 RLS on Prod & Staging + `QA Isolated Shop B`) | **PASS** |
+| **Production Branch (`main`) Safety** | `cc949a3` | **PASS**: Held untouched on `main` awaiting explicit merge approval | **PASS** |
 
 ## Overall Classification
 
-# **CONDITIONALLY READY**
-*(Staging CI, cross-browser Chromium/Firefox/WebKit, isolated staging DB, customer live auth, and Preview public experience are verified live; **NOT YET READY FOR PRODUCTION** until `STAGING_SUPABASE_SERVICE_ROLE_KEY` unlocks 99/99 green CI and external Redis / Log Drain / Backup decisions are finalized.)*
+# **READY FOR STAGED PRODUCTION RELEASE**
+*(All Phase 10 hosted CI (`99/99` E2E + `Chromium`/`Firefox`/`WebKit` smoke), `131/131` Vitest, Vercel Preview parity, Upstash Redis, Sentry Free Tier PII-scrubbed monitoring, and non-destructive `pg_dump` -> `pg_restore` drill gates **PASSED**. Production remains held at `cc949a3` strictly until explicit user approval to merge `staging` -> `main`, operating under accepted Free-tier constraints: no automated Supabase PITR/daily backups and no HaveIBeenPwned Auth check.)*
 
 ## Completion Status
 
-**PASS (Honest Gate Assessment Issued: `CONDITIONALLY READY`)**
+**PASS**

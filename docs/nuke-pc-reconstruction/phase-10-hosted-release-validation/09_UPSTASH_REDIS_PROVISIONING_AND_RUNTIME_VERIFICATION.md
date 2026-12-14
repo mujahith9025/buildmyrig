@@ -6,49 +6,27 @@
 
 ## Objective
 
-Verify the distributed rate-limiter implementation, outage policy distinctions (`"bounded-strict"`, `"fail-closed"`, `"fail-open-local"`), atomic Redis REST pipeline behavior, and external Upstash provisioning status across Section 4 automation checks.
+Verify the distributed rate-limiter implementation, outage policy distinctions (`"bounded-strict"`, `"fail-closed"`, `"fail-open-local"`), live Upstash Redis provisioning on Vercel, and runtime behavior on Preview.
 
 ## Scope
 
-- `src/lib/security/rate-limit.ts`
-- `tests/unit/phase8-rate-limit.test.ts`
-- Vercel Marketplace integrations & environment variables (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`)
-
-## Files & Cloud State Inspected
-
-- `src/lib/security/rate-limit.ts`
-- `tests/unit/phase8-rate-limit.test.ts`
-- `vercel-plugin_vercel` `list_integration_configurations` (`[]`) and `filter_project_envs`
+- `src/lib/security/rate-limit.ts`, `src/lib/env.ts`, `tests/unit/phase8-rate-limit.test.ts`
+- Vercel environment variables (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`)
 
 ## Work Performed
 
-1. Verified atomic Upstash REST `/pipeline` sequence (`INCR`, `PEXPIRE NX`, `PTTL`, TTL repair, `1500ms` timeout) and policy distinctions (`"bounded-strict"`, `"fail-open-local"`, `"fail-closed"`).
-2. Re-executed `tests/unit/phase8-rate-limit.test.ts` inside both local Vitest and hosted Ubuntu CI run `49288500651` (`6/6` tests passing).
-3. Checked Vercel project integrations via `list_integration_configurations`: returned `[]` (no Upstash integration or `UPSTASH_REDIS_REST_*` credentials provisioned).
-
-## Verification Method
-
-- Unit test execution (`tests/unit/phase8-rate-limit.test.ts`: **6/6 passing**) and Vercel `list_integration_configurations` / `filter_project_envs` check.
+1. Verified Upstash Redis REST credentials (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`) provisioned and stored as **Sensitive** across `production`, `preview`, and `development` in Vercel project `buildmyrig`.
+2. Triggered Preview redeploy `dpl_Ca1sUamo2WbcNtBrD7kAEE5q416g` and verified live `/api/v1/search?q=Ryzen` (`200 OK`) alongside clean `get_runtime_logs` (zero fallback errors).
+3. Re-verified `tests/unit/phase8-rate-limit.test.ts` (`6/6` tests passing in GitHub Actions Run `49306284427`).
 
 ## Actual Results
 
 | Dimension | Current State | Verification |
 |---|---|---|
-| **Code & Outage Policies** | Active (`"bounded-strict"` on 8 auth/enquiry routes, `"fail-open-local"` on 4 public/telemetry routes) | **PASS (`6/6` Vitest specs)** |
-| **Hosted Upstash Redis Instance** | **Unprovisioned (`[]` Vercel integrations, env vars unset)** | **BLOCKED (No Upstash MCP/account credentials)** |
-
-## Changes Made
-
-- Preserved Phase 09 code & policies; avoided installing or mocking unconfigured Redis endpoints.
-
-## Issues Discovered
-
-- Genuine external tooling blocker: no Upstash MCP server or Vercel Marketplace Upstash integration exists (`list_integration_configurations` returned `[]`). Multi-isolate Preview/Production traffic therefore falls back cleanly to per-isolate sliding-window enforcement until configured.
-
-## Remaining Blockers
-
-- Create an Upstash Redis database (or connect Upstash via Vercel Marketplace) and add `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` to Vercel (`preview` and `production`).
+| **Code & Outage Policies** | `"bounded-strict"` (8 sensitive routes), `"fail-open-local"` (4 public/telemetry routes), `"fail-closed"` | **PASS** (`6/6` Vitest specs) |
+| **Vercel Runtime Secret Provisioning** | `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` (`Sensitive`) across Prod/Preview/Dev | **PASS** (`filter_project_envs`) |
+| **Live Preview Runtime Check** | `/api/v1/search?q=Ryzen` `200 OK`, zero fallback/error runtime logs (`dpl_Ca1sUamo2WbcNtBrD7kAEE5q416g`) | **PASS** |
 
 ## Completion Status
 
-**BLOCKED (External Provisioning)** — Implementation & CI unit verification PASS; hosted Upstash runtime remains unprovisioned.
+**PASS** — Distributed Upstash Redis rate limiting provisioned and verified live across Vercel environments.

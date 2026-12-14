@@ -6,46 +6,34 @@
 
 ## Objective
 
-Verify BuildMyRig's built-in scrubbed structured JSON logger, request correlation IDs, `/api/v1/health`, and Web Vitals endpoint alongside external Vercel Log Drain / Sentry integration status.
+Establish zero-cost error monitoring compatible with Vercel Hobby (\$0/mo) after confirming Vercel Log Drains require Vercel Pro/Enterprise, wire `@sentry/nextjs` with strict PII/commercial-price scrubbing, and verify CSP compliance on live Preview.
 
 ## Scope
 
-- `src/lib/logger.ts`, `src/app/api/v1/health/route.ts`, `src/app/api/v1/telemetry/vitals/route.ts`, Vercel `list_drains`
-
-## Cloud State & Endpoints Inspected
-
-- `vercel-plugin_vercel` `list_drains` (`drains: []`)
-- Live Preview `/api/v1/health` (`200 OK` on `dpl_64iWB86y4mGY2cdck3QuiaDo3qQD`)
+- `package.json` (`@sentry/nextjs@11.27.0`), `next.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`, `src/instrumentation.ts`, `src/instrumentation-client.ts`, `src/lib/observability/sentry-scrub.ts`, `src/app/global-error.tsx`, `src/lib/api/response.ts`
+- `tests/unit/phase10-sentry-scrub.test.ts`
 
 ## Work Performed
 
-1. Verified `GET /api/v1/health` on live Vercel Preview (`dpl_64iWB86y4mGY2cdck3QuiaDo3qQD`, commit `1065ff6`) returns `200 OK` with `requestId` correlation metadata and zero credential leaks.
-2. Verified `POST /api/v1/telemetry/vitals` schema validation and `"fail-open-local"` rate limiting (`tests/unit/phase8-telemetry.test.ts` `2/2` passing in CI run `49288500651`).
-3. Checked Vercel Log Drains (`list_drains`) and `package.json`: `drains: []`, no `@sentry/nextjs`, and no external collector endpoint/token supplied.
+1. Verified Vercel Hobby limitation directly (`Missing Prerequisites: Log Drains Pro / Enterprise` when attempting Axiom integration).
+2. Adopted User-Approved **Sentry Free Tier (Developer Plan)** inside org `mujahith` / project `buildmyrig`:
+   - Stored `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN` (`Sensitive`), `SENTRY_ORG=mujahith`, and `SENTRY_PROJECT=buildmyrig` across `production`, `preview`, and `development` in Vercel.
+   - Installed `@sentry/nextjs@11.27.0` (`0` npm audit vulnerabilities), configured server/edge/client initialization, `onRequestError`, `global-error.tsx`, and `withApiHandler` 500 capture.
+   - Added `scrubSentryEvent` (`beforeSend`) reusing `scrubRecord` to strip emails, phone/WhatsApp numbers, auth headers, cookies, DB credentials, and shop commercial prices (`purchase_price_paise`, `selling_price`, `margin`).
+   - Updated `next.config.ts` CSP dynamically (`resolveSentryIngestOrigin`) and wrapped with `withSentryConfig` (`@sentry/nextjs/config`).
 
 ## Verification Method
 
-- Live Preview HTTP fetch via `web_fetch_vercel_url`, CI unit tests (`phase8-telemetry.test.ts`), and `list_drains` MCP check.
+- Unit test (`tests/unit/phase10-sentry-scrub.test.ts`), `npm run typecheck`, `npm run lint`, `npm run build`, GitHub Actions Run `49306284427` (`131/131` Vitest, `99/99` Chromium E2E, `6/6` Cross-Browser), and live Preview `dpl_8mMemj7MzMWTqLdy8aAQf6JsFcJJ` `/api/v1/health` CSP header check.
 
 ## Actual Results
 
-| Observability Component | Status | Notes |
+| Monitoring Component | Status | Notes |
 |---|---|---|
-| Scrubbed JSON logger + `requestId` + `/api/v1/health` + RUM Vitals | **PASS** | Active in codebase and verified live on Preview |
-| Vercel Log Drain (`list_drains`) / Sentry (`@sentry/nextjs`) | **NOT VERIFIED / BLOCKED** | `drains: []`; requires external sink URL / DSN |
-
-## Changes Made
-
-- Zero unconfigured monitoring packages or dummy drains added.
-
-## Issues Discovered
-
-- Genuine external tooling blocker: attaching a Vercel Log Drain requires an external collector URL (e.g., Axiom or Better Stack) or Sentry DSN not yet provisioned by the user.
-
-## Remaining Blockers
-
-- Connect a Vercel Log Drain endpoint (or configure `@sentry/nextjs` + `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_AUTH_TOKEN`) prior to production launch.
+| Vercel Log Drain (`drains: []`) | **NOT APPLICABLE (Vercel Hobby)** | Requires Vercel Pro (\$20/mo/seat); deferred cleanly |
+| **Sentry Free Tier (`@sentry/nextjs@11.27.0`)** | **PASS** | Built, `beforeSend` scrubbing tested, CSP verified live (`https://o4512600291016704.ingest.us.sentry.io`) |
+| **Built-in Scrubbed JSON Logs + `/api/v1/health` + Web Vitals** | **PASS** | Preserved intact |
 
 ## Completion Status
 
-**NOT VERIFIED (Built-in Logging & Health PASS; External Log Drain / Sentry Unconfigured)**
+**PASS** — Sentry Free Tier telemetry and PII/price scrubbing active and verified on Preview (`dpl_8mMemj7MzMWTqLdy8aAQf6JsFcJJ`).
