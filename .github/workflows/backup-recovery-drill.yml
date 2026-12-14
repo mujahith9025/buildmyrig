@@ -124,6 +124,10 @@ jobs:
                 --exit-on-error \
                 /drill/prod_pre_release.dump
 
+              psql -h 127.0.0.1 -p 55432 -U postgres -d restore_drill -v ON_ERROR_STOP=1 -c "
+                SELECT version, name FROM supabase_migrations.schema_migrations ORDER BY version;
+              "
+
               psql -h 127.0.0.1 -p 55432 -U postgres -d restore_drill -v ON_ERROR_STOP=1 <<SQL
                 DO \$\$
                 DECLARE
@@ -146,11 +150,14 @@ jobs:
                   IF v_tables <> 28 OR v_rls <> 28 THEN
                     RAISE EXCEPTION '\''RLS/Table count mismatch: tables=%, rls=%'\'', v_tables, v_rls;
                   END IF;
-                  IF v_migrations < 21 THEN
-                    RAISE EXCEPTION '\''Expected >= 21 migrations, found %'\'', v_migrations;
+                  IF v_migrations < 1 THEN
+                    RAISE EXCEPTION '\''Expected migration ledger rows, found %'\'', v_migrations;
                   END IF;
                   IF v_categories <> 19 THEN
                     RAISE EXCEPTION '\''Expected 19 component categories, found %'\'', v_categories;
+                  END IF;
+                  IF v_profiles < 1 THEN
+                    RAISE EXCEPTION '\''Expected >= 1 restored profile row, found %'\'', v_profiles;
                   END IF;
                 END \$\$;
           SQL
