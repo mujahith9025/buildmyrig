@@ -72,8 +72,13 @@ jobs:
             fi
           elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
             if [ -n "${SUPABASE_ACCESS_TOKEN:-}" ] && [ -n "${SUPABASE_DB_PASSWORD:-}" ]; then
-              supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
-              supabase db push --include-all
+              npx --yes supabase@2.22.12 link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+              NEW_MIGRATIONS="$(find supabase/migrations -maxdepth 1 -name '*.sql' ! -name '00[01][0-9]_*' ! -name '002[01]_*' | sort)"
+              if [ -z "$NEW_MIGRATIONS" ] && npx --yes supabase@2.22.12 migration list --linked | grep -q "20261213051149"; then
+                echo "Production baseline schema (0001-0021 via consolidated 20261213051149) already applied; skipping redundant db push."
+              else
+                npx --yes supabase@2.22.12 db push --include-all
+              fi
             else
               echo "Skipping production supabase db push: configure SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD repository secrets."
             fi
@@ -87,7 +92,7 @@ jobs:
       - name: Build production bundle (Next.js)
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://staging.buildmyrig.in' }}
+          NEXT_PUBLIC_SITE_URL: ${{ github.ref == 'refs/heads/main' && (vars.NEXT_PUBLIC_SITE_URL || 'https://buildmyrig-six.vercel.app') || 'https://buildmyrig-git-staging-projects-f4ef.vercel.app' }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_URL || vars.NEXT_PUBLIC_STAGING_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_STAGING_SUPABASE_ANON_KEY }}
 
