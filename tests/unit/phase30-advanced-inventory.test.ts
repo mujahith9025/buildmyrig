@@ -118,16 +118,17 @@ function createMemorySupabase(state: MockState): SupabaseClient<Database> {
 
     const execute = async () => {
       const rows = state[table];
-      const now = new Date().toISOString();
 
       if (op === "insert" && payload) {
         const items = Array.isArray(payload) ? payload : [payload];
         const created = items.map((item) => {
           const obj = item as Record<string, unknown>;
+          const nextSeq = ++seq;
+          const monotonicNow = new Date(Date.now() + nextSeq * 1000).toISOString();
           const row: Record<string, unknown> = {
-            id: `99990000-0000-4000-8000-${String(++seq).padStart(12, "0")}`,
-            created_at: obj.created_at ?? now,
-            updated_at: obj.updated_at ?? now,
+            id: `99990000-0000-4000-8000-${String(nextSeq).padStart(12, "0")}`,
+            created_at: obj.created_at ?? monotonicNow,
+            updated_at: obj.updated_at ?? monotonicNow,
             ...obj,
           };
           if (table === "shop_components") {
