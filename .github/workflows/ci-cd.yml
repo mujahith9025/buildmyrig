@@ -64,21 +64,26 @@ jobs:
           ((github.ref == 'refs/heads/staging' && vars.SUPABASE_STAGING_PROJECT_REF != '') ||
            (github.ref == 'refs/heads/main' && vars.SUPABASE_PROJECT_REF != ''))
         run: |
-          TARGET_REF=""
           if [ "${{ github.ref }}" = "refs/heads/staging" ]; then
-            TARGET_REF="${{ vars.SUPABASE_STAGING_PROJECT_REF }}"
+            if [ -n "${STAGING_SUPABASE_ACCESS_TOKEN:-}" ] && [ -n "${STAGING_SUPABASE_DB_PASSWORD:-}" ]; then
+              SUPABASE_ACCESS_TOKEN="${STAGING_SUPABASE_ACCESS_TOKEN}" SUPABASE_DB_PASSWORD="${STAGING_SUPABASE_DB_PASSWORD}" supabase link --project-ref "${{ vars.SUPABASE_STAGING_PROJECT_REF }}"
+              SUPABASE_ACCESS_TOKEN="${STAGING_SUPABASE_ACCESS_TOKEN}" SUPABASE_DB_PASSWORD="${STAGING_SUPABASE_DB_PASSWORD}" supabase db push --include-all
+            else
+              echo "Skipping staging supabase db push: STAGING_SUPABASE_ACCESS_TOKEN / STAGING_SUPABASE_DB_PASSWORD not configured (staging schema already applied)."
+            fi
           elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            TARGET_REF="${{ vars.SUPABASE_PROJECT_REF }}"
-          fi
-          if [ -n "${TARGET_REF:-}" ] && [ -n "${SUPABASE_ACCESS_TOKEN:-}" ] && [ -n "${SUPABASE_DB_PASSWORD:-}" ]; then
-            supabase link --project-ref "${TARGET_REF}"
-            supabase db push --include-all
-          else
-            echo "Skipping supabase db push: target project ref or Supabase CLI secrets not configured."
+            if [ -n "${SUPABASE_ACCESS_TOKEN:-}" ] && [ -n "${SUPABASE_DB_PASSWORD:-}" ]; then
+              supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+              supabase db push --include-all
+            else
+              echo "Skipping production supabase db push: configure SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD repository secrets."
+            fi
           fi
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          STAGING_SUPABASE_ACCESS_TOKEN: ${{ secrets.STAGING_SUPABASE_ACCESS_TOKEN }}
+          STAGING_SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_SUPABASE_DB_PASSWORD }}
 
       - name: Build production bundle (Next.js)
         run: npm run build
