@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { AppError } from "@/lib/api/errors";
@@ -82,6 +83,13 @@ export function fail(
       { status: 400 },
     );
   }
+
+  Sentry.captureException(err, {
+    tags: {
+      requestId,
+      layer: "api_handler",
+    },
+  });
 
   logEvent("error", "Unhandled API error", {
     requestId,

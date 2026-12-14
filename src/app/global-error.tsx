@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 import { useEffect } from "react";
 
@@ -11,6 +12,11 @@ export default function GlobalApplicationError({
   reset: () => void;
 }) {
   useEffect(() => {
+    Sentry.captureException(error, {
+      tags: {
+        digest: error.digest ?? "none",
+      },
+    });
     console.error(
       JSON.stringify({
         event: "NEXT_GLOBAL_ERROR",

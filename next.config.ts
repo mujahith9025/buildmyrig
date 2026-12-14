@@ -1,4 +1,17 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
+
+function resolveSentryIngestOrigin(): string | null {
+  const rawDsn = process.env.NEXT_PUBLIC_SENTRY_DSN?.trim();
+  if (!rawDsn) {
+    return null;
+  }
+  try {
+    return new URL(rawDsn).origin;
+  } catch {
+    return null;
+  }
+}
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -20,13 +33,19 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
+    const sentryOrigin = resolveSentryIngestOrigin();
+    const connectSources = ["'self'", "https://*.supabase.co", "wss://*.supabase.co"];
+    if (sentryOrigin) {
+      connectSources.push(sentryOrigin);
+    }
+
     const cspValue = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://*.supabase.co",
       "font-src 'self' data:",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      `connect-src ${connectSources.join(" ")}`,
       "frame-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
@@ -77,4 +96,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG?.trim() || "mujahith",
+  project: process.env.SENTRY_PROJECT?.trim() || "buildmyrig",
+  authToken: process.env.SENTRY_AUTH_TOKEN?.trim(),
+  silent: !process.env.CI,
+  widenClientFileUpload: false,
+  sourcemaps: {
+    disable: !process.env.SENTRY_AUTH_TOKEN?.trim(),
+    deleteSourcemapsAfterUpload: true,
+  },
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+  },
+});
