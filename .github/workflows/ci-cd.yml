@@ -50,13 +50,12 @@ jobs:
         run: npm run test
 
       - name: Setup Supabase CLI for automated migrations (when target project ref configured)
-        if: >
-          github.event_name == 'push' &&
-          ((github.ref == 'refs/heads/staging' && vars.SUPABASE_STAGING_PROJECT_REF != '') ||
-           (github.ref == 'refs/heads/main' && vars.SUPABASE_PROJECT_REF != ''))
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SUPABASE_PROJECT_REF != ''
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: v2.22.12
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push pending Supabase migrations automatically (environment-isolated)
         if: >
@@ -66,8 +65,8 @@ jobs:
         run: |
           if [ "${{ github.ref }}" = "refs/heads/staging" ]; then
             if [ -n "${STAGING_SUPABASE_ACCESS_TOKEN:-}" ] && [ -n "${STAGING_SUPABASE_DB_PASSWORD:-}" ]; then
-              SUPABASE_ACCESS_TOKEN="${STAGING_SUPABASE_ACCESS_TOKEN}" SUPABASE_DB_PASSWORD="${STAGING_SUPABASE_DB_PASSWORD}" supabase link --project-ref "${{ vars.SUPABASE_STAGING_PROJECT_REF }}"
-              SUPABASE_ACCESS_TOKEN="${STAGING_SUPABASE_ACCESS_TOKEN}" SUPABASE_DB_PASSWORD="${STAGING_SUPABASE_DB_PASSWORD}" supabase db push --include-all
+              npx --yes supabase@2.22.12 link --project-ref "${{ vars.SUPABASE_STAGING_PROJECT_REF }}"
+              npx --yes supabase@2.22.12 db push --include-all
             else
               echo "Skipping staging supabase db push: STAGING_SUPABASE_ACCESS_TOKEN / STAGING_SUPABASE_DB_PASSWORD not configured (staging schema already applied)."
             fi
@@ -93,7 +92,9 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_STAGING_SUPABASE_ANON_KEY }}
 
       - name: Install Playwright Chromium browser
-        run: npx playwright install --with-deps chromium
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list* /etc/apt/sources.list.d/microsoft*.sources* || true
+          npx playwright install --with-deps chromium
 
       - name: Run Playwright E2E regression, security, mobile & reliability checks
         run: npm run test:e2e
@@ -141,7 +142,9 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_STAGING_SUPABASE_ANON_KEY }}
 
       - name: Install Playwright Chromium, Firefox & WebKit with OS deps
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list* /etc/apt/sources.list.d/microsoft*.sources* || true
+          npx playwright install --with-deps chromium firefox webkit
 
       - name: Execute cross-browser smoke suite (Chromium, Firefox, WebKit)
         run: npx playwright test -c playwright.cross-browser.config.ts --reporter=list
