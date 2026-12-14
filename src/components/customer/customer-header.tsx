@@ -1,19 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowUpRight, Bell, Menu, Plus, Search, Store, User } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
-  Bell,
-  Box,
-  Cpu,
-  FolderHeart,
-  GitCompare,
-  Menu,
-  MessageSquare,
-  Store,
-  User,
-} from "lucide-react";
-import { useState } from "react";
+  CUSTOMER_BUILDER_CTA,
+  CUSTOMER_DESKTOP_NAV_LINKS,
+  isNavItemActive,
+} from "@/components/customer/customer-nav-items";
 import { NotificationBell } from "@/components/customer/notification-bell";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { GlobalSearchBar } from "@/components/shared/global-search-bar";
@@ -29,57 +25,110 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-const HEADER_LINKS = [
-  { href: "/shops", label: "Shops", icon: Store },
-  { href: "/builder", label: "PC Builder", icon: Cpu },
-  { href: "/visualizer", label: "3D View", icon: Box },
-  { href: "/components", label: "Components", icon: Cpu },
-  { href: "/compare", label: "Compare", icon: GitCompare },
-  { href: "/my-builds", label: "My Builds", icon: FolderHeart },
-  { href: "/my-enquiries", label: "My Enquiries", icon: MessageSquare },
-];
+const GLASS_ICON_BTN =
+  "border-[rgb(250_247_245/0.22)] bg-[rgb(250_247_245/0.07)] text-[#faf7f5] hover:bg-[rgb(250_247_245/0.16)] hover:text-[#faf7f5] hover:border-[rgb(250_247_245/0.38)] rounded-full";
 
 export function CustomerHeader() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(window.scrollY > 24);
+    }
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const builderActive = isNavItemActive(pathname, CUSTOMER_BUILDER_CTA.href);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 md:h-16 lg:px-8">
-        <div className="flex min-w-0 items-center gap-2">
+    <header
+      className={cn(
+        "sticky top-0 z-40 w-full border-b transition-[background-color,box-shadow,border-color] duration-200",
+        scrolled
+          ? "border-[rgb(250_247_245/0.16)] bg-[rgb(11_11_11/0.94)] shadow-[var(--shadow-nav)] backdrop-blur-md"
+          : "border-[rgb(250_247_245/0.1)] bg-[#0b0b0b]/95 backdrop-blur-sm",
+      )}
+    >
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 min-[1100px]:h-[72px] min-[1280px]:px-8">
+        {/* Left Zone: Accessible Drawer Trigger (<1100px covering Mobile + Tablet) & Brand Wordmark */}
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
           <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
             <SheetTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="lg:hidden"
+                className={cn(
+                  "min-h-11 min-w-11 shrink-0 rounded-full border border-[rgb(250_247_245/0.2)] bg-[rgb(250_247_245/0.07)] text-[#faf7f5] hover:bg-[rgb(250_247_245/0.16)] hover:text-[#faf7f5] min-[1100px]:hidden",
+                )}
                 aria-label="Open navigation menu"
+                aria-expanded={drawerOpen}
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left">
-              <SheetHeader>
-                <SheetTitle>BuildMyRig Navigation</SheetTitle>
+            <SheetContent
+              side="left"
+              className="flex flex-col overflow-y-auto overscroll-contain border-border bg-surface text-foreground"
+            >
+              <SheetHeader className="border-b border-border pb-4 text-left">
+                <SheetTitle className="flex items-center gap-2">
+                  <Image
+                    src="/brand/buildmyrig-mark-color.svg"
+                    alt=""
+                    width={28}
+                    height={28}
+                    unoptimized
+                    aria-hidden="true"
+                    className="h-7 w-7 shrink-0"
+                  />
+                  <span>BuildMyRig Menu</span>
+                </SheetTitle>
                 <SheetDescription>
-                  Browse shops, configure custom PCs, and review saved enquiries.
+                  Explore verified local computer shops, browse compatible hardware, and build your
+                  custom PC.
                 </SheetDescription>
               </SheetHeader>
-              <nav aria-label="Mobile drawer navigation" className="mt-2 flex flex-col gap-1">
-                {HEADER_LINKS.map((item) => {
+
+              {/* Featured Build Now Drawer CTA */}
+              <div className="pt-1">
+                <Link
+                  href={CUSTOMER_BUILDER_CTA.href}
+                  onClick={() => setDrawerOpen(false)}
+                  className={cn(
+                    "nk-cut nk-cut-sm flex min-h-12 w-full items-center justify-between gap-2 px-4 py-3 text-sm font-semibold transition-colors",
+                    builderActive
+                      ? "bg-[#ff6a3d] text-[#0b0b0b]"
+                      : "bg-[#ff6a3d] text-[#0b0b0b] hover:bg-[#ff825c]",
+                  )}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Build Now — PC Configurator</span>
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <nav aria-label="Tablet and mobile drawer navigation" className="flex flex-col gap-1">
+                {CUSTOMER_DESKTOP_NAV_LINKS.map((item) => {
                   const Icon = item.icon;
-                  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  const active = isNavItemActive(pathname, item.href, item.exact);
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
+                      aria-current={active ? "page" : undefined}
                       onClick={() => setDrawerOpen(false)}
                       className={cn(
                         "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                         active
-                          ? "bg-info-bg text-primary"
-                          : "text-secondary-foreground hover:bg-surface-elevated",
+                          ? "bg-foreground font-semibold text-background shadow-xs"
+                          : "text-foreground hover:bg-surface-elevated",
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -87,19 +136,47 @@ export function CustomerHeader() {
                     </Link>
                   );
                 })}
-                <div className="my-2 border-t border-border" />
+
+                <hr className="nk-rule my-2" />
+
+                <Link
+                  href="/search"
+                  aria-current={isNavItemActive(pathname, "/search") ? "page" : undefined}
+                  onClick={() => setDrawerOpen(false)}
+                  className={cn(
+                    "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    isNavItemActive(pathname, "/search")
+                      ? "bg-foreground font-semibold text-background shadow-xs"
+                      : "text-foreground hover:bg-surface-elevated",
+                  )}
+                >
+                  <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Global Search</span>
+                </Link>
                 <Link
                   href="/notifications"
+                  aria-current={isNavItemActive(pathname, "/notifications") ? "page" : undefined}
                   onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-secondary-foreground hover:bg-surface-elevated"
+                  className={cn(
+                    "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    isNavItemActive(pathname, "/notifications")
+                      ? "bg-foreground font-semibold text-background shadow-xs"
+                      : "text-foreground hover:bg-surface-elevated",
+                  )}
                 >
                   <Bell className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Notifications</span>
                 </Link>
                 <Link
                   href="/account"
+                  aria-current={isNavItemActive(pathname, "/account") ? "page" : undefined}
                   onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-secondary-foreground hover:bg-surface-elevated"
+                  className={cn(
+                    "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    isNavItemActive(pathname, "/account")
+                      ? "bg-foreground font-semibold text-background shadow-xs"
+                      : "text-foreground hover:bg-surface-elevated",
+                  )}
                 >
                   <User className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Account</span>
@@ -107,7 +184,7 @@ export function CustomerHeader() {
                 <Link
                   href="/shop/login"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-surface-elevated"
+                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground"
                 >
                   <Store className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Shop Owner Portal</span>
@@ -116,24 +193,26 @@ export function CustomerHeader() {
             </SheetContent>
           </Sheet>
 
-          <BrandMark href="/" />
+          <BrandMark href="/" logoVariant="svg-dark" responsiveCompact />
         </div>
 
+        {/* Center Zone: Floating Dark Glass Pill Navbar (>=1100px) */}
         <nav
           aria-label="Primary customer navigation"
-          className="hidden items-center gap-0.5 lg:flex"
+          className="hidden min-[1100px]:flex items-center gap-0.5 rounded-full border border-[rgb(250_247_245/0.16)] bg-[rgb(250_247_245/0.07)] p-1 backdrop-blur-md shadow-[var(--shadow-nav)]"
         >
-          {HEADER_LINKS.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          {CUSTOMER_DESKTOP_NAV_LINKS.map((item) => {
+            const active = isNavItemActive(pathname, item.href, item.exact);
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                  "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-medium transition-colors duration-150 min-[1280px]:px-3.5 min-[1280px]:text-sm",
                   active
-                    ? "bg-info-bg text-primary"
-                    : "text-secondary-foreground hover:bg-surface-elevated hover:text-foreground",
+                    ? "bg-[#faf7f5] font-semibold text-[#0b0b0b] shadow-xs"
+                    : "text-[rgb(250_247_245/0.86)] hover:bg-[rgb(250_247_245/0.1)] hover:text-[#faf7f5]",
                 )}
               >
                 {item.label}
@@ -142,25 +221,45 @@ export function CustomerHeader() {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        {/* Right Zone: Search, Notifications, Theme, Tablet/Desktop Build CTA & Account */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <GlobalSearchBar
             targetPath="/search"
             storageKey="buildmyrig_recent_searches_customer"
             placeholder="Search shops, components, builds..."
+            buttonClassName={GLASS_ICON_BTN}
+            compactTrigger
           />
-          <NotificationBell />
-          <ThemeToggle />
-          <Button variant="outline" size="icon" asChild className="lg:hidden">
-            <Link href="/account" aria-label="Account">
-              <User className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </Button>
-          <Button variant="outline" size="sm" asChild className="hidden lg:inline-flex">
-            <Link href="/account">
-              <User className="h-4 w-4" aria-hidden="true" />
-              <span>Account</span>
-            </Link>
-          </Button>
+          <NotificationBell buttonClassName={GLASS_ICON_BTN} />
+          <ThemeToggle buttonClassName={GLASS_ICON_BTN} />
+
+          {/* Tablet (640-1099px) & Desktop (>=1100px) Primary Build Now CTA */}
+          <Link
+            href={CUSTOMER_BUILDER_CTA.href}
+            aria-current={builderActive ? "page" : undefined}
+            className={cn(
+              "hidden sm:inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition-[background-color,box-shadow] duration-150 min-[1280px]:px-4 min-[1280px]:text-sm",
+              builderActive
+                ? "bg-[#faf7f5] text-[#0b0b0b] shadow-xs"
+                : "bg-[#ff6a3d] text-[#0b0b0b] shadow-[var(--shadow-brand-glow)] hover:bg-[#ff825c]",
+            )}
+          >
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Build Now</span>
+          </Link>
+
+          <Link
+            href="/account"
+            aria-label="Account"
+            className={cn(
+              "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[rgb(250_247_245/0.22)] bg-[rgb(250_247_245/0.07)] px-2.5 text-sm font-medium text-[#faf7f5] transition-colors hover:bg-[rgb(250_247_245/0.16)] min-[1280px]:px-3.5",
+              isNavItemActive(pathname, "/account") &&
+                "border-[#ff6a3d] bg-[rgb(255_106_61/0.18)] text-[#faf7f5]",
+            )}
+          >
+            <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden min-[1280px]:inline">Account</span>
+          </Link>
         </div>
       </div>
     </header>

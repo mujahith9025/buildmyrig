@@ -113,7 +113,7 @@ export function GlobalSearchResultsClient({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
+      <div className="space-y-1.5 border-b border-border pb-5">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="primary">Role Scope: {data.role}</Badge>
           <span className="text-xs text-muted-foreground tabular-nums">
@@ -125,7 +125,7 @@ export function GlobalSearchResultsClient({
       </div>
 
       {/* Filter & Search Bar */}
-      <Card>
+      <Card className="rounded-2xl">
         <CardContent className="space-y-4 pt-5">
           <form
             onSubmit={(e) => {
@@ -172,7 +172,7 @@ export function GlobalSearchResultsClient({
                     setScope(sc);
                     void executeQuery({ q: query, scope: sc, sort, category, page: 1 });
                   }}
-                  className="min-h-10"
+                  className="min-h-10 rounded-full"
                 >
                   <span>{SCOPE_LABELS[sc]}</span>
                   {typeof count === "number" ? (
@@ -294,13 +294,13 @@ export function GlobalSearchResultsClient({
             <Link
               key={`${item.entityType}:${item.id}`}
               href={item.href}
-              className="group flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary"
+              className="group flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <Badge variant="neutral">{item.badge}</Badge>
                   <ArrowRight
-                    className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none group-hover:text-primary"
                     aria-hidden="true"
                   />
                 </div>

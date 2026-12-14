@@ -21,6 +21,9 @@ export interface CategoryServiceDeps {
   adminClient?: SupabaseClient<Database>;
 }
 
+const CATEGORY_SELECT_COLUMNS =
+  "id, slug, name, description, image_path, icon_key, display_order, is_required_in_build, allow_multiple, max_quantity, spec_schema, is_active, created_at, updated_at";
+
 export interface CategoryDto extends ComponentCategoryRow {
   imageUrl: string | null;
 }
@@ -50,7 +53,7 @@ export async function listCategories(
 
   let query = client
     .from("component_categories")
-    .select("*")
+    .select(CATEGORY_SELECT_COLUMNS)
     .order("display_order", { ascending: true });
 
   if (!options.includeInactive) {
@@ -102,7 +105,7 @@ export async function createCategory(
       is_active: input.isActive,
       spec_schema: input.specSchema,
     })
-    .select("*")
+    .select(CATEGORY_SELECT_COLUMNS)
     .single();
 
   if (error || !created) {
@@ -132,7 +135,7 @@ export async function updateCategory(
 
   const { data: existing } = await admin
     .from("component_categories")
-    .select("*")
+    .select(CATEGORY_SELECT_COLUMNS)
     .eq("id", categoryId)
     .single();
 
@@ -155,7 +158,7 @@ export async function updateCategory(
     .from("component_categories")
     .update(patch)
     .eq("id", categoryId)
-    .select("*")
+    .select(CATEGORY_SELECT_COLUMNS)
     .single();
 
   if (error || !updated) {
@@ -193,7 +196,7 @@ export async function uploadCategoryImage(
   const admin = deps?.adminClient ?? getSupabaseAdminClient();
   const { data: existing } = await admin
     .from("component_categories")
-    .select("*")
+    .select("id, image_path")
     .eq("id", categoryId)
     .single();
 
@@ -226,7 +229,7 @@ export async function uploadCategoryImage(
     .from("component_categories")
     .update({ image_path: objectPath })
     .eq("id", categoryId)
-    .select("*")
+    .select(CATEGORY_SELECT_COLUMNS)
     .single();
 
   if (updateErr || !updated) {

@@ -61,6 +61,9 @@ export interface CustomerNotificationListDto {
   channels: ReturnType<typeof getNotificationChannelStatus>;
 }
 
+const CUSTOMER_NOTIFICATION_COLUMNS =
+  "id, user_id, target_role, event_type, title, body, entity_type, entity_id, destination_url, metadata, delivery_channel, email_sent, delivery_note, read_at, created_at";
+
 function mapNotificationRow(row: NotificationRow, fallbackUserId: string): CustomerNotificationDto {
   const enquiryId = row.entity_type === "enquiries" && row.entity_id ? row.entity_id : null;
   const fallbackDest = enquiryId ? `/my-enquiries/${enquiryId}` : null;
@@ -190,7 +193,7 @@ export async function listCustomerNotifications(
   const limit = Math.min(Math.max(options?.limit ?? 30, 1), 100);
   const { data } = await supabase
     .from("notifications")
-    .select("*")
+    .select(CUSTOMER_NOTIFICATION_COLUMNS)
     .eq("user_id", context.userId)
     .order("created_at", { ascending: false });
 
@@ -225,7 +228,7 @@ export async function markCustomerNotificationRead(
 
   const { data: existing } = await supabase
     .from("notifications")
-    .select("*")
+    .select(CUSTOMER_NOTIFICATION_COLUMNS)
     .eq("id", notificationId)
     .eq("user_id", context.userId)
     .maybeSingle();

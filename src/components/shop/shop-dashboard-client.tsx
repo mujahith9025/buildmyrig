@@ -32,7 +32,7 @@ export function ShopDashboardClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={shop.approval_status} />
@@ -79,7 +79,7 @@ export function ShopDashboardClient({
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card>
+        <Card className="rounded-2xl transition-colors hover:border-primary/40">
           <CardHeader>
             <CardTitle>Profile Completion</CardTitle>
             <CardDescription>
@@ -92,7 +92,7 @@ export function ShopDashboardClient({
             </p>
             <div className="h-2 w-full overflow-hidden rounded-full bg-surface-elevated">
               <div
-                className="h-full rounded-full bg-primary transition-all"
+                className="h-full rounded-full bg-primary transition-colors duration-300"
                 style={{ width: `${completion.percentage}%` }}
               />
             </div>
@@ -197,7 +197,7 @@ export function ShopDashboardClient({
 
       {/* Phase 25 Real-Time Shop-Scoped Enquiry Pipeline Metrics */}
       {enquiryMetrics ? (
-        <Card id="shop-enquiry-metrics">
+        <Card id="shop-enquiry-metrics" className="rounded-2xl">
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -274,7 +274,7 @@ export function ShopDashboardClient({
                 <Link
                   key={stat.label}
                   href={stat.href}
-                  className="rounded-xl border border-border bg-surface-elevated p-3 transition-colors hover:border-primary/40"
+                  className="rounded-xl border border-border bg-surface-elevated p-3 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <p className="text-[11px] text-muted-foreground">{stat.label}</p>
                   <p className="mt-1 font-mono text-xl font-bold text-foreground tabular-nums">

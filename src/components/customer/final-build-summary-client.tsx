@@ -926,8 +926,8 @@ export function FinalBuildSummaryClient({ initialSummary }: FinalBuildSummaryCli
         </CardContent>
       </Card>
 
-      {/* Mobile Sticky Bottom Bar */}
-      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-surface/95 px-4 py-2.5 backdrop-blur-xs md:hidden">
+      {/* Mobile Sticky Bottom Bar — positioned cleanly above MobileBuildDock */}
+      <div className="fixed inset-x-3 bottom-[98px] z-30 rounded-2xl border border-border bg-surface/95 px-4 py-2.5 shadow-lg backdrop-blur-md sm:bottom-4 md:hidden">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-foreground">{readinessMeta.label}</p>

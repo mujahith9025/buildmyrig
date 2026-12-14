@@ -588,7 +588,9 @@ export async function listCustomerEnquiries(
   const supabase = await resolveDb(deps);
   const { data: rows } = await supabase
     .from("enquiries")
-    .select("*")
+    .select(
+      "id, enquiry_no, build_id, shop_id, build_name, status, compatibility_status, estimated_load_watts, recommended_psu_watts, configuration_snapshot, submitted_at, created_at, updated_at, whatsapp_url_generated_at, whatsapp_opened_at, whatsapp_open_count, customer_confirmed_sent_at",
+    )
     .eq("customer_id", context.userId)
     .is("deleted_at", null)
     .order("created_at", { ascending: false });

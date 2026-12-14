@@ -114,7 +114,7 @@ export function BuilderShopContext({
       ) : null}
 
       {selectedShop ? (
-        <Card className="border-primary/40 bg-surface">
+        <Card className="rounded-2xl border-primary/40 bg-surface shadow-xs">
           <CardHeader className="space-y-3">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-3">
@@ -127,7 +127,7 @@ export function BuilderShopContext({
                   />
                 ) : (
                   <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-info-bg font-display text-base font-bold text-primary"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 font-display text-base font-bold text-primary"
                     aria-hidden="true"
                   >
                     {selectedShop.name.slice(0, 2).toUpperCase()}
@@ -186,9 +186,9 @@ export function BuilderShopContext({
             <strong className="font-medium text-foreground">{selectedShop.name}</strong>.{" "}
             <Link
               href={`/components?shop=${selectedShop.slug}`}
-              className="font-semibold text-primary hover:underline"
+              className="rounded-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Browse stocked parts at {selectedShop.name} &rarr;
+              Browse stocked parts at {selectedShop.name}
             </Link>
           </CardContent>
         </Card>

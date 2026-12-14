@@ -26,7 +26,7 @@ export function ShopHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-xs">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-md">
       <div className="flex h-14 items-center justify-between gap-2 px-4 sm:px-6 lg:h-16">
         <div className="flex min-w-0 items-center gap-2">
           <Sheet open={open} onOpenChange={setOpen}>
@@ -58,10 +58,10 @@ export function ShopHeader() {
                       href={item.href}
                       onClick={() => setOpen(false)}
                       className={cn(
-                        "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                        "flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
                         active
-                          ? "bg-info-bg text-primary"
-                          : "text-secondary-foreground hover:bg-surface-elevated",
+                          ? "border-primary/25 bg-primary/10 font-semibold text-primary"
+                          : "border-transparent text-secondary-foreground hover:bg-surface-elevated",
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

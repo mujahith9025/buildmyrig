@@ -108,7 +108,7 @@ export function AdminOverviewClient({
 
   return (
     <div className="space-y-6 pb-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
             Super Admin Overview
@@ -147,7 +147,7 @@ export function AdminOverviewClient({
       {/* Platform & Operational Statistics */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {kpiCards.map((card) => (
-          <Card key={card.label}>
+          <Card key={card.label} className="rounded-2xl transition-colors hover:border-primary/40">
             <CardContent className="p-4">
               <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
               <p className="mt-2 font-display text-2xl font-bold tabular-nums">{card.value}</p>
@@ -167,7 +167,7 @@ export function AdminOverviewClient({
               </CardTitle>
               <Link
                 href="/admin/enquiries"
-                className="text-xs font-medium text-primary hover:underline"
+                className="rounded-xs text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Open Monitor
               </Link>

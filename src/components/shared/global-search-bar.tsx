@@ -20,6 +20,8 @@ interface GlobalSearchBarProps {
   targetPath: "/search" | "/shop/search" | "/admin/search";
   storageKey: string;
   placeholder?: string;
+  buttonClassName?: string;
+  compactTrigger?: boolean;
 }
 
 const MAX_HISTORY = 5;
@@ -28,6 +30,8 @@ export function GlobalSearchBar({
   targetPath,
   storageKey,
   placeholder = "Search shops, hardware, builds...",
+  buttonClassName,
+  compactTrigger = false,
 }: GlobalSearchBarProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -164,10 +168,16 @@ export function GlobalSearchBar({
           variant="outline"
           size="icon"
           aria-label="Open global search"
-          className="min-h-11 min-w-11 sm:w-auto sm:px-3"
+          className={
+            buttonClassName
+              ? `min-h-11 min-w-11 ${compactTrigger ? "" : "sm:w-auto sm:px-3"} ${buttonClassName}`
+              : `min-h-11 min-w-11 ${compactTrigger ? "" : "sm:w-auto sm:px-3"}`
+          }
         >
           <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="hidden xl:inline text-xs text-muted-foreground">Search (Ctrl+K)</span>
+          {!compactTrigger ? (
+            <span className="hidden xl:inline text-xs text-muted-foreground">Search (Ctrl+K)</span>
+          ) : null}
         </Button>
       </DialogTrigger>
 

@@ -415,7 +415,14 @@ export function PcBuilderWorkspace({
     const totalSlotQty = slotItems.reduce((sum, i) => sum + i.quantity, 0);
 
     return (
-      <Card key={cat.id} className={slotItems.length > 0 ? "border-border" : "border-dashed"}>
+      <Card
+        key={cat.id}
+        className={
+          slotItems.length > 0
+            ? "rounded-2xl border-primary/40 bg-surface shadow-xs transition-colors"
+            : "rounded-2xl border-dashed border-border-strong bg-surface-elevated/40 transition-colors hover:border-primary/40"
+        }
+      >
         <CardHeader className="space-y-2 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -588,8 +595,8 @@ export function PcBuilderWorkspace({
 
   return (
     <div className="space-y-6 pb-20 md:pb-0">
-      {/* A. Builder Header */}
-      <Card>
+      {/* A. Builder Command Header */}
+      <Card className="rounded-2xl border-border-strong bg-surface shadow-xs">
         <CardHeader className="space-y-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0 flex-1 space-y-2">
@@ -653,7 +660,7 @@ export function PcBuilderWorkspace({
           {/* Customer Build Purpose Selector */}
           <div className="space-y-2 border-t border-border pt-4">
             <p className="text-xs font-medium text-muted-foreground">
-              Intended PC Purpose (Optional — tunes advisories)
+              Intended PC Purpose (Optional, tunes advisories)
             </p>
             <div className="flex flex-wrap gap-1.5">
               {PC_BUILD_PURPOSES.map((code) => {
@@ -669,10 +676,10 @@ export function PcBuilderWorkspace({
                       setDirty(true);
                       void syncDraftToServer(items, buildName, next, purposeNotes);
                     }}
-                    className={`min-h-11 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`min-h-11 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       active
-                        ? "border-primary bg-info-bg text-primary"
-                        : "border-border bg-surface text-secondary-foreground hover:border-primary"
+                        ? "border-primary bg-primary font-semibold text-on-primary shadow-xs"
+                        : "border-border bg-surface text-secondary-foreground hover:border-primary hover:text-primary"
                     }`}
                   >
                     {PC_BUILD_PURPOSE_LABELS[code]}
@@ -708,7 +715,7 @@ export function PcBuilderWorkspace({
             {initialWorkspace.unavailableRemoved
               .map((u) => `${u.brand} ${u.modelName} (${u.reason})`)
               .join(", ")}{" "}
-            — removed because they are unavailable at {selectedShop?.name}.
+            (removed because they are unavailable at {selectedShop?.name}).
           </AlertDescription>
         </Alert>
       ) : null}
@@ -733,21 +740,21 @@ export function PcBuilderWorkspace({
       ) : null}
 
       {/* Progress Bar Card */}
-      <Card>
+      <Card className="rounded-2xl border-border bg-surface shadow-xs">
         <CardContent className="space-y-3 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="font-semibold">
+            <span className="font-display font-semibold">
               Core Hardware Progress: {evaluation.progress.completedCoreSteps} of{" "}
-              {evaluation.progress.totalCoreSteps}
+              {evaluation.progress.totalCoreSteps} ({progressPct}%)
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               {evaluation.progress.optionalCategoriesSelected} optional / peripheral category(ies)
               added
             </span>
           </div>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-elevated">
             <div
-              className="h-full rounded-full bg-primary transition-all"
+              className="h-full rounded-full bg-primary transition-colors duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -774,7 +781,7 @@ export function PcBuilderWorkspace({
           <AlertDescription>
             Dynamic component categories and shop inventory synchronize directly from Supabase once{" "}
             <code className="font-mono text-xs">.env.local</code> and migrations (
-            <code className="font-mono text-xs">0001</code>–
+            <code className="font-mono text-xs">0001</code> through{" "}
             <code className="font-mono text-xs">0007</code>) are applied.
           </AlertDescription>
         </Alert>
@@ -787,7 +794,7 @@ export function PcBuilderWorkspace({
           {coreCategories.length === 0 ? (
             <Card>
               <CardContent className="p-6 text-sm text-muted-foreground">
-                No active hardware categories loaded yet. Link Supabase and run Phase 15–19
+                No active hardware categories loaded yet. Link Supabase and run Phase 15 through 19
                 migrations to populate component slots.
               </CardContent>
             </Card>
@@ -834,7 +841,7 @@ export function PcBuilderWorkspace({
 
         {/* Configuration Overview & Compatibility Column */}
         <aside id="build-summary" className="space-y-4 lg:col-span-4">
-          <Card className="lg:sticky lg:top-20">
+          <Card className="rounded-2xl border-border-strong bg-surface shadow-xs lg:sticky lg:top-22">
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="text-lg">Configuration Summary</CardTitle>
@@ -970,8 +977,8 @@ export function PcBuilderWorkspace({
         </aside>
       </div>
 
-      {/* Sticky Mobile Bottom Action Bar */}
-      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-surface/95 px-4 py-2.5 backdrop-blur-xs md:hidden">
+      {/* Sticky Mobile Bottom Action Bar — positioned cleanly above the Phase 3 MobileBuildDock */}
+      <div className="fixed inset-x-3 bottom-[98px] z-30 rounded-2xl border border-border bg-surface/95 px-4 py-2.5 shadow-lg backdrop-blur-md sm:bottom-4 md:hidden">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-foreground">

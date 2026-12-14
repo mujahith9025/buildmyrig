@@ -58,7 +58,7 @@ export function CustomerStatusTimeline({
                 className={cn(
                   "rounded-xl border p-3 text-xs transition-colors",
                   step.state === "current"
-                    ? "border-primary/50 bg-info-bg/25"
+                    ? "border-primary/50 bg-primary/10"
                     : step.state === "cancelled"
                       ? "border-error/40 bg-error/5"
                       : step.state === "completed"

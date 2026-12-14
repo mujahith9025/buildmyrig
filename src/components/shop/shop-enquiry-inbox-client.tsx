@@ -114,7 +114,7 @@ export function ShopEnquiryInboxClient({
 
   return (
     <div className="space-y-6 pb-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="primary">{data.memberRole}</Badge>
@@ -140,7 +140,7 @@ export function ShopEnquiryInboxClient({
       </div>
 
       {/* Top Mobile-First Search & Filter Bar */}
-      <Card>
+      <Card className="rounded-2xl">
         <CardContent className="space-y-3 pt-5">
           <form onSubmit={handleSearchSubmit} className="flex min-w-0 gap-2">
             <div className="relative min-w-0 flex-1">
@@ -187,10 +187,10 @@ export function ShopEnquiryInboxClient({
                 key={st}
                 type="button"
                 onClick={() => void fetchInbox({ ...filter, status: st, page: 1 })}
-                className={`min-h-11 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+                className={`min-h-11 rounded-full border px-3 text-xs font-medium transition-colors ${
                   filter.status === st
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-surface-elevated text-muted-foreground hover:text-foreground"
+                    ? "border-primary bg-primary font-semibold text-on-primary"
+                    : "border-border bg-surface-elevated text-muted-foreground hover:border-primary/40 hover:text-foreground"
                 }`}
               >
                 {st === "ALL" ? "All Statuses" : st.replace(/_/g, " ")}

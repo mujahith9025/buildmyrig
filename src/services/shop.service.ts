@@ -196,7 +196,9 @@ export async function getShopDashboardSummary(
       .eq("is_active", true),
     admin
       .from("notifications")
-      .select("*")
+      .select(
+        "id, user_id, target_role, event_type, title, body, entity_type, entity_id, destination_url, metadata, delivery_channel, email_sent, delivery_note, read_at, created_at",
+      )
       .eq("user_id", context.userId)
       .order("created_at", { ascending: false })
       .limit(5),
@@ -482,7 +484,7 @@ export async function updateShopMember(
     admin.from("shops").select("owner_user_id").eq("id", scoped.shopId).single(),
     admin
       .from("shop_members")
-      .select("*")
+      .select("id, user_id, member_role, is_active")
       .eq("id", memberId)
       .eq("shop_id", scoped.shopId)
       .maybeSingle(),
@@ -538,7 +540,7 @@ export async function removeShopMember(
     admin.from("shops").select("owner_user_id").eq("id", scoped.shopId).single(),
     admin
       .from("shop_members")
-      .select("*")
+      .select("id, user_id")
       .eq("id", memberId)
       .eq("shop_id", scoped.shopId)
       .maybeSingle(),

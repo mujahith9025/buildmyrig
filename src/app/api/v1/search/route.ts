@@ -1,7 +1,7 @@
 import { getAuthenticatedContext } from "@/lib/auth/guards";
 import { ok, withApiHandler } from "@/lib/api/response";
 import { CACHE_HEADERS } from "@/lib/cache/public-cache";
-import { enforceRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
+import { enforceDistributedRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
 import { searchPlatform } from "@/services/search.service";
 
 export const GET = withApiHandler(async (request, { requestId }) => {
@@ -13,7 +13,7 @@ export const GET = withApiHandler(async (request, { requestId }) => {
   }
 
   const rateKey = getClientRateLimitKey(request, "global-search", context?.userId ?? "anon");
-  enforceRateLimit(rateKey, 90, 60_000);
+  await enforceDistributedRateLimit(rateKey, 90, 60_000);
 
   const sp = new URL(request.url).searchParams;
   const result = await searchPlatform(context, {

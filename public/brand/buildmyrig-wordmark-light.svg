@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 48" fill="none" role="img" aria-label="BuildMyRig light surface wordmark">
+  <polygon points="10,4 44,4 44,38 38,44 4,44 4,10" fill="#0B0B0B" />
+  <polygon points="13,12 24,12 24,22 13,22" fill="#FAF7F5" />
+  <polygon points="27,12 36,12 36,22 27,22" fill="#F05123" />
+  <polygon points="13,26 24,26 24,36 13,36" fill="#BF3710" />
+  <polygon points="27,26 36,26 36,33 33,36 27,36" fill="#FAF7F5" />
+  <text x="58" y="31" fill="#0B0B0B" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="0.06em">BUILDMY<tspan fill="#BF3710">RIG</tspan></text>
+</svg>

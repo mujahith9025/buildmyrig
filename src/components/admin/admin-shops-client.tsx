@@ -258,6 +258,7 @@ export function AdminShopsClient({
               type="button"
               variant={active ? "primary" : "outline"}
               size="sm"
+              className="rounded-full"
               onClick={() => {
                 setStatusFilter(tab.key);
                 void refreshShops(tab.key, searchQuery);
@@ -299,7 +300,7 @@ export function AdminShopsClient({
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {shops.map((shop) => (
-            <Card key={shop.id}>
+            <Card key={shop.id} className="rounded-2xl transition-colors hover:border-primary/40">
               <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>

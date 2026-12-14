@@ -1,12 +1,17 @@
 import { ok, withApiHandler } from "@/lib/api/response";
 import { assertSameOrigin } from "@/lib/security/csrf";
-import { enforceRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
+import { enforceDistributedRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
 import { resetPasswordSchema } from "@/lib/validation/auth";
 import { resetAuthenticatedPassword } from "@/services/auth.service";
 
 export const POST = withApiHandler(async (request, { requestId }) => {
   assertSameOrigin(request);
-  enforceRateLimit(getClientRateLimitKey(request, "auth-reset-password"), 10, 60_000);
+  await enforceDistributedRateLimit(
+    getClientRateLimitKey(request, "auth-reset-password"),
+    10,
+    60_000,
+    { failPolicy: "bounded-strict" },
+  );
 
   const rawBody: unknown = await request.json();
   const input = resetPasswordSchema.parse(rawBody);

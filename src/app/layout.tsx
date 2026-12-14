@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import { PwaNetworkStatus } from "@/components/shared/pwa-network-status";
 import { SkipLink } from "@/components/shared/skip-link";
 import { ThemeProvider } from "@/components/shared/theme-provider";
+import { WebVitalsObserver } from "@/components/shared/web-vitals-observer";
 import { getPublicSiteOrigin } from "@/lib/seo/site-url";
 import "./globals.css";
 
@@ -15,6 +16,7 @@ const inter = Inter({
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-space-grotesk",
   display: "swap",
 });
@@ -57,8 +59,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8FAFC" },
-    { media: "(prefers-color-scheme: dark)", color: "#090D16" },
+    { media: "(prefers-color-scheme: light)", color: "#FAF7F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0B0B" },
   ],
 };
 
@@ -82,6 +84,7 @@ export default function RootLayout({
         >
           <SkipLink targetId="main-content" />
           <PwaNetworkStatus />
+          <WebVitalsObserver />
           {children}
           <Toaster position="top-center" richColors />
         </ThemeProvider>

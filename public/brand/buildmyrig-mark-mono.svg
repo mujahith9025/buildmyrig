@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="BuildMyRig monochrome emblem">
+  <polygon points="10,4 44,4 44,38 38,44 4,44 4,10" stroke="currentColor" stroke-width="2.5" />
+  <rect x="13" y="12" width="10" height="10" fill="currentColor" />
+  <rect x="26" y="12" width="9" height="10" fill="currentColor" fill-opacity="0.55" />
+  <rect x="13" y="26" width="10" height="10" fill="currentColor" fill-opacity="0.55" />
+  <polygon points="26,26 35,26 35,33 32,36 26,36" fill="currentColor" />
+</svg>

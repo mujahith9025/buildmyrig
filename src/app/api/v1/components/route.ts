@@ -1,10 +1,16 @@
 import { cookies } from "next/headers";
 import { ok, withApiHandler } from "@/lib/api/response";
+import { enforceDistributedRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
 import { SHOP_SELECTION_COOKIE, parseShopSelectionCookie } from "@/lib/shop-selection";
 import { assertNoPriceSearchParams, publicCatalogueQuerySchema } from "@/lib/validation/catalogue";
 import { listPublicCatalogueComponents } from "@/services/catalogue.service";
 
 export const GET = withApiHandler(async (request, { requestId }) => {
+  await enforceDistributedRateLimit(
+    getClientRateLimitKey(request, "public-components"),
+    120,
+    60_000,
+  );
   const url = new URL(request.url);
   assertNoPriceSearchParams(url.searchParams);
 

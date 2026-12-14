@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 import { useLiveNotifications } from "@/hooks/use-live-notifications";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-export function NotificationBell() {
+interface NotificationBellProps {
+  buttonClassName?: string;
+}
+
+export function NotificationBell({ buttonClassName }: NotificationBellProps = {}) {
   const [customerSessionActive, setCustomerSessionActive] = useState(false);
 
   useEffect(() => {
@@ -59,7 +63,16 @@ export function NotificationBell() {
     unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Customer notifications";
 
   return (
-    <Button variant="outline" size="icon" asChild className="relative min-h-11 min-w-11">
+    <Button
+      variant="outline"
+      size="icon"
+      asChild
+      className={
+        buttonClassName
+          ? `relative min-h-11 min-w-11 ${buttonClassName}`
+          : "relative min-h-11 min-w-11"
+      }
+    >
       <Link href="/notifications" aria-label={label}>
         <Bell className="h-4 w-4" aria-hidden="true" />
         {unreadCount > 0 ? (

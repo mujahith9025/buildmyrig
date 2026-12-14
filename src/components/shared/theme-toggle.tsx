@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 
 const emptySubscribe = () => () => {};
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+  buttonClassName?: string;
+}
+
+export function ThemeToggle({ buttonClassName }: ThemeToggleProps = {}) {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -22,6 +26,7 @@ export function ThemeToggle() {
       type="button"
       variant="outline"
       size="icon"
+      className={buttonClassName}
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}

@@ -85,7 +85,7 @@ export function Pc2DFallback({
                     onClick={() => onSelectComponent(node.componentId)}
                     className={`flex items-start justify-between gap-2 rounded-xl border p-3 text-left transition-colors ${
                       selected
-                        ? "border-primary bg-info-bg/40"
+                        ? "border-primary bg-primary/10"
                         : "border-border bg-surface-elevated hover:border-primary/40"
                     }`}
                   >

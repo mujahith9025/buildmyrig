@@ -1,6 +1,6 @@
 import { ok, withApiHandler } from "@/lib/api/response";
 import { assertSameOrigin } from "@/lib/security/csrf";
-import { enforceRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
+import { enforceDistributedRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
 import { forgotPasswordSchema } from "@/lib/validation/auth";
 import { requestPasswordRecovery } from "@/services/auth.service";
 
@@ -12,10 +12,11 @@ export const POST = withApiHandler(async (request, { requestId }) => {
   const rawBody: unknown = await request.json();
   const input = forgotPasswordSchema.parse(rawBody);
 
-  enforceRateLimit(
+  await enforceDistributedRateLimit(
     getClientRateLimitKey(request, "forgot-password", input.email),
     5,
     FIFTEEN_MINUTES_MS,
+    { failPolicy: "bounded-strict" },
   );
 
   const result = await requestPasswordRecovery(input.email);

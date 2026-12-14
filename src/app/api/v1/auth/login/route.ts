@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ok, withApiHandler } from "@/lib/api/response";
 import { assertSameOrigin } from "@/lib/security/csrf";
-import { enforceRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
+import { enforceDistributedRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
 import { loginSchema } from "@/lib/validation/auth";
 import { loginWithPassword } from "@/services/auth.service";
 
@@ -19,7 +19,12 @@ export const POST = withApiHandler(async (request, { requestId }) => {
   const rawBody: unknown = await request.json();
   const parsed = portalLoginSchema.parse(rawBody);
 
-  enforceRateLimit(getClientRateLimitKey(request, "login", parsed.email), 10, FIFTEEN_MINUTES_MS);
+  await enforceDistributedRateLimit(
+    getClientRateLimitKey(request, "login", parsed.email),
+    10,
+    FIFTEEN_MINUTES_MS,
+    { failPolicy: "bounded-strict" },
+  );
 
   const outcome = await loginWithPassword(
     {

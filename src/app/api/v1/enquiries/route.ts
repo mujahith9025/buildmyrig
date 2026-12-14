@@ -1,7 +1,7 @@
 import { ok, withApiHandler } from "@/lib/api/response";
 import { requireRole } from "@/lib/auth/guards";
 import { assertSameOrigin } from "@/lib/security/csrf";
-import { enforceRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
+import { enforceDistributedRateLimit, getClientRateLimitKey } from "@/lib/security/rate-limit";
 import { assertNoCommercialFields } from "@/lib/validation/catalogue";
 import {
   assertNoClientEnquirySpoofFields,
@@ -31,7 +31,12 @@ export const POST = withApiHandler(async (request, { requestId }) => {
   assertSameOrigin(request);
   const context = await requireRole(["CUSTOMER"]);
 
-  enforceRateLimit(getClientRateLimitKey(request, "enquiry-submit", context.userId), 20, 60_000);
+  await enforceDistributedRateLimit(
+    getClientRateLimitKey(request, "enquiry-submit", context.userId),
+    20,
+    60_000,
+    { failPolicy: "bounded-strict" },
+  );
 
   const rawBody: unknown = await request.json();
   assertNoCommercialFields(rawBody);

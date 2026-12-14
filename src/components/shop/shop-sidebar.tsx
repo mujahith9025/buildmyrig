@@ -23,10 +23,10 @@ export function ShopSidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                "flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
                 active
-                  ? "bg-info-bg text-primary"
-                  : "text-secondary-foreground hover:bg-surface-elevated hover:text-foreground",
+                  ? "border-primary/25 bg-primary/10 font-semibold text-primary"
+                  : "border-transparent text-secondary-foreground hover:bg-surface-elevated hover:text-foreground",
               )}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

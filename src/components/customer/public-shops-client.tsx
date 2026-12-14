@@ -18,7 +18,7 @@ import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Sheet,
@@ -193,7 +193,7 @@ export function PublicShopsClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="success">
@@ -209,7 +209,7 @@ export function PublicShopsClient({
             check stocked hardware categories, and select a shop before configuring your custom PC.
           </p>
         </div>
-        <Button variant="outline" asChild>
+        <Button variant="outline" asChild className="min-h-11">
           <Link href="/shop/apply">Apply as Partner Shop</Link>
         </Button>
       </div>
@@ -259,369 +259,443 @@ export function PublicShopsClient({
         </Alert>
       ) : null}
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void runQuery({ page: 1 });
-        }}
-        className="space-y-2.5"
-      >
-        <div className="flex min-w-0 gap-2">
-          <Input
-            aria-label="Search approved shops by name, city, or service area"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search shop name, location, or service..."
-            className="min-w-0 flex-1"
-          />
-          <Button type="submit" loading={searching} aria-label="Search shops">
-            <Search className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">Search</span>
-          </Button>
-          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-            <SheetTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                className="sm:hidden"
-                aria-label="Open mobile shop filters"
-              >
-                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="bottom">
-              <SheetHeader>
-                <SheetTitle>Filter &amp; Sort Approved Shops</SheetTitle>
-                <SheetDescription>
-                  Narrow verified PC shops by city, delivery option, or stocked part count.
-                </SheetDescription>
-              </SheetHeader>
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <label htmlFor="mobile-shop-city" className="block text-sm font-medium">
-                    City or Service Location
-                  </label>
-                  <Input
-                    id="mobile-shop-city"
-                    list="approved-shop-cities"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Bengaluru, Chennai"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="mobile-shop-fulfillment" className="block text-sm font-medium">
-                    Fulfillment Mode
-                  </label>
-                  <select
-                    id="mobile-shop-fulfillment"
-                    value={fulfillment}
-                    onChange={(e) => setFulfillment(e.target.value)}
-                    className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-base"
-                  >
-                    <option value="ALL">All Fulfillment</option>
-                    {SHOP_FULFILLMENT_MODES.map((mode) => (
-                      <option key={mode} value={mode}>
-                        {FULFILLMENT_LABELS[mode]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="mobile-shop-sort" className="block text-sm font-medium">
-                    Sort Shops By
-                  </label>
-                  <select
-                    id="mobile-shop-sort"
-                    value={sort}
-                    onChange={(e) =>
-                      setSort(e.target.value as (typeof SHOP_PUBLIC_SORT_OPTIONS)[number])
-                    }
-                    className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-base"
-                  >
-                    {SHOP_PUBLIC_SORT_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {SORT_LABELS[opt]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="flex gap-2 pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="flex-1"
-                    onClick={handleClearFilters}
-                  >
-                    Reset
-                  </Button>
-                  <Button
-                    type="button"
-                    className="flex-1"
-                    onClick={() => {
-                      setSheetOpen(false);
-                      void runQuery({ page: 1 });
-                    }}
-                  >
-                    Apply Filters
-                  </Button>
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
+      <datalist id="approved-shop-cities">
+        {cities.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
 
-        <datalist id="approved-shop-cities">
-          {cities.map((c) => (
-            <option key={c} value={c} />
-          ))}
-        </datalist>
-
-        <div className="hidden grid-cols-1 gap-2.5 sm:grid sm:grid-cols-3 lg:grid-cols-4">
-          <Input
-            aria-label="Filter by city or service location"
-            list="approved-shop-cities"
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            placeholder="City or location (e.g. Bengaluru)"
-            className="min-w-0"
-          />
-          <select
-            aria-label="Filter by fulfillment option"
-            value={fulfillment}
-            onChange={(e) => {
-              const val = e.target.value;
-              setFulfillment(val);
-              void runQuery({ page: 1, fulfillment: val });
-            }}
-            className="min-h-11 min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-base md:text-sm"
-          >
-            <option value="ALL">All Fulfillment</option>
-            {SHOP_FULFILLMENT_MODES.map((mode) => (
-              <option key={mode} value={mode}>
-                {FULFILLMENT_LABELS[mode]}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Sort approved shops"
-            value={sort}
-            onChange={(e) => {
-              const val = e.target.value as (typeof SHOP_PUBLIC_SORT_OPTIONS)[number];
-              setSort(val);
-              void runQuery({ page: 1, sort: val });
-            }}
-            className="min-h-11 min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-base md:text-sm"
-          >
-            {SHOP_PUBLIC_SORT_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {SORT_LABELS[opt]}
-              </option>
-            ))}
-          </select>
-          {hasActiveFilters ? (
-            <Button type="button" variant="outline" onClick={handleClearFilters}>
-              <X className="h-4 w-4" aria-hidden="true" />
-              <span>Clear Filters</span>
-            </Button>
-          ) : null}
-        </div>
-      </form>
-
-      {searching ? (
-        <div
-          aria-busy="true"
-          aria-label="Loading approved shops"
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+      {/* NukePC Two-Column Catalog Stage on Desktop + Sticky Mobile Drawer */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+        {/* Desktop Sticky Filter Sidebar */}
+        <aside
+          aria-label="Shop discovery filters"
+          className="hidden space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-xs lg:sticky lg:top-[88px] lg:block"
         >
-          {[1, 2, 3].map((idx) => (
-            <Card key={idx}>
-              <CardHeader className="space-y-2">
-                <Skeleton className="h-11 w-11 rounded-lg" />
-                <Skeleton className="h-5 w-44" />
-                <Skeleton className="h-4 w-32" />
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-11 w-full" />
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-sm font-semibold text-foreground">Filters</h2>
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Reset
+              </button>
+            ) : null}
+          </div>
+
+          <div className="space-y-2 border-t border-border pt-4">
+            <label
+              htmlFor="desktop-shop-city"
+              className="block text-xs font-semibold text-foreground"
+            >
+              City or Service Location
+            </label>
+            <Input
+              id="desktop-shop-city"
+              list="approved-shop-cities"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void runQuery({ page: 1 });
+                }
+              }}
+              placeholder="e.g. Bengaluru, Chennai"
+              className="min-w-0"
+            />
+          </div>
+
+          <div className="space-y-2 border-t border-border pt-4">
+            <p className="text-xs font-semibold text-foreground">Fulfillment Options</p>
+            <div className="space-y-1.5">
+              {(["ALL", ...SHOP_FULFILLMENT_MODES] as const).map((mode) => {
+                const active = fulfillment === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setFulfillment(mode);
+                      void runQuery({ page: 1, fulfillment: mode });
+                    }}
+                    className={`flex min-h-10 w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
+                      active
+                        ? "border-primary bg-primary/10 font-semibold text-primary"
+                        : "border-transparent bg-surface-elevated/60 text-secondary-foreground hover:border-border-strong hover:text-foreground"
+                    }`}
+                  >
+                    <span>
+                      {mode === "ALL" ? "All Fulfillment" : (FULFILLMENT_LABELS[mode] ?? mode)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            loading={searching}
+            onClick={() => void runQuery({ page: 1 })}
+            className="w-full"
+          >
+            Apply City Filter
+          </Button>
+        </aside>
+
+        {/* Right Shop Grid Workspace */}
+        <div className="min-w-0 space-y-5">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void runQuery({ page: 1 });
+            }}
+            className="space-y-3"
+          >
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 flex-1 gap-2">
+                <Input
+                  aria-label="Search approved shops by name, city, or service area"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search shop name, location, or service..."
+                  className="min-w-0 flex-1 rounded-xl"
+                />
+                <Button type="submit" loading={searching} aria-label="Search shops">
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only">Search</span>
+                </Button>
+                <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+                  <SheetTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="lg:hidden"
+                      aria-label="Open mobile shop filters"
+                    >
+                      <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                      <span className="sr-only sm:not-sr-only">Filters</span>
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent side="bottom">
+                    <SheetHeader>
+                      <SheetTitle>Filter &amp; Sort Approved Shops</SheetTitle>
+                      <SheetDescription>
+                        Narrow verified PC shops by city, delivery option, or stocked part count.
+                      </SheetDescription>
+                    </SheetHeader>
+                    <div className="space-y-4">
+                      <div className="space-y-1.5">
+                        <label htmlFor="mobile-shop-city" className="block text-sm font-medium">
+                          City or Service Location
+                        </label>
+                        <Input
+                          id="mobile-shop-city"
+                          list="approved-shop-cities"
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          placeholder="e.g. Bengaluru, Chennai"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="mobile-shop-fulfillment"
+                          className="block text-sm font-medium"
+                        >
+                          Fulfillment Mode
+                        </label>
+                        <select
+                          id="mobile-shop-fulfillment"
+                          value={fulfillment}
+                          onChange={(e) => setFulfillment(e.target.value)}
+                          className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-base"
+                        >
+                          <option value="ALL">All Fulfillment</option>
+                          {SHOP_FULFILLMENT_MODES.map((mode) => (
+                            <option key={mode} value={mode}>
+                              {FULFILLMENT_LABELS[mode]}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label htmlFor="mobile-shop-sort" className="block text-sm font-medium">
+                          Sort Shops By
+                        </label>
+                        <select
+                          id="mobile-shop-sort"
+                          value={sort}
+                          onChange={(e) =>
+                            setSort(e.target.value as (typeof SHOP_PUBLIC_SORT_OPTIONS)[number])
+                          }
+                          className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-base"
+                        >
+                          {SHOP_PUBLIC_SORT_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {SORT_LABELS[opt]}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="flex gap-2 pt-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="flex-1"
+                          onClick={handleClearFilters}
+                        >
+                          Reset
+                        </Button>
+                        <Button
+                          type="button"
+                          className="flex-1"
+                          onClick={() => {
+                            setSheetOpen(false);
+                            void runQuery({ page: 1 });
+                          }}
+                        >
+                          Apply Filters
+                        </Button>
+                      </div>
+                    </div>
+                  </SheetContent>
+                </Sheet>
+              </div>
+
+              <div className="hidden items-center gap-3 lg:flex">
+                <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                  {pagination.totalCount} {pagination.totalCount === 1 ? "shop" : "shops"}
+                </span>
+                <select
+                  aria-label="Sort approved shops"
+                  value={sort}
+                  onChange={(e) => {
+                    const val = e.target.value as (typeof SHOP_PUBLIC_SORT_OPTIONS)[number];
+                    setSort(val);
+                    void runQuery({ page: 1, sort: val });
+                  }}
+                  className="min-h-11 rounded-xl border border-border bg-surface px-3 py-2 text-sm text-foreground"
+                >
+                  {SHOP_PUBLIC_SORT_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      Sort: {SORT_LABELS[opt]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </form>
+
+          {searching ? (
+            <div
+              aria-busy="true"
+              aria-label="Loading approved shops"
+              className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+            >
+              {[1, 2, 3].map((idx) => (
+                <Card key={idx} className="rounded-2xl">
+                  <CardHeader className="space-y-2">
+                    <Skeleton className="h-24 w-full rounded-xl" />
+                    <Skeleton className="h-5 w-44" />
+                    <Skeleton className="h-4 w-32" />
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-11 w-full" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : shops.length === 0 ? (
+            <Card className="rounded-2xl">
+              <CardContent className="space-y-3 p-8 text-center">
+                <p className="text-sm text-muted-foreground">
+                  {hasActiveFilters
+                    ? "No active approved shops match your current search or location filters."
+                    : "No active approved shops are published yet."}
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {hasActiveFilters ? (
+                    <Button type="button" onClick={handleClearFilters}>
+                      Clear Applied Filters
+                    </Button>
+                  ) : null}
+                  <Button variant="outline" asChild>
+                    <Link href="/builder">Continue Exploring PC Builder</Link>
+                  </Button>
+                </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
-      ) : shops.length === 0 ? (
-        <Card>
-          <CardContent className="space-y-3 p-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              {hasActiveFilters
-                ? "No active approved shops match your current search or location filters."
-                : "No active approved shops are published yet."}
-            </p>
-            <div className="flex flex-wrap justify-center gap-2">
-              {hasActiveFilters ? (
-                <Button type="button" onClick={handleClearFilters}>
-                  Clear Applied Filters
-                </Button>
-              ) : null}
-              <Button variant="outline" asChild>
-                <Link href="/builder">Continue Exploring PC Builder</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {shops.map((shop) => {
-            const isSelected = selectedSlug === shop.slug;
-            return (
-              <Card
-                key={shop.id}
-                className={
-                  isSelected
-                    ? "flex flex-col justify-between border-primary ring-1 ring-primary"
-                    : "flex flex-col justify-between"
-                }
-              >
-                <CardHeader className="space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-3">
-                      {shop.logoUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={shop.logoUrl}
-                          alt={`${shop.name} logo`}
-                          width={44}
-                          height={44}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-11 w-11 shrink-0 rounded-lg border border-border object-cover"
-                        />
-                      ) : (
-                        <div
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-info-bg font-display text-sm font-bold text-primary"
-                          aria-hidden="true"
-                        >
-                          {shop.name.slice(0, 2).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <CardTitle className="truncate text-base">{shop.name}</CardTitle>
-                        <CardDescription className="flex items-center gap-1 text-xs">
+          ) : (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {shops.map((shop) => {
+                const isSelected = selectedSlug === shop.slug;
+                return (
+                  <Card
+                    key={shop.id}
+                    className={
+                      isSelected
+                        ? "flex flex-col justify-between rounded-2xl border-primary shadow-md ring-1 ring-primary transition-colors duration-200"
+                        : "flex flex-col justify-between rounded-2xl border-border transition-colors duration-200 hover:border-primary/45 hover:shadow-md"
+                    }
+                  >
+                    <CardHeader className="space-y-3 pb-3">
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-surface-elevated/70 p-3.5">
+                        {shop.logoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={shop.logoUrl}
+                            alt={`${shop.name} logo`}
+                            width={48}
+                            height={48}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-12 w-12 shrink-0 rounded-xl border border-border bg-surface object-cover"
+                          />
+                        ) : (
+                          <div
+                            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 font-display text-base font-bold text-primary"
+                            aria-hidden="true"
+                          >
+                            {shop.name.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                        <Badge variant="success" className="shrink-0">
+                          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                          <span>Verified</span>
+                        </Badge>
+                      </div>
+
+                      <div className="min-w-0 space-y-1">
+                        <p className="flex items-center gap-1 text-xs font-semibold text-primary">
                           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span className="truncate">
                             {shop.city}, {shop.state}
                           </span>
-                        </CardDescription>
+                        </p>
+                        <CardTitle className="truncate text-lg">{shop.name}</CardTitle>
                       </div>
-                    </div>
-                    <Badge variant="success" className="shrink-0">
-                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                      <span>Verified</span>
-                    </Badge>
-                  </div>
-                  {shop.description ? (
-                    <p className="line-clamp-2 text-xs text-muted-foreground">{shop.description}</p>
-                  ) : null}
-                  {shop.ratingSummary &&
-                  shop.ratingSummary.publishedReviewCount > 0 &&
-                  shop.ratingSummary.averageRating !== null ? (
-                    <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated px-2 py-1 text-xs font-medium text-foreground">
-                      <span className="text-amber-500" aria-hidden="true">
-                        ★
-                      </span>
-                      <span className="tabular-nums font-semibold">
-                        {shop.ratingSummary.averageRating.toFixed(1)}
-                      </span>
-                      <span className="text-muted-foreground tabular-nums">
-                        ({shop.ratingSummary.publishedReviewCount}{" "}
-                        {shop.ratingSummary.publishedReviewCount === 1 ? "review" : "reviews"})
-                      </span>
-                    </div>
-                  ) : null}
-                  {shop.contactPhone ? (
-                    <a
-                      href={`tel:${shop.contactPhone}`}
-                      className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
-                    >
-                      <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span className="font-mono">{shop.contactPhone}</span>
-                    </a>
-                  ) : null}
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface-elevated px-2.5 py-1.5 text-xs">
-                      <Cpu className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                      {shop.availablePartsCount > 0 ? (
-                        <span>
-                          <strong className="tabular-nums">{shop.availablePartsCount}</strong> parts
-                          available across{" "}
-                          <strong className="tabular-nums">{shop.stockedCategoriesCount}</strong>{" "}
-                          categories
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">
-                          Approved vendor · contact for custom component sourcing
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {shop.fulfillmentModes.map((mode) => (
-                        <Badge key={mode} variant="neutral">
-                          {FULFILLMENT_LABELS[mode] ?? mode}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button variant="outline" size="sm" asChild className="min-h-11 flex-1">
-                      <Link href={`/shops/${shop.slug}`}>View Shop</Link>
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={isSelected ? "secondary" : "primary"}
-                      loading={selectingSlug === shop.slug}
-                      onClick={() => void handleSelectShop(shop)}
-                      className="min-h-11 flex-1"
-                    >
-                      <span>{isSelected ? "Selected · Build" : "Select This Shop"}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
 
-      {pagination.totalPages > 1 ? (
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>
-            Page {pagination.page} of {pagination.totalPages} ({pagination.totalCount} shops)
-          </span>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={pagination.page <= 1 || searching}
-              onClick={() => void runQuery({ page: pagination.page - 1 })}
-            >
-              Previous
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={pagination.page >= pagination.totalPages || searching}
-              onClick={() => void runQuery({ page: pagination.page + 1 })}
-            >
-              Next
-            </Button>
-          </div>
+                      {shop.description ? (
+                        <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                          {shop.description}
+                        </p>
+                      ) : null}
+
+                      {shop.ratingSummary &&
+                      shop.ratingSummary.publishedReviewCount > 0 &&
+                      shop.ratingSummary.averageRating !== null ? (
+                        <div className="inline-flex w-fit items-center gap-1.5 rounded-md border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-foreground">
+                          <span className="text-amber-500" aria-hidden="true">
+                            ★
+                          </span>
+                          <span className="font-semibold tabular-nums">
+                            {shop.ratingSummary.averageRating.toFixed(1)}
+                          </span>
+                          <span className="text-muted-foreground tabular-nums">
+                            ({shop.ratingSummary.publishedReviewCount}{" "}
+                            {shop.ratingSummary.publishedReviewCount === 1 ? "review" : "reviews"})
+                          </span>
+                        </div>
+                      ) : null}
+
+                      {shop.contactPhone ? (
+                        <a
+                          href={`tel:${shop.contactPhone}`}
+                          className="inline-flex min-h-9 w-fit items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                        >
+                          <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="font-mono">{shop.contactPhone}</span>
+                        </a>
+                      ) : null}
+                    </CardHeader>
+
+                    <CardContent className="space-y-4 border-t border-border/70 pt-4">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface-elevated/70 px-3 py-2 text-xs">
+                          <Cpu className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                          {shop.availablePartsCount > 0 ? (
+                            <span>
+                              <strong className="tabular-nums">{shop.availablePartsCount}</strong>{" "}
+                              parts available across{" "}
+                              <strong className="tabular-nums">
+                                {shop.stockedCategoriesCount}
+                              </strong>{" "}
+                              categories
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground">
+                              Approved vendor &middot; contact for custom sourcing
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {shop.fulfillmentModes.map((mode) => (
+                            <Badge key={mode} variant="neutral">
+                              {FULFILLMENT_LABELS[mode] ?? mode}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <Button variant="outline" size="sm" asChild className="min-h-11 flex-1">
+                          <Link href={`/shops/${shop.slug}`}>View Shop</Link>
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={isSelected ? "secondary" : "primary"}
+                          loading={selectingSlug === shop.slug}
+                          onClick={() => void handleSelectShop(shop)}
+                          className="min-h-11 flex-1"
+                        >
+                          <span>{isSelected ? "Selected · Build" : "Select This Shop"}</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+
+          {pagination.totalPages > 1 ? (
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>
+                Page {pagination.page} of {pagination.totalPages} ({pagination.totalCount} shops)
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={pagination.page <= 1 || searching}
+                  onClick={() => void runQuery({ page: pagination.page - 1 })}
+                >
+                  Previous
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={pagination.page >= pagination.totalPages || searching}
+                  onClick={() => void runQuery({ page: pagination.page + 1 })}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      </div>
     </div>
   );
 }

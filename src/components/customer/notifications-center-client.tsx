@@ -203,7 +203,7 @@ export function NotificationsCenterClient({
           {visibleItems.map((notif) => (
             <Card
               key={notif.id}
-              className={notif.isRead ? "opacity-85" : "border-primary/40 bg-info-bg/20"}
+              className={notif.isRead ? "opacity-85" : "border-primary/40 bg-primary/10"}
             >
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-1.5">

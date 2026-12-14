@@ -112,7 +112,36 @@ function mapImages(rows: ComponentImageRow[]): ComponentImageDto[] {
     }));
 }
 
-function toCoreFields(row: ComponentRow) {
+const COMPONENT_IMAGE_SELECT_COLUMNS =
+  "id, component_id, storage_path, alt_text, display_order, is_primary, width, height, created_at";
+
+const PUBLIC_COMPONENT_SELECT_COLUMNS =
+  "id, category_id, slug, sku_code, brand, model_name, short_spec_summary, description, warranty_text, socket, ddr_generation, form_factor, tdp_watts, peak_watts, wattage_rating, has_igpu, length_mm, height_mm, specs";
+
+type PublicComponentSourceRow = Pick<
+  ComponentRow,
+  | "id"
+  | "category_id"
+  | "slug"
+  | "sku_code"
+  | "brand"
+  | "model_name"
+  | "short_spec_summary"
+  | "description"
+  | "warranty_text"
+  | "socket"
+  | "ddr_generation"
+  | "form_factor"
+  | "tdp_watts"
+  | "peak_watts"
+  | "wattage_rating"
+  | "has_igpu"
+  | "length_mm"
+  | "height_mm"
+  | "specs"
+>;
+
+function toCoreFields(row: PublicComponentSourceRow) {
   return {
     socket: row.socket,
     ddrGeneration: row.ddr_generation,
@@ -172,7 +201,7 @@ export async function listComponentsForAdmin(
     components.length > 0
       ? admin
           .from("component_images")
-          .select("*")
+          .select(COMPONENT_IMAGE_SELECT_COLUMNS)
           .in(
             "component_id",
             components.map((c) => c.id),
@@ -249,7 +278,10 @@ export async function getComponentDetailForAdmin(
       .select("id, slug, name")
       .eq("id", comp.category_id)
       .maybeSingle(),
-    admin.from("component_images").select("*").eq("component_id", comp.id),
+    admin
+      .from("component_images")
+      .select(COMPONENT_IMAGE_SELECT_COLUMNS)
+      .eq("component_id", comp.id),
   ]);
 
   const category = catRes.data ?? null;
@@ -619,7 +651,7 @@ export async function removeComponentImage(
   const admin = deps?.adminClient ?? getSupabaseAdminClient();
   const { data: targetImg } = await admin
     .from("component_images")
-    .select("*")
+    .select("id, storage_path")
     .eq("id", imageId)
     .eq("component_id", componentId)
     .maybeSingle();
@@ -651,7 +683,7 @@ export async function removeComponentImage(
 }
 
 function mapPublicDto(
-  row: ComponentRow,
+  row: PublicComponentSourceRow,
   category: Pick<ComponentCategoryRow, "id" | "slug" | "name">,
   images: ComponentImageDto[],
   shopAvailability?: PublicComponentShopAvailability | null,
@@ -830,7 +862,7 @@ export async function listPublicCatalogueComponents(
 
   let query = supabase
     .from("components")
-    .select("*", { count: "exact" })
+    .select(PUBLIC_COMPONENT_SELECT_COLUMNS, { count: "exact" })
     .eq("approval_status", "APPROVED")
     .eq("is_active", true)
     .is("deleted_at", null);
@@ -878,7 +910,10 @@ export async function listPublicCatalogueComponents(
   const rowIds = rows.map((r) => r.id);
   const [{ data: imgRows }, shopResolution] = await Promise.all([
     rowIds.length > 0
-      ? supabase.from("component_images").select("*").in("component_id", rowIds)
+      ? supabase
+          .from("component_images")
+          .select(COMPONENT_IMAGE_SELECT_COLUMNS)
+          .in("component_id", rowIds)
       : Promise.resolve({ data: [] as ComponentImageRow[] }),
     resolveShopAvailabilityContext(supabase, filter.shop, rowIds),
   ]);
@@ -986,7 +1021,7 @@ export async function getPublicComponentBySlug(
 
   const { data: comp } = await supabase
     .from("components")
-    .select("*")
+    .select(PUBLIC_COMPONENT_SELECT_COLUMNS)
     .eq("slug", slug)
     .eq("approval_status", "APPROVED")
     .eq("is_active", true)
@@ -1004,7 +1039,10 @@ export async function getPublicComponentBySlug(
       .eq("id", comp.category_id)
       .eq("is_active", true)
       .maybeSingle(),
-    supabase.from("component_images").select("*").eq("component_id", comp.id),
+    supabase
+      .from("component_images")
+      .select(COMPONENT_IMAGE_SELECT_COLUMNS)
+      .eq("component_id", comp.id),
     resolveShopAvailabilityContext(supabase, deps?.shopSlug, [comp.id]),
   ]);
 

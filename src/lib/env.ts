@@ -47,3 +47,19 @@ export function getServerSupabaseServiceRoleKey(): string | undefined {
   }
   return sanitizeOptional(process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
+
+/**
+ * Optional server-only Upstash Redis REST configuration for multi-region distributed rate limiting.
+ */
+export function getServerRateLimitRedisEnv(): {
+  restUrl: string | undefined;
+  restToken: string | undefined;
+} {
+  if (typeof window !== "undefined") {
+    throw new Error("UPSTASH_REDIS_REST_TOKEN must never be accessed in the browser.");
+  }
+  return {
+    restUrl: sanitizeOptional(process.env.UPSTASH_REDIS_REST_URL),
+    restToken: sanitizeOptional(process.env.UPSTASH_REDIS_REST_TOKEN),
+  };
+}

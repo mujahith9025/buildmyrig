@@ -6,6 +6,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { disposeObject3DResources, type ThreeDeviceProfile } from "@/lib/three/asset-pipeline";
 import type { PcAssembly3DPlan, PlacedCategoryType } from "@/lib/three/component-placement";
 import { EXPLODED_AXES, mmToMeters, type ThreeViewMode } from "@/lib/three/coordinate-system";
+import { cn } from "@/lib/utils";
 
 export interface Pc3DCanvasHandle {
   resetCamera: () => void;
@@ -20,6 +21,13 @@ interface Pc3DCanvasProps {
   onSelectComponent: (componentId: string | null) => void;
   onWebGLFailure: (reason: string) => void;
   canvasControlRef?: RefObject<Pc3DCanvasHandle | null>;
+  accentTheme?: "cyan" | "ember";
+  interactiveWheelGuard?: boolean;
+  glassFadeOverride?: boolean;
+  focusSelectedCamera?: boolean;
+  onWheelUnlockChange?: (unlocked: boolean) => void;
+  onUserCameraInteract?: () => void;
+  className?: string;
 }
 
 const SLOT_COLORS: Record<PlacedCategoryType, number> = {
@@ -35,6 +43,64 @@ const SLOT_COLORS: Record<PlacedCategoryType, number> = {
   radiator: 0x1e293b,
 };
 
+const EMBER_SLOT_COLORS: Record<PlacedCategoryType, number> = {
+  motherboard: 0x18181b,
+  processor: 0x52525b,
+  ram: 0x3f3f46,
+  gpu: 0x27272a,
+  ssd: 0x52525b,
+  hdd: 0x3f3f46,
+  psu: 0x141418,
+  "cpu-cooler": 0x71717a,
+  "case-fans": 0x27272a,
+  radiator: 0x18181b,
+};
+
+interface MeshHighlightBinding {
+  componentId: string;
+  slotType: PlacedCategoryType;
+  clearanceStatus: "FITS" | "CONFLICT" | "NEEDS_REVIEW";
+  mesh: THREE.Mesh;
+  material: THREE.MeshStandardMaterial;
+  edgeMaterial: THREE.LineBasicMaterial;
+}
+
+function applySelectionVisuals(
+  bindings: MeshHighlightBinding[],
+  glassMat: THREE.MeshPhysicalMaterial | null,
+  selectedComponentId: string | null,
+  viewMode: ThreeViewMode,
+  accentTheme: "cyan" | "ember",
+  glassFadeOverride: boolean,
+) {
+  const isEmber = accentTheme === "ember";
+  const colorMap = isEmber ? EMBER_SLOT_COLORS : SLOT_COLORS;
+  const selectColor = isEmber ? 0xf05123 : 0x06b6d4;
+  const selectEmissive = isEmber ? 0x7e1e17 : 0x0e7490;
+  const selectEdge = isEmber ? 0xff845f : 0x67e8f9;
+  const defaultEdge = isEmber ? 0x71717a : 0x94a3b8;
+
+  for (const binding of bindings) {
+    const isSelected = binding.componentId === selectedComponentId;
+    const isConflict = binding.clearanceStatus === "CONFLICT";
+    const baseColor = colorMap[binding.slotType] ?? 0x475569;
+
+    binding.material.color.setHex(isConflict ? 0xef4444 : isSelected ? selectColor : baseColor);
+    binding.material.emissive.setHex(
+      isConflict ? 0x7f1d1d : isSelected ? selectEmissive : 0x000000,
+    );
+    binding.material.setValues({ emissiveIntensity: isConflict || isSelected ? 0.45 : 0 });
+    binding.edgeMaterial.color.setHex(
+      isConflict ? 0xfca5a5 : isSelected ? selectEdge : defaultEdge,
+    );
+  }
+
+  if (glassMat) {
+    glassMat.setValues({ opacity: viewMode === "TRANSPARENT" || glassFadeOverride ? 0.12 : 0.28 });
+    glassMat.needsUpdate = true;
+  }
+}
+
 export function Pc3DCanvas({
   plan,
   viewMode,
@@ -43,10 +109,38 @@ export function Pc3DCanvas({
   onSelectComponent,
   onWebGLFailure,
   canvasControlRef,
+  accentTheme = "cyan",
+  interactiveWheelGuard = false,
+  glassFadeOverride = false,
+  focusSelectedCamera = false,
+  onWheelUnlockChange,
+  onUserCameraInteract,
+  className,
 }: Pc3DCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const bindingsRef = useRef<MeshHighlightBinding[]>([]);
+  const glassMaterialRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+  const flyGoalRef = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+
+  const selectedIdRef = useRef<string | null>(selectedComponentId);
+  const glassFadeRef = useRef<boolean>(glassFadeOverride);
+  const focusSelectedRef = useRef<boolean>(focusSelectedCamera);
+  const onSelectRef = useRef(onSelectComponent);
+  const onFailureRef = useRef(onWebGLFailure);
+  const onWheelChangeRef = useRef(onWheelUnlockChange);
+  const onInteractRef = useRef(onUserCameraInteract);
+
+  useEffect(() => {
+    selectedIdRef.current = selectedComponentId;
+    glassFadeRef.current = glassFadeOverride;
+    focusSelectedRef.current = focusSelectedCamera;
+    onSelectRef.current = onSelectComponent;
+    onFailureRef.current = onWebGLFailure;
+    onWheelChangeRef.current = onWheelUnlockChange;
+    onInteractRef.current = onUserCameraInteract;
+  });
 
   const defaultCamPos = new THREE.Vector3(0.56, 0.34, 0.56);
   const defaultTarget = new THREE.Vector3(0, plan.cabinet.outerMm.height * 0.0005, 0);
@@ -54,12 +148,21 @@ export function Pc3DCanvas({
   useImperativeHandle(canvasControlRef, () => ({
     resetCamera: () => {
       if (!cameraRef.current || !controlsRef.current) return;
-      cameraRef.current.position.copy(defaultCamPos);
-      controlsRef.current.target.copy(defaultTarget);
-      controlsRef.current.update();
+      if (deviceProfile.prefersReducedMotion) {
+        flyGoalRef.current = null;
+        cameraRef.current.position.copy(defaultCamPos);
+        controlsRef.current.target.copy(defaultTarget);
+        controlsRef.current.update();
+      } else {
+        flyGoalRef.current = {
+          pos: defaultCamPos.clone(),
+          target: defaultTarget.clone(),
+        };
+      }
     },
     zoomBy: (factor: number) => {
       if (!cameraRef.current || !controlsRef.current) return;
+      flyGoalRef.current = null;
       const cam = cameraRef.current;
       const target = controlsRef.current.target;
       const dir = cam.position.clone().sub(target);
@@ -70,6 +173,7 @@ export function Pc3DCanvas({
     },
   }));
 
+  // Main scene construction lifecycle (only rebuilds when plan/mode/profile/theme changes)
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -82,7 +186,7 @@ export function Pc3DCanvas({
         powerPreference: deviceProfile.tier === "LOW_MOBILE" ? "low-power" : "high-performance",
       });
     } catch {
-      onWebGLFailure("Unable to initialize WebGL context on this browser.");
+      onFailureRef.current("Unable to initialize WebGL context on this browser.");
       return;
     }
 
@@ -100,7 +204,7 @@ export function Pc3DCanvas({
 
     const handleContextLost = (ev: Event) => {
       ev.preventDefault();
-      onWebGLFailure("WebGL rendering context was lost on this device.");
+      onFailureRef.current("WebGL rendering context was lost on this device.");
     };
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
 
@@ -116,6 +220,7 @@ export function Pc3DCanvas({
     controls.minDistance = 0.28;
     controls.maxDistance = 1.8;
     controls.maxPolarAngle = Math.PI * 0.52;
+    controls.enableZoom = !interactiveWheelGuard;
     controls.touches = {
       ONE: THREE.TOUCH.ROTATE,
       TWO: THREE.TOUCH.DOLLY_PAN,
@@ -124,11 +229,21 @@ export function Pc3DCanvas({
     controls.update();
     controlsRef.current = controls;
 
-    // Efficient Studio Lighting (no heavy GTAOPass)
-    const ambient = new THREE.AmbientLight(0xffffff, 0.78);
+    const handleControlStart = () => {
+      flyGoalRef.current = null;
+      onInteractRef.current?.();
+    };
+    controls.addEventListener("start", handleControlStart);
+
+    // Lighting
+    const isEmber = accentTheme === "ember";
+    const ambient = new THREE.AmbientLight(0xffffff, isEmber ? 0.85 : 0.78);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.35);
+    const keyLight = new THREE.DirectionalLight(
+      isEmber ? 0xfaf7f5 : 0xf8fafc,
+      isEmber ? 1.45 : 1.35,
+    );
     keyLight.position.set(1.2, 1.8, 1.4);
     keyLight.castShadow = deviceProfile.shadowsEnabled;
     if (deviceProfile.shadowsEnabled) {
@@ -136,18 +251,26 @@ export function Pc3DCanvas({
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+    const rimLight = new THREE.DirectionalLight(
+      isEmber ? 0xff6a3d : 0x38bdf8,
+      isEmber ? 0.65 : 0.45,
+    );
     rimLight.position.set(-1.0, 0.9, -1.1);
     scene.add(rimLight);
 
-    // Subtle ground reference grid
-    const grid = new THREE.GridHelper(1.2, 16, 0x64748b, 0x334155);
+    // Floor reference grid
+    const grid = new THREE.GridHelper(
+      1.2,
+      16,
+      isEmber ? 0x52525b : 0x64748b,
+      isEmber ? 0x27272a : 0x334155,
+    );
     grid.position.y = 0;
     (grid.material as THREE.Material).transparent = true;
-    (grid.material as THREE.Material).opacity = 0.25;
+    (grid.material as THREE.Material).opacity = isEmber ? 0.28 : 0.25;
     scene.add(grid);
 
-    // Build Procedural Parametric Cabinet Enclosure
+    // Cabinet enclosure
     const cabGroup = new THREE.Group();
     const w = mmToMeters(plan.cabinet.outerMm.width);
     const h = mmToMeters(plan.cabinet.outerMm.height);
@@ -159,21 +282,20 @@ export function Pc3DCanvas({
     const isOpenSide = viewMode === "OPEN_SIDE";
 
     const frameMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
+      color: isEmber ? 0x18181c : 0x1e293b,
       roughness: 0.55,
       metalness: 0.45,
       transparent: isTransparent,
       opacity: isTransparent ? 0.22 : 1,
     });
 
-    // Bottom base + PSU shroud
     const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(w, wall, d), frameMat);
     baseMesh.position.set(0, wall / 2, 0);
     cabGroup.add(baseMesh);
 
     const shroudH = mmToMeters(plan.cabinet.mountingZones.psuShroudHeightMm);
     const shroudMat = new THREE.MeshStandardMaterial({
-      color: 0x0f172a,
+      color: isEmber ? 0x111114 : 0x0f172a,
       roughness: 0.7,
       metalness: 0.3,
       transparent: isTransparent || isExploded,
@@ -186,12 +308,10 @@ export function Pc3DCanvas({
     shroudMesh.position.set(0, shroudH, 0);
     cabGroup.add(shroudMesh);
 
-    // Motherboard steel tray (-X side)
     const trayMesh = new THREE.Mesh(new THREE.BoxGeometry(wall, h, d), frameMat);
     trayMesh.position.set(-w / 2 + wall / 2, h / 2, 0);
     cabGroup.add(trayMesh);
 
-    // Top panel
     const topMesh = new THREE.Mesh(new THREE.BoxGeometry(w, wall, d), frameMat);
     topMesh.position.set(
       isExploded ? EXPLODED_AXES.TOP_PANEL.x : 0,
@@ -200,14 +320,12 @@ export function Pc3DCanvas({
     );
     cabGroup.add(topMesh);
 
-    // Rear panel (-Z)
     const rearMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, wall), frameMat);
     rearMesh.position.set(0, h / 2, -d / 2 + wall / 2);
     cabGroup.add(rearMesh);
 
-    // Front intake bezel (+Z)
     const frontMat = new THREE.MeshStandardMaterial({
-      color: 0x334155,
+      color: isEmber ? 0x26262c : 0x334155,
       roughness: 0.65,
       metalness: 0.25,
       transparent: true,
@@ -221,16 +339,18 @@ export function Pc3DCanvas({
     );
     cabGroup.add(frontMesh);
 
-    // Tempered Glass Side Panel (+X)
+    glassMaterialRef.current = null;
     if (!isOpenSide) {
+      const baseGlassOpacity = isTransparent || glassFadeRef.current ? 0.12 : 0.28;
       const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0x94a3b8,
+        color: isEmber ? 0xd4d4dc : 0x94a3b8,
         roughness: 0.15,
         metalness: 0.1,
         transparent: true,
-        opacity: isTransparent ? 0.12 : 0.28,
+        opacity: baseGlassOpacity,
         depthWrite: false,
       });
+      glassMaterialRef.current = glassMat;
       const glassMesh = new THREE.Mesh(new THREE.BoxGeometry(0.003, h - 0.01, d - 0.01), glassMat);
       glassMesh.position.set(
         w / 2 - 0.002 + (isExploded ? EXPLODED_AXES.GLASS_SIDE_PANEL.x : 0),
@@ -240,31 +360,43 @@ export function Pc3DCanvas({
       cabGroup.add(glassMesh);
     }
 
-    // Crisp outer chassis wireframe silhouette
     const boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d));
     const wireframe = new THREE.LineSegments(
       boxEdges,
-      new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.55 }),
+      new THREE.LineBasicMaterial({
+        color: isEmber ? 0x52525b : 0x475569,
+        transparent: true,
+        opacity: 0.55,
+      }),
     );
     wireframe.position.set(0, h / 2, 0);
     cabGroup.add(wireframe);
 
     scene.add(cabGroup);
 
-    // Place Internal Component Meshes
+    // Component meshes + subtle rotor fan accents
     const clickableMeshes: THREE.Mesh[] = [];
+    const fanSpinNodes: THREE.Object3D[] = [];
+    const bindings: MeshHighlightBinding[] = [];
+    const colorMap = isEmber ? EMBER_SLOT_COLORS : SLOT_COLORS;
+
     for (const node of plan.nodes) {
       const nw = mmToMeters(node.dimensionsMm.width);
       const nh = mmToMeters(node.dimensionsMm.height);
       const nd = mmToMeters(node.dimensionsMm.depth);
 
-      const isSelected = selectedComponentId === node.componentId;
+      const isSelected = selectedIdRef.current === node.componentId;
       const isConflict = node.clearanceStatus === "CONFLICT";
-      const baseColor = SLOT_COLORS[node.slotType] ?? 0x475569;
+      const baseColor = colorMap[node.slotType] ?? 0x475569;
+
+      const selectColor = isEmber ? 0xf05123 : 0x06b6d4;
+      const selectEmissive = isEmber ? 0x7e1e17 : 0x0e7490;
+      const selectEdge = isEmber ? 0xff845f : 0x67e8f9;
+      const defaultEdge = isEmber ? 0x71717a : 0x94a3b8;
 
       const mat = new THREE.MeshStandardMaterial({
-        color: isConflict ? 0xef4444 : isSelected ? 0x06b6d4 : baseColor,
-        emissive: isConflict ? 0x7f1d1d : isSelected ? 0x0e7490 : 0x000000,
+        color: isConflict ? 0xef4444 : isSelected ? selectColor : baseColor,
+        emissive: isConflict ? 0x7f1d1d : isSelected ? selectEmissive : 0x000000,
         emissiveIntensity: isConflict || isSelected ? 0.45 : 0,
         roughness: 0.45,
         metalness: 0.35,
@@ -272,12 +404,25 @@ export function Pc3DCanvas({
 
       const geo =
         node.slotType === "case-fans"
-          ? new THREE.CylinderGeometry(nh / 2, nh / 2, nd, 16)
+          ? new THREE.CylinderGeometry(nh / 2, nh / 2, nd, 18)
           : new THREE.BoxGeometry(nw, nh, nd);
 
       const mesh = new THREE.Mesh(geo, mat);
       if (node.slotType === "case-fans") {
         mesh.rotation.x = Math.PI / 2;
+        const spokeGroup = new THREE.Group();
+        const spokeGeo = new THREE.BoxGeometry(nh * 0.78, nd * 1.05, 0.005);
+        const spokeMat = new THREE.MeshStandardMaterial({
+          color: isEmber ? 0xf05123 : 0x38bdf8,
+          emissive: isEmber ? 0x7e1e17 : 0x0369a1,
+          emissiveIntensity: 0.35,
+        });
+        const spokeA = new THREE.Mesh(spokeGeo, spokeMat);
+        const spokeB = new THREE.Mesh(spokeGeo, spokeMat);
+        spokeB.rotation.y = Math.PI / 2;
+        spokeGroup.add(spokeA, spokeB);
+        mesh.add(spokeGroup);
+        fanSpinNodes.push(spokeGroup);
       }
 
       mesh.position.set(
@@ -290,35 +435,73 @@ export function Pc3DCanvas({
       mesh.userData = { componentId: node.componentId };
 
       const edgeMat = new THREE.LineBasicMaterial({
-        color: isConflict ? 0xfca5a5 : isSelected ? 0x67e8f9 : 0x94a3b8,
+        color: isConflict ? 0xfca5a5 : isSelected ? selectEdge : defaultEdge,
       });
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
       mesh.add(edges);
 
       scene.add(mesh);
       clickableMeshes.push(mesh);
+      bindings.push({
+        componentId: node.componentId,
+        slotType: node.slotType,
+        clearanceStatus: node.clearanceStatus,
+        mesh,
+        material: mat,
+        edgeMaterial: edgeMat,
+      });
+    }
+    bindingsRef.current = bindings;
 
-      if (viewMode === "FOCUS_COMPONENT" && isSelected) {
-        controls.target.copy(mesh.position);
-        camera.position.set(mesh.position.x + 0.36, mesh.position.y + 0.16, mesh.position.z + 0.36);
+    // Initial selection camera focus when entering FOCUS_COMPONENT
+    if ((viewMode === "FOCUS_COMPONENT" || focusSelectedRef.current) && selectedIdRef.current) {
+      const targetBinding = bindings.find((b) => b.componentId === selectedIdRef.current);
+      if (targetBinding) {
+        controls.target.copy(targetBinding.mesh.position);
+        camera.position.set(
+          targetBinding.mesh.position.x + 0.36,
+          targetBinding.mesh.position.y + 0.16,
+          targetBinding.mesh.position.z + 0.36,
+        );
         controls.update();
       }
     }
 
-    // Interactive click/tap component inspection raycaster
+    // Raycast click/tap selection
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downX = 0;
     let downY = 0;
 
+    const unlockWheelZoom = () => {
+      if (!interactiveWheelGuard || controls.enableZoom) return;
+      controls.enableZoom = true;
+      onWheelChangeRef.current?.(true);
+    };
+
+    const lockWheelZoom = () => {
+      if (!interactiveWheelGuard || !controls.enableZoom) return;
+      controls.enableZoom = false;
+      onWheelChangeRef.current?.(false);
+    };
+
+    const onWheelAttempt = (ev: WheelEvent) => {
+      if (!interactiveWheelGuard) return;
+      if (ev.ctrlKey) {
+        controls.enableZoom = true;
+        onWheelChangeRef.current?.(true);
+      }
+    };
+
     const onPointerDown = (ev: PointerEvent) => {
       downX = ev.clientX;
       downY = ev.clientY;
+      unlockWheelZoom();
     };
 
     const onPointerUp = (ev: PointerEvent) => {
       const dist = Math.hypot(ev.clientX - downX, ev.clientY - downY);
-      if (dist > 6) return; // Ignore drag orbits
+      if (dist > 6) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
@@ -326,14 +509,16 @@ export function Pc3DCanvas({
       const hits = raycaster.intersectObjects(clickableMeshes, false);
       if (hits.length > 0) {
         const compId = hits[0]!.object.userData?.componentId;
-        onSelectComponent(typeof compId === "string" ? compId : null);
+        onSelectRef.current(typeof compId === "string" ? compId : null);
       }
     };
 
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
+    renderer.domElement.addEventListener("pointerleave", lockWheelZoom);
+    renderer.domElement.addEventListener("wheel", onWheelAttempt, { passive: true });
 
-    // ResizeObserver for mobile portrait/landscape & fullscreen switches
+    // ResizeObserver
     const resizeObserver = new ResizeObserver(() => {
       if (!container) return;
       const wNext = Math.max(container.clientWidth, 280);
@@ -344,34 +529,156 @@ export function Pc3DCanvas({
     });
     resizeObserver.observe(container);
 
+    // Visibility-aware animation loop pausing offscreen to spare GPU
     let rafId = 0;
-    const renderLoop = () => {
-      rafId = window.requestAnimationFrame(renderLoop);
+    let isVisible = true;
+    let lastTime = performance.now();
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const renderLoop = (now: number) => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!deviceProfile.prefersReducedMotion) {
+        for (const fan of fanSpinNodes) {
+          fan.rotation.y += dt * 4.2;
+        }
+      }
+
+      const goal = flyGoalRef.current;
+      if (goal) {
+        const lambda = 6.5;
+        camera.position.x = THREE.MathUtils.damp(camera.position.x, goal.pos.x, lambda, dt);
+        camera.position.y = THREE.MathUtils.damp(camera.position.y, goal.pos.y, lambda, dt);
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, goal.pos.z, lambda, dt);
+        controls.target.x = THREE.MathUtils.damp(controls.target.x, goal.target.x, lambda, dt);
+        controls.target.y = THREE.MathUtils.damp(controls.target.y, goal.target.y, lambda, dt);
+        controls.target.z = THREE.MathUtils.damp(controls.target.z, goal.target.z, lambda, dt);
+
+        if (
+          camera.position.distanceTo(goal.pos) < 0.008 &&
+          controls.target.distanceTo(goal.target) < 0.008
+        ) {
+          camera.position.copy(goal.pos);
+          controls.target.copy(goal.target);
+          flyGoalRef.current = null;
+        }
+      }
+
       controls.update();
       renderer.render(scene, camera);
+      rafId = window.requestAnimationFrame(renderLoop);
     };
-    renderLoop();
+
+    const startLoop = () => {
+      if (rafId === 0 && isVisible) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(renderLoop);
+      }
+    };
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              if (!entry) return;
+              isVisible = entry.isIntersecting;
+              if (isVisible) {
+                startLoop();
+              } else {
+                stopLoop();
+              }
+            },
+            { threshold: 0.05 },
+          )
+        : null;
+    io?.observe(container);
+
+    // Paint initial frame synchronously so the stage never shows a blank dark frame before RAF/IO ticks
+    controls.update();
+    renderer.render(scene, camera);
+    startLoop();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      isVisible = false;
+      stopLoop();
+      io?.disconnect();
       resizeObserver.disconnect();
+      controls.removeEventListener("start", handleControlStart);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("pointerleave", lockWheelZoom);
+      renderer.domElement.removeEventListener("wheel", onWheelAttempt);
       renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
+      bindingsRef.current = [];
+      glassMaterialRef.current = null;
       controls.dispose();
       disposeObject3DResources(scene);
       renderer.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plan, viewMode, selectedComponentId, deviceProfile]);
+  }, [plan, viewMode, deviceProfile, accentTheme, interactiveWheelGuard]);
+
+  // Lightweight live material, glass translucency & smooth camera fly-to without scene teardown
+  useEffect(() => {
+    applySelectionVisuals(
+      bindingsRef.current,
+      glassMaterialRef.current,
+      selectedComponentId,
+      viewMode,
+      accentTheme,
+      glassFadeOverride,
+    );
+
+    if ((viewMode === "FOCUS_COMPONENT" || focusSelectedCamera) && selectedComponentId) {
+      const targetBinding = bindingsRef.current.find((b) => b.componentId === selectedComponentId);
+      if (targetBinding && cameraRef.current && controlsRef.current) {
+        const nextTarget = targetBinding.mesh.position.clone();
+        const nextPos = new THREE.Vector3(
+          nextTarget.x + 0.38,
+          nextTarget.y + 0.15,
+          nextTarget.z + 0.38,
+        );
+        if (deviceProfile.prefersReducedMotion) {
+          flyGoalRef.current = null;
+          controlsRef.current.target.copy(nextTarget);
+          cameraRef.current.position.copy(nextPos);
+          controlsRef.current.update();
+        } else {
+          flyGoalRef.current = { pos: nextPos, target: nextTarget };
+        }
+      }
+    }
+  }, [
+    selectedComponentId,
+    viewMode,
+    accentTheme,
+    glassFadeOverride,
+    focusSelectedCamera,
+    deviceProfile.prefersReducedMotion,
+  ]);
 
   return (
     <div
       ref={containerRef}
       role="region"
       data-testid="three-canvas-stage"
-      aria-label="Interactive 3D PC cabinet viewport. Drag to rotate, scroll or pinch to zoom, tap a component to inspect."
-      className="h-[340px] w-full touch-none overflow-hidden rounded-xl bg-gradient-to-b from-slate-950 to-slate-900 sm:h-[440px] lg:h-[520px]"
+      aria-label="Interactive 3D PC cabinet viewport. Drag to rotate, tap a component to inspect, or click inside to zoom."
+      className={cn(
+        "h-[340px] w-full touch-none overflow-hidden rounded-xl bg-gradient-to-b from-slate-950 to-slate-900 sm:h-[440px] lg:h-[520px]",
+        className,
+      )}
     />
   );
 }

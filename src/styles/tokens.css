@@ -1,36 +1,60 @@
 /* ==========================================================================
-   BuildMyRig Three-Layer Design Tokens (Phase 06 Specification)
-   Layer 1: Primitives -> Layer 2: Semantic -> Layer 3: Component Tokens
+   BuildMyRig Three-Layer Dual-Polarity Design Tokens (Phase 2)
+   Evidence Grounding: NukePC REA Dual-Polarity Hardware Language +
+   BuildMyRig Verified Multi-Vendor Contrast & Accessibility Standards.
+   Layer 1: Primitives -> Layer 2: Semantic Polarity -> Layer 3: Component
    ========================================================================== */
 
 :root {
-  /* Layer 1: Primitive Palette */
-  --bmr-blue-50: #eff6ff;
-  --bmr-blue-300: #93c5fd;
-  --bmr-blue-400: #60a5fa;
-  --bmr-blue-600: #2563eb;
-  --bmr-blue-700: #1d4ed8;
-  --bmr-blue-800: #1e40af;
+  /* ------------------------------------------------------------------------
+     Layer 1: Primitive Palette (Obsidian, Warm Frost, Ember Orange & Status)
+     ------------------------------------------------------------------------ */
+  /* Obsidian Dark Neutrals */
+  --bmr-obsidian-950: #000000;
+  --bmr-obsidian-900: #0b0b0b;
+  --bmr-obsidian-850: #111114;
+  --bmr-obsidian-800: #16161a;
+  --bmr-obsidian-750: #1d1e23;
+  --bmr-obsidian-700: #2e2f33;
+  --bmr-obsidian-600: #3c3c42;
+  --bmr-obsidian-500: #59585e;
+  --bmr-obsidian-400: #78757a;
+  --bmr-obsidian-300: #a8a29e;
+  --bmr-obsidian-200: #bfbcb9;
 
+  /* Warm Frost Light Neutrals */
+  --bmr-frost-50: #faf7f5;
+  --bmr-frost-100: #f1eeec;
+  --bmr-frost-200: #e7e3e0;
+  --bmr-frost-300: #d8d4d0;
+  --bmr-frost-400: #9d9a97;
+  --bmr-frost-500: #767472;
+  --bmr-frost-600: #595858;
+  --bmr-frost-700: #3c3c3c;
+  --bmr-white: #ffffff;
+
+  /* Ember Orange Brand Ramp */
+  --bmr-orange-50: #fef3ef;
+  --bmr-orange-100: #fde4da;
+  --bmr-orange-200: #fac6b2;
+  --bmr-orange-300: #f69f80;
+  --bmr-orange-400: #ff6a3d;
+  --bmr-orange-450: #ff5a2c;
+  --bmr-orange-500: #ff5123;
+  --bmr-orange-550: #f05123;
+  --bmr-orange-600: #e14225;
+  --bmr-orange-650: #bf3710;
+  --bmr-orange-700: #a52d0c;
+  --bmr-orange-800: #99290c;
+  --bmr-orange-900: #7e1e17;
+
+  /* Precision Secondary Teal (Compatibility / Technical Accent) */
   --bmr-teal-300: #5eead4;
   --bmr-teal-400: #2dd4bf;
   --bmr-teal-700: #0f766e;
   --bmr-teal-800: #115e59;
 
-  --bmr-slate-50: #f8fafc;
-  --bmr-slate-100: #f1f5f9;
-  --bmr-slate-200: #e2e8f0;
-  --bmr-slate-300: #cbd5e1;
-  --bmr-slate-400: #94a3b8;
-  --bmr-slate-500: #64748b;
-  --bmr-slate-600: #475569;
-  --bmr-slate-700: #334155;
-  --bmr-slate-800: #1e293b;
-  --bmr-slate-900: #111827;
-  --bmr-slate-950: #090d16;
-  --bmr-slate-ink: #0f172a;
-  --bmr-white: #ffffff;
-
+  /* Semantic Status Primitives */
   --bmr-green-50: #f0fdf4;
   --bmr-green-300: #86efac;
   --bmr-green-400: #4ade80;
@@ -42,13 +66,13 @@
   --bmr-amber-300: #fcd34d;
   --bmr-amber-400: #fbbf24;
   --bmr-amber-800: #92400e;
-  --bmr-amber-950: #451a03;
+  --bmr-amber-950: #2b1403;
 
   --bmr-red-50: #fef2f2;
   --bmr-red-300: #fca5a5;
   --bmr-red-700: #b91c1c;
   --bmr-red-800: #991b1b;
-  --bmr-red-950: #450a0a;
+  --bmr-red-950: #2b0909;
 
   --bmr-sky-50: #f0f9ff;
   --bmr-sky-300: #7dd3fc;
@@ -56,34 +80,152 @@
   --bmr-sky-700: #0369a1;
   --bmr-sky-950: #082f49;
 
-  /* Radii & Elevation */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.05);
-  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08);
-  --shadow-sheet: 0 -8px 24px -4px rgb(15 23 42 / 0.14);
+  /* Brand Identity Direct Anchors (Polarity-Independent Reference) */
+  --brand-orange: var(--bmr-orange-550);
+  --brand-orange-vivid: var(--bmr-orange-500);
+  --brand-orange-hover: var(--bmr-orange-600);
+  --brand-orange-active: #d23327;
+  --brand-orange-accessible: var(--bmr-orange-650);
+  --brand-dark-bg: var(--bmr-obsidian-900);
+  --brand-dark-black: var(--bmr-obsidian-950);
+  --brand-dark-surface: var(--bmr-obsidian-800);
+  --brand-dark-elevated: var(--bmr-obsidian-750);
+  --brand-frost-bg: var(--bmr-frost-50);
+  --brand-frost-surface: var(--bmr-white);
+  --brand-frost-elevated: var(--bmr-frost-100);
 
-  /* Layer 2: Semantic Tokens (Light Default) */
-  --color-bg: var(--bmr-slate-50);
+  /* Legacy Slate Compatibility Aliases (Preserved for Existing Consumers) */
+  --bmr-slate-50: var(--bmr-frost-50);
+  --bmr-slate-100: var(--bmr-frost-100);
+  --bmr-slate-200: var(--bmr-frost-200);
+  --bmr-slate-300: var(--bmr-frost-300);
+  --bmr-slate-400: var(--bmr-frost-400);
+  --bmr-slate-500: var(--bmr-frost-500);
+  --bmr-slate-600: var(--bmr-frost-600);
+  --bmr-slate-700: var(--bmr-frost-700);
+  --bmr-slate-800: var(--bmr-obsidian-750);
+  --bmr-slate-900: var(--bmr-obsidian-800);
+  --bmr-slate-950: var(--bmr-obsidian-900);
+  --bmr-slate-ink: var(--bmr-obsidian-900);
+
+  /* ------------------------------------------------------------------------
+     Spacing Scale, Layout Rhythm & Typography Tokens
+     ------------------------------------------------------------------------ */
+  --space-xs: 0.25rem; /* 4px */
+  --space-sm: 0.5rem; /* 8px */
+  --space-md: 1rem; /* 16px */
+  --space-lg: 1.5rem; /* 24px */
+  --space-xl: 2.5rem; /* 40px */
+  --space-2xl: 4rem; /* 64px */
+  --space-3xl: 6rem; /* 96px */
+  --section-space-y: clamp(3rem, 6vw, 5.5rem);
+  --container-pad-x: clamp(1rem, 3vw, 2rem);
+  --card-pad: 1.25rem;
+  --component-gap: 0.75rem;
+
+  /* Fluid Type Scale (Grounded in NukePC REA Viewport Scaling) */
+  --text-display-size: clamp(2.875rem, 11vw, 5.2rem);
+  --text-display-lh: 1;
+  --text-display-ls: -0.025em;
+  --text-h1-size: clamp(2.125rem, 4.8vw, 3.75rem);
+  --text-h1-lh: 1.04;
+  --text-h1-ls: -0.02em;
+  --text-h2-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  --text-h2-lh: 1.1;
+  --text-h2-ls: -0.02em;
+  --text-h3-size: clamp(1.375rem, 2.2vw, 1.875rem);
+  --text-h3-lh: 1.2;
+  --text-h4-size: 1.125rem;
+  --text-h4-lh: 1.35;
+  --text-h5-size: 1rem;
+  --text-h5-lh: 1.4;
+  --text-body-lg-size: 1.125rem;
+  --text-body-lg-lh: 1.5;
+  --text-body-size: 1rem;
+  --text-body-lh: 1.5;
+  --text-body-sm-size: 0.875rem;
+  --text-body-sm-lh: 1.45;
+  --text-caption-size: 0.75rem;
+  --text-caption-lh: 1.35;
+  --text-overline-size: 0.6875rem;
+  --text-overline-ls: 0.16em;
+
+  /* ------------------------------------------------------------------------
+     Border Radii, Chamfers, Depth Shadows, Glows & Z-Index Stack
+     ------------------------------------------------------------------------ */
+  --radius-sm: 0.25rem; /* 4px inputs/chips */
+  --radius-md: 0.5rem; /* 8px controls */
+  --radius-lg: 0.75rem; /* 12px cards */
+  --radius-xl: 1rem; /* 16px showcase cards */
+  --radius-2xl: 1.5rem; /* 24px showcase banners */
+  --radius-pill: 9999px;
+
+  /* Signature Diagonal Hardware Chamfer Scale (tan 30deg = 0.5774) */
+  --nk-cut: 12px;
+  --nk-cut-xs: 7px;
+  --nk-cut-sm: 8px;
+  --nk-cut-md: 16px;
+  --nk-cut-lg: 26px;
+  --nk-cut-xl: 40px;
+  --nk-cut-y: calc(var(--nk-cut) * 0.5774);
+
+  /* Elevation & Glow Tokens (Light Default Subtle Calibration) */
+  --shadow-subtle: 0 1px 2px 0 rgb(11 11 11 / 0.05);
+  --shadow-sm: var(--shadow-subtle);
+  --shadow-card: 0 2px 8px -2px rgb(11 11 11 / 0.07), 0 1px 2px 0 rgb(11 11 11 / 0.04);
+  --shadow-md: 0 10px 26px -6px rgb(11 11 11 / 0.12);
+  --shadow-elevated: 0 16px 36px -10px rgb(11 11 11 / 0.16);
+  --shadow-nav: 0 10px 30px rgb(11 11 11 / 0.14);
+  --shadow-sheet: 0 -8px 24px -4px rgb(11 11 11 / 0.16);
+  --shadow-brand-glow: 0 0 0 1px rgb(200 59 20 / 0.24), 0 10px 28px -6px rgb(240 81 35 / 0.28);
+  --shadow-focus: 0 0 0 3px rgb(200 59 20 / 0.22);
+
+  /* Predictive Stacking Hierarchy */
+  --z-base: 0;
+  --z-elevated: 10;
+  --z-sticky: 30;
+  --z-floating: 40;
+  --z-drawer: 45;
+  --z-popover: 50;
+  --z-dialog: 60;
+  --z-tooltip: 70;
+
+  /* ------------------------------------------------------------------------
+     Layer 2: Semantic Tokens — Warm Frost Light Polarity (:root Default)
+     WCAG 2.2 AA Verified (>=4.5:1 text, >=3:1 active boundaries)
+     ------------------------------------------------------------------------ */
+  --color-bg: var(--bmr-frost-50);
   --color-surface: var(--bmr-white);
-  --color-surface-elevated: var(--bmr-slate-100);
-  --color-text-primary: var(--bmr-slate-ink);
-  --color-text-secondary: var(--bmr-slate-700);
-  --color-text-muted: var(--bmr-slate-600);
-  --color-border: var(--bmr-slate-300);
-  --color-border-strong: var(--bmr-slate-500);
+  --color-surface-elevated: var(--bmr-frost-100);
+  --color-card: var(--bmr-white);
+  --color-card-foreground: var(--bmr-obsidian-900);
+  --color-popover: var(--bmr-white);
+  --color-popover-foreground: var(--bmr-obsidian-900);
+  --color-muted: var(--bmr-frost-100);
 
-  --color-primary: var(--bmr-blue-700);
-  --color-primary-hover: var(--bmr-blue-800);
+  --color-text-primary: var(--bmr-obsidian-900);
+  --color-text-secondary: var(--bmr-frost-700);
+  --color-text-muted: var(--bmr-frost-600);
+
+  --color-border: var(--bmr-frost-300);
+  --color-input: var(--bmr-frost-500);
+  --color-border-strong: var(--bmr-frost-600);
+
+  /* Accessible Ember Orange fill (#bf3710 + #ffffff ink = 5.57:1 AA, #f1eeec = 4.82:1 AA) */
+  --color-primary: var(--bmr-orange-650);
+  --color-primary-hover: var(--bmr-orange-700);
   --color-on-primary: var(--bmr-white);
-  --color-secondary: var(--bmr-slate-200);
-  --color-on-secondary: var(--bmr-slate-ink);
+
+  --color-secondary: var(--bmr-frost-200);
+  --color-on-secondary: var(--bmr-obsidian-900);
+
   --color-accent: var(--bmr-teal-700);
   --color-accent-hover: var(--bmr-teal-800);
   --color-on-accent: var(--bmr-white);
-  --color-ring: var(--bmr-blue-700);
+
+  --color-ring: var(--bmr-orange-650);
+  --color-destructive: var(--bmr-red-700);
+  --color-on-destructive: var(--bmr-white);
 
   --color-success-bg: var(--bmr-green-50);
   --color-success-fg: var(--bmr-green-700);
@@ -101,38 +243,62 @@
   --color-info-fg: var(--bmr-sky-700);
   --color-info-border: var(--bmr-sky-300);
 
-  --color-disabled-bg: var(--bmr-slate-100);
-  --color-disabled-fg: var(--bmr-slate-500);
+  --color-disabled-bg: var(--bmr-frost-100);
+  --color-disabled-fg: #666360;
+
+  /* Decorative Utility Tokens (Light Polarity) */
+  --nk-line: rgb(11 11 11 / 0.14);
+  --nk-halftone-dot: rgb(200 59 20 / 0.16);
+  --nk-rule-start: var(--bmr-orange-650);
+  --nk-rule-mid: rgb(200 59 20 / 0.35);
 
   /* Layer 3: Component Dimension Tokens */
-  --btn-height-md: 2.75rem;
-  --btn-height-lg: 3rem;
-  --input-height: 2.75rem;
-  --header-height: 3.5rem;
-  --dock-height: 4rem;
+  --btn-height-md: 2.75rem; /* 44px */
+  --btn-height-lg: 3rem; /* 48px */
+  --input-height: 2.75rem; /* 44px */
+  --header-height: 4rem; /* 64px mobile -> 4.5rem desktop */
+  --dock-height: 4.5rem;
 
   color-scheme: light;
 }
 
+/* --------------------------------------------------------------------------
+   Obsidian Dark Polarity (.dark)
+   WCAG 2.2 AA Verified (>=4.5:1 text, #0b0b0b on #ff6a3d = 6.92:1 AA)
+   -------------------------------------------------------------------------- */
 .dark {
-  --color-bg: var(--bmr-slate-950);
-  --color-surface: var(--bmr-slate-900);
-  --color-surface-elevated: var(--bmr-slate-800);
-  --color-text-primary: var(--bmr-slate-50);
-  --color-text-secondary: var(--bmr-slate-300);
-  --color-text-muted: var(--bmr-slate-400);
-  --color-border: var(--bmr-slate-800);
-  --color-border-strong: var(--bmr-slate-500);
+  --color-bg: var(--bmr-obsidian-900);
+  --color-surface: var(--bmr-obsidian-800);
+  --color-surface-elevated: var(--bmr-obsidian-750);
+  --color-card: var(--bmr-obsidian-800);
+  --color-card-foreground: var(--bmr-frost-50);
+  --color-popover: var(--bmr-obsidian-750);
+  --color-popover-foreground: var(--bmr-frost-50);
+  --color-muted: var(--bmr-obsidian-750);
 
-  --color-primary: var(--bmr-blue-400);
-  --color-primary-hover: var(--bmr-blue-300);
-  --color-on-primary: var(--bmr-slate-950);
-  --color-secondary: var(--bmr-slate-800);
-  --color-on-secondary: var(--bmr-slate-50);
+  --color-text-primary: var(--bmr-frost-50);
+  --color-text-secondary: var(--bmr-obsidian-200);
+  --color-text-muted: var(--bmr-obsidian-300);
+
+  --color-border: var(--bmr-obsidian-700);
+  --color-input: var(--bmr-obsidian-400);
+  --color-border-strong: var(--bmr-obsidian-400);
+
+  /* High-Contrast Vivid Ember (#ff6a3d + #0b0b0b ink = 6.92:1 AA, matches NukePC dark pop) */
+  --color-primary: var(--bmr-orange-400);
+  --color-primary-hover: #ff825c;
+  --color-on-primary: var(--bmr-obsidian-900);
+
+  --color-secondary: var(--bmr-obsidian-750);
+  --color-on-secondary: var(--bmr-frost-50);
+
   --color-accent: var(--bmr-teal-400);
   --color-accent-hover: var(--bmr-teal-300);
-  --color-on-accent: var(--bmr-slate-950);
-  --color-ring: var(--bmr-blue-400);
+  --color-on-accent: var(--bmr-obsidian-900);
+
+  --color-ring: var(--bmr-orange-400);
+  --color-destructive: #f87171;
+  --color-on-destructive: var(--bmr-obsidian-900);
 
   --color-success-bg: var(--bmr-green-950);
   --color-success-fg: var(--bmr-green-400);
@@ -150,8 +316,23 @@
   --color-info-fg: var(--bmr-sky-400);
   --color-info-border: var(--bmr-sky-700);
 
-  --color-disabled-bg: var(--bmr-slate-800);
-  --color-disabled-fg: var(--bmr-slate-500);
+  --color-disabled-bg: var(--bmr-obsidian-750);
+  --color-disabled-fg: var(--bmr-obsidian-300);
+
+  /* Elevated Shadows & Brand Glow for Obsidian Dark */
+  --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --shadow-card: 0 10px 30px -8px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(250 247 245 / 0.06);
+  --shadow-md: 0 14px 34px -8px rgb(0 0 0 / 0.65);
+  --shadow-elevated: 0 20px 44px -10px rgb(0 0 0 / 0.78);
+  --shadow-nav: 0 12px 32px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(250 247 245 / 0.08);
+  --shadow-brand-glow: 0 0 0 1px rgb(255 106 61 / 0.38), 0 10px 35px rgb(255 81 35 / 0.32);
+  --shadow-focus: 0 0 0 3px rgb(255 106 61 / 0.28);
+
+  /* Decorative Utility Tokens (Dark Polarity) */
+  --nk-line: rgb(250 247 245 / 0.14);
+  --nk-halftone-dot: rgb(240 81 35 / 0.26);
+  --nk-rule-start: var(--bmr-orange-500);
+  --nk-rule-mid: rgb(255 81 35 / 0.38);
 
   color-scheme: dark;
 }

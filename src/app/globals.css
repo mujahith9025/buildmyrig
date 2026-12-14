@@ -8,9 +8,15 @@
   --color-foreground: var(--color-text-primary);
   --color-surface: var(--color-surface);
   --color-surface-elevated: var(--color-surface-elevated);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-card-foreground);
+  --color-popover: var(--color-popover);
+  --color-popover-foreground: var(--color-popover-foreground);
+  --color-muted: var(--color-muted);
   --color-muted-foreground: var(--color-text-muted);
   --color-secondary-foreground: var(--color-text-secondary);
   --color-border: var(--color-border);
+  --color-input: var(--color-input);
   --color-border-strong: var(--color-border-strong);
 
   --color-primary: var(--color-primary);
@@ -19,8 +25,34 @@
   --color-secondary: var(--color-secondary);
   --color-on-secondary: var(--color-on-secondary);
   --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
   --color-on-accent: var(--color-on-accent);
   --color-ring: var(--color-ring);
+  --color-destructive: var(--color-destructive);
+  --color-on-destructive: var(--color-on-destructive);
+
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-orange-vivid: var(--brand-orange-vivid);
+  --color-brand-obsidian: var(--brand-dark-bg);
+  --color-brand-frost: var(--brand-frost-bg);
+
+  --color-obsidian: var(--bmr-obsidian-900);
+  --color-obsidian-black: var(--bmr-obsidian-950);
+  --color-obsidian-panel: var(--bmr-obsidian-850);
+  --color-obsidian-surface: var(--bmr-obsidian-800);
+  --color-obsidian-elevated: var(--bmr-obsidian-750);
+  --color-obsidian-ink: var(--bmr-obsidian-900);
+  --color-obsidian-muted: var(--bmr-frost-600);
+  --color-frost: var(--bmr-frost-50);
+  --color-frost-surface: var(--bmr-white);
+  --color-frost-border: var(--bmr-frost-200);
+  --color-frost-border-strong: var(--bmr-frost-300);
+  --color-frost-muted: var(--bmr-obsidian-200);
+  --color-frost-subtle: var(--bmr-obsidian-300);
+  --color-ember: var(--bmr-orange-650);
+  --color-ember-hover: var(--bmr-orange-700);
+  --color-ember-bright: var(--bmr-orange-400);
+  --color-ember-soft: var(--bmr-orange-300);
 
   --color-success-bg: var(--color-success-bg);
   --color-success-fg: var(--color-success-fg);
@@ -43,8 +75,15 @@
 html {
   background-color: var(--color-bg);
   color: var(--color-text-primary);
+  scroll-padding-top: var(--header-height);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 639px) {
+  html {
+    scroll-padding-bottom: 6rem;
+  }
 }
 
 body {
@@ -52,6 +91,11 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   min-height: 100dvh;
+  caret-color: var(--color-primary);
+}
+
+:is(h1, h2, h3) {
+  text-wrap: balance;
 }
 
 ::selection {
@@ -76,6 +120,179 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Reusable Typography Role Helpers
+   ========================================================================== */
+.bmr-text-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-lh);
+  letter-spacing: var(--text-display-ls);
+  font-weight: 500;
+}
+
+.bmr-text-overline {
+  font-family: var(--font-sans);
+  font-size: var(--text-overline-size);
+  letter-spacing: var(--text-overline-ls);
+  line-height: 1.2;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Reusable NukePC Hardware Signature Utilities (.nk-cut, .nk-halftone, .nk-rule)
+   ========================================================================== */
+
+/* 1. .nk-cut — 30deg Hardware Chassis Chamfer (tan 30deg = 0.5774) */
+.nk-cut {
+  --nk-cut-local: var(--nk-cut, 12px);
+  --nk-cut-y-local: calc(var(--nk-cut-local) * 0.5774);
+  clip-path: polygon(
+    var(--nk-cut-local) 0,
+    100% 0,
+    100% calc(100% - var(--nk-cut-y-local)),
+    calc(100% - var(--nk-cut-local)) 100%,
+    0 100%,
+    0 var(--nk-cut-y-local)
+  );
+}
+
+.nk-cut-xs {
+  --nk-cut-local: var(--nk-cut-xs, 7px);
+}
+
+.nk-cut-sm {
+  --nk-cut-local: var(--nk-cut-sm, 8px);
+}
+
+.nk-cut-md {
+  --nk-cut-local: var(--nk-cut-md, 16px);
+}
+
+.nk-cut-lg {
+  --nk-cut-local: var(--nk-cut-lg, 26px);
+}
+
+.nk-cut-xl {
+  --nk-cut-local: var(--nk-cut-xl, 40px);
+}
+
+@media (max-width: 639px) {
+  .nk-cut-lg {
+    --nk-cut-local: 16px;
+  }
+
+  .nk-cut-xl {
+    --nk-cut-local: 24px;
+  }
+}
+
+/* Keep focus ring strictly visible inside clipped interactive chamfer surfaces */
+.nk-cut:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -3px;
+}
+
+/* Subtle diagonal chamfer framing layer without clipping inner focus rings */
+.nk-cut-frame {
+  position: relative;
+  border: 1px solid var(--nk-line);
+}
+
+/* 2. .nk-halftone — Lightweight Theme-Aware Radial Micro-Dot Grid */
+.nk-halftone {
+  background-image: radial-gradient(var(--nk-halftone-dot) 0.9px, transparent 1.35px);
+  background-size: 9px 9px;
+}
+
+.nk-halftone-fade {
+  background-image: radial-gradient(var(--nk-halftone-dot) 0.9px, transparent 1.35px);
+  background-size: 9px 9px;
+  mask-image: radial-gradient(circle at 80% 80%, #000 10%, transparent 75%);
+  -webkit-mask-image: radial-gradient(circle at 80% 80%, #000 10%, transparent 75%);
+}
+
+/* 3. .nk-rule — Theme-Aware Gradient Accent Divider Rule */
+.nk-rule {
+  display: block;
+  width: 100%;
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    var(--nk-rule-start) 0%,
+    var(--nk-rule-mid) 55%,
+    transparent 100%
+  );
+}
+
+.nk-rule-center {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--nk-rule-mid) 25%,
+    var(--nk-rule-start) 50%,
+    var(--nk-rule-mid) 75%,
+    transparent 100%
+  );
+}
+
+.nk-rule-muted {
+  background: linear-gradient(
+    90deg,
+    var(--color-border-strong) 0%,
+    var(--color-border) 60%,
+    transparent 100%
+  );
+}
+
+/* Studio Hero & Showcase Atmosphere Helpers */
+.bmr-hero-glow-top {
+  background: radial-gradient(
+    circle,
+    rgba(240, 81, 35, 0.22) 0%,
+    rgba(240, 81, 35, 0.06) 45%,
+    transparent 72%
+  );
+}
+
+.bmr-hero-glow-ambient {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
+}
+
+.bmr-ember-core-glow {
+  background: radial-gradient(circle at 55% 52%, rgba(240, 81, 35, 0.22) 0%, transparent 64%);
+}
+
+.bmr-cta-glow {
+  box-shadow: 0 0 28px rgba(240, 81, 35, 0.42);
+}
+
+.bmr-cta-glow:hover {
+  box-shadow: 0 0 36px rgba(240, 81, 35, 0.58);
+}
+
+.bmr-pill-glow {
+  box-shadow: 0 0 18px rgba(240, 81, 35, 0.16);
+}
+
+.bmr-orb-glow {
+  box-shadow: 0 0 48px rgba(240, 81, 35, 0.45);
+}
+
+.bmr-dark-frame-shadow {
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+}
+
+.bmr-frost-card-shadow {
+  box-shadow: 0 8px 30px rgba(11, 11, 11, 0.05);
+}
+
+.bmr-frost-stage-shadow {
+  box-shadow: 0 20px 50px rgba(11, 11, 11, 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {

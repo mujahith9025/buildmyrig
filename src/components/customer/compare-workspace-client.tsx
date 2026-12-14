@@ -376,7 +376,7 @@ export function CompareWorkspaceClient({
                         onClick={() => toggleComponentSelection(item.id)}
                         className={`flex min-h-12 items-center justify-between gap-2 rounded-xl border p-3 text-left text-xs transition-colors ${
                           checked
-                            ? "border-primary bg-info-bg/40"
+                            ? "border-primary bg-primary/10"
                             : "border-border bg-surface-elevated hover:border-primary/40"
                         }`}
                       >
@@ -586,7 +586,7 @@ export function CompareWorkspaceClient({
                             onClick={() => toggleBuildSelection(b.id)}
                             className={`flex min-h-14 items-center justify-between gap-2 rounded-xl border p-3 text-left text-xs transition-colors ${
                               checked
-                                ? "border-primary bg-info-bg/40"
+                                ? "border-primary bg-primary/10"
                                 : "border-border bg-surface-elevated hover:border-primary/40"
                             }`}
                           >
