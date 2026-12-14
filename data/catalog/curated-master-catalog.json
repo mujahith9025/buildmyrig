@@ -1,0 +1,4612 @@
+{
+  "source": "docyx/pc-part-dataset (MIT/open hardware data, price fields stripped)",
+  "generatedAt": "2026-12-14T15:34:00.011Z",
+  "totalItems": 215,
+  "categoryCounts": {
+    "processor": 24,
+    "motherboard": 22,
+    "ram": 18,
+    "gpu": 22,
+    "ssd": 14,
+    "hdd": 8,
+    "psu": 14,
+    "cabinet": 14,
+    "cpu-cooler": 11,
+    "case-fans": 8,
+    "monitor": 10,
+    "keyboard": 8,
+    "mouse": 8,
+    "headset": 8,
+    "wifi-adapter": 6,
+    "bluetooth-adapter": 4,
+    "ups": 6,
+    "os": 4,
+    "accessories": 6
+  },
+  "items": [
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-7-9800x3d",
+      "skuCode": "CPU-001-AMDRYZEN7980",
+      "brand": "AMD",
+      "modelName": "Ryzen 7 9800X3D",
+      "shortSpecSummary": "8 Cores / 16 Threads, AM5, 120W TDP",
+      "description": "AMD Ryzen 7 9800X3D desktop processor (Zen 5 architecture, 8 cores, up to 5.2 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 120,
+      "peakWatts": 162,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 8,
+        "threads": 16,
+        "baseClockGhz": 4.7,
+        "boostClockGhz": 5.2,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-7-7800x3d",
+      "skuCode": "CPU-002-AMDRYZEN7780",
+      "brand": "AMD",
+      "modelName": "Ryzen 7 7800X3D",
+      "shortSpecSummary": "8 Cores / 16 Threads, AM5, 120W TDP",
+      "description": "AMD Ryzen 7 7800X3D desktop processor (Zen 4 architecture, 8 cores, up to 5 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 120,
+      "peakWatts": 162,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 8,
+        "threads": 16,
+        "baseClockGhz": 4.2,
+        "boostClockGhz": 5,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-5-7600x",
+      "skuCode": "CPU-003-AMDRYZEN5760",
+      "brand": "AMD",
+      "modelName": "Ryzen 5 7600X",
+      "shortSpecSummary": "6 Cores / 12 Threads, AM5, 105W TDP",
+      "description": "AMD Ryzen 5 7600X desktop processor (Zen 4 architecture, 6 cores, up to 5.3 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 105,
+      "peakWatts": 142,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 6,
+        "threads": 12,
+        "baseClockGhz": 4.7,
+        "boostClockGhz": 5.3,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-5-9600x",
+      "skuCode": "CPU-004-AMDRYZEN5960",
+      "brand": "AMD",
+      "modelName": "Ryzen 5 9600X",
+      "shortSpecSummary": "6 Cores / 12 Threads, AM5, 65W TDP",
+      "description": "AMD Ryzen 5 9600X desktop processor (Zen 5 architecture, 6 cores, up to 5.4 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 65,
+      "peakWatts": 88,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 6,
+        "threads": 12,
+        "baseClockGhz": 3.9,
+        "boostClockGhz": 5.4,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-7-7700x",
+      "skuCode": "CPU-005-AMDRYZEN7770",
+      "brand": "AMD",
+      "modelName": "Ryzen 7 7700X",
+      "shortSpecSummary": "8 Cores / 16 Threads, AM5, 105W TDP",
+      "description": "AMD Ryzen 7 7700X desktop processor (Zen 4 architecture, 8 cores, up to 5.4 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 105,
+      "peakWatts": 142,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 8,
+        "threads": 16,
+        "baseClockGhz": 4.5,
+        "boostClockGhz": 5.4,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-9-9950x3d",
+      "skuCode": "CPU-006-AMDRYZEN9995",
+      "brand": "AMD",
+      "modelName": "Ryzen 9 9950X3D",
+      "shortSpecSummary": "16 Cores / 32 Threads, AM5, 170W TDP",
+      "description": "AMD Ryzen 9 9950X3D desktop processor (Zen 5 architecture, 16 cores, up to 5.7 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 170,
+      "peakWatts": 230,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 16,
+        "threads": 32,
+        "baseClockGhz": 4.3,
+        "boostClockGhz": 5.7,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-5-5500",
+      "skuCode": "CPU-007-AMDRYZEN5550",
+      "brand": "AMD",
+      "modelName": "Ryzen 5 5500",
+      "shortSpecSummary": "6 Cores / 12 Threads, AM4, 65W TDP",
+      "description": "AMD Ryzen 5 5500 desktop processor (Zen 3 architecture, 6 cores, up to 4.2 GHz boost, discrete GPU required).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 65,
+      "peakWatts": 88,
+      "hasIgpu": false,
+      "specs": {
+        "cores": 6,
+        "threads": 12,
+        "baseClockGhz": 3.6,
+        "boostClockGhz": 4.2,
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "pcieGen": "PCIe 3.0",
+        "includesStockCooler": true
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-7-9700x",
+      "skuCode": "CPU-008-AMDRYZEN7970",
+      "brand": "AMD",
+      "modelName": "Ryzen 7 9700X",
+      "shortSpecSummary": "8 Cores / 16 Threads, AM5, 65W TDP",
+      "description": "AMD Ryzen 7 9700X desktop processor (Zen 5 architecture, 8 cores, up to 5.5 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 65,
+      "peakWatts": 88,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 8,
+        "threads": 16,
+        "baseClockGhz": 3.8,
+        "boostClockGhz": 5.5,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-5-5600x",
+      "skuCode": "CPU-009-AMDRYZEN5560",
+      "brand": "AMD",
+      "modelName": "Ryzen 5 5600X",
+      "shortSpecSummary": "6 Cores / 12 Threads, AM4, 65W TDP",
+      "description": "AMD Ryzen 5 5600X desktop processor (Zen 3 architecture, 6 cores, up to 4.6 GHz boost, discrete GPU required).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 65,
+      "peakWatts": 88,
+      "hasIgpu": false,
+      "specs": {
+        "cores": 6,
+        "threads": 12,
+        "baseClockGhz": 3.7,
+        "boostClockGhz": 4.6,
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "pcieGen": "PCIe 4.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-5-5600",
+      "skuCode": "CPU-010-AMDRYZEN5560",
+      "brand": "AMD",
+      "modelName": "Ryzen 5 5600",
+      "shortSpecSummary": "6 Cores / 12 Threads, AM4, 65W TDP",
+      "description": "AMD Ryzen 5 5600 desktop processor (Zen 3 architecture, 6 cores, up to 4.4 GHz boost, discrete GPU required).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 65,
+      "peakWatts": 88,
+      "hasIgpu": false,
+      "specs": {
+        "cores": 6,
+        "threads": 12,
+        "baseClockGhz": 3.5,
+        "boostClockGhz": 4.4,
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "pcieGen": "PCIe 4.0",
+        "includesStockCooler": true
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-7-5800x",
+      "skuCode": "CPU-011-AMDRYZEN7580",
+      "brand": "AMD",
+      "modelName": "Ryzen 7 5800X",
+      "shortSpecSummary": "8 Cores / 16 Threads, AM4, 105W TDP",
+      "description": "AMD Ryzen 7 5800X desktop processor (Zen 3 architecture, 8 cores, up to 4.7 GHz boost, discrete GPU required).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 105,
+      "peakWatts": 142,
+      "hasIgpu": false,
+      "specs": {
+        "cores": 8,
+        "threads": 16,
+        "baseClockGhz": 3.8,
+        "boostClockGhz": 4.7,
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "pcieGen": "PCIe 4.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "intel-core-i7-14700k",
+      "skuCode": "CPU-012-INTELCOREI71",
+      "brand": "Intel",
+      "modelName": "Core i7-14700K",
+      "shortSpecSummary": "20 Cores / 28 Threads, LGA1700, 125W TDP",
+      "description": "Intel Core i7-14700K desktop processor (Raptor Lake Refresh architecture, 20 cores, up to 5.6 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "LGA1700",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 125,
+      "peakWatts": 169,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 20,
+        "threads": 28,
+        "baseClockGhz": 3.4,
+        "boostClockGhz": 5.6,
+        "supportedRamTypes": [
+          "DDR4",
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "intel-core-i9-14900k",
+      "skuCode": "CPU-013-INTELCOREI91",
+      "brand": "Intel",
+      "modelName": "Core i9-14900K",
+      "shortSpecSummary": "24 Cores / 34 Threads, LGA1700, 125W TDP",
+      "description": "Intel Core i9-14900K desktop processor (Raptor Lake Refresh architecture, 24 cores, up to 6 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "LGA1700",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 125,
+      "peakWatts": 169,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 24,
+        "threads": 34,
+        "baseClockGhz": 3.2,
+        "boostClockGhz": 6,
+        "supportedRamTypes": [
+          "DDR4",
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "intel-core-i5-12400f",
+      "skuCode": "CPU-014-INTELCOREI51",
+      "brand": "Intel",
+      "modelName": "Core i5-12400F",
+      "shortSpecSummary": "6 Cores / 8 Threads, LGA1700, 65W TDP",
+      "description": "Intel Core i5-12400F desktop processor (Alder Lake architecture, 6 cores, up to 4.4 GHz boost, discrete GPU required).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "LGA1700",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 65,
+      "peakWatts": 88,
+      "hasIgpu": false,
+      "specs": {
+        "cores": 6,
+        "threads": 8,
+        "baseClockGhz": 2.5,
+        "boostClockGhz": 4.4,
+        "supportedRamTypes": [
+          "DDR4",
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": true
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-5-7600",
+      "skuCode": "CPU-015-AMDRYZEN5760",
+      "brand": "AMD",
+      "modelName": "Ryzen 5 7600",
+      "shortSpecSummary": "6 Cores / 12 Threads, AM5, 65W TDP",
+      "description": "AMD Ryzen 5 7600 desktop processor (Zen 4 architecture, 6 cores, up to 5.1 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 65,
+      "peakWatts": 88,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 6,
+        "threads": 12,
+        "baseClockGhz": 3.8,
+        "boostClockGhz": 5.1,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": true
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-7-5700x",
+      "skuCode": "CPU-016-AMDRYZEN7570",
+      "brand": "AMD",
+      "modelName": "Ryzen 7 5700X",
+      "shortSpecSummary": "8 Cores / 16 Threads, AM4, 65W TDP",
+      "description": "AMD Ryzen 7 5700X desktop processor (Zen 3 architecture, 8 cores, up to 4.6 GHz boost, discrete GPU required).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 65,
+      "peakWatts": 88,
+      "hasIgpu": false,
+      "specs": {
+        "cores": 8,
+        "threads": 16,
+        "baseClockGhz": 3.4,
+        "boostClockGhz": 4.6,
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "pcieGen": "PCIe 4.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-9-7900x",
+      "skuCode": "CPU-017-AMDRYZEN9790",
+      "brand": "AMD",
+      "modelName": "Ryzen 9 7900X",
+      "shortSpecSummary": "12 Cores / 24 Threads, AM5, 170W TDP",
+      "description": "AMD Ryzen 9 7900X desktop processor (Zen 4 architecture, 12 cores, up to 5.6 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 170,
+      "peakWatts": 230,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 12,
+        "threads": 24,
+        "baseClockGhz": 4.7,
+        "boostClockGhz": 5.6,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-9-9900x",
+      "skuCode": "CPU-018-AMDRYZEN9990",
+      "brand": "AMD",
+      "modelName": "Ryzen 9 9900X",
+      "shortSpecSummary": "12 Cores / 24 Threads, AM5, 120W TDP",
+      "description": "AMD Ryzen 9 9900X desktop processor (Zen 5 architecture, 12 cores, up to 5.6 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 120,
+      "peakWatts": 162,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 12,
+        "threads": 24,
+        "baseClockGhz": 4.4,
+        "boostClockGhz": 5.6,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "intel-core-i5-14600k",
+      "skuCode": "CPU-019-INTELCOREI51",
+      "brand": "Intel",
+      "modelName": "Core i5-14600K",
+      "shortSpecSummary": "14 Cores / 20 Threads, LGA1700, 125W TDP",
+      "description": "Intel Core i5-14600K desktop processor (Raptor Lake Refresh architecture, 14 cores, up to 5.3 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "LGA1700",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 125,
+      "peakWatts": 169,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 14,
+        "threads": 20,
+        "baseClockGhz": 3.5,
+        "boostClockGhz": 5.3,
+        "supportedRamTypes": [
+          "DDR4",
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "intel-core-ultra-7-265k",
+      "skuCode": "CPU-020-INTELCOREULT",
+      "brand": "Intel",
+      "modelName": "Core Ultra 7 265K",
+      "shortSpecSummary": "20 Cores / 20 Threads, LGA1851, 125W TDP",
+      "description": "Intel Core Ultra 7 265K desktop processor (Arrow Lake architecture, 20 cores, up to 5.5 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "LGA1851",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 125,
+      "peakWatts": 169,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 20,
+        "threads": 20,
+        "baseClockGhz": 3.9,
+        "boostClockGhz": 5.5,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-7-5700x3d",
+      "skuCode": "CPU-021-AMDRYZEN7570",
+      "brand": "AMD",
+      "modelName": "Ryzen 7 5700X3D",
+      "shortSpecSummary": "8 Cores / 16 Threads, AM4, 105W TDP",
+      "description": "AMD Ryzen 7 5700X3D desktop processor (Zen 3 architecture, 8 cores, up to 4.1 GHz boost, discrete GPU required).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 105,
+      "peakWatts": 142,
+      "hasIgpu": false,
+      "specs": {
+        "cores": 8,
+        "threads": 16,
+        "baseClockGhz": 3,
+        "boostClockGhz": 4.1,
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "pcieGen": "PCIe 4.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "intel-core-i5-14400f",
+      "skuCode": "CPU-022-INTELCOREI51",
+      "brand": "Intel",
+      "modelName": "Core i5-14400F",
+      "shortSpecSummary": "10 Cores / 14 Threads, LGA1700, 65W TDP",
+      "description": "Intel Core i5-14400F desktop processor (Raptor Lake Refresh architecture, 10 cores, up to 4.7 GHz boost, discrete GPU required).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "LGA1700",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 65,
+      "peakWatts": 88,
+      "hasIgpu": false,
+      "specs": {
+        "cores": 10,
+        "threads": 14,
+        "baseClockGhz": 2.5,
+        "boostClockGhz": 4.7,
+        "supportedRamTypes": [
+          "DDR4",
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": true
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-9-9950x",
+      "skuCode": "CPU-023-AMDRYZEN9995",
+      "brand": "AMD",
+      "modelName": "Ryzen 9 9950X",
+      "shortSpecSummary": "16 Cores / 32 Threads, AM5, 170W TDP",
+      "description": "AMD Ryzen 9 9950X desktop processor (Zen 5 architecture, 16 cores, up to 5.7 GHz boost, integrated graphics included).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 170,
+      "peakWatts": 230,
+      "hasIgpu": true,
+      "specs": {
+        "cores": 16,
+        "threads": 32,
+        "baseClockGhz": 4.3,
+        "boostClockGhz": 5.7,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": false
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "processor",
+      "slug": "amd-ryzen-5-7500f",
+      "skuCode": "CPU-024-AMDRYZEN5750",
+      "brand": "AMD",
+      "modelName": "Ryzen 5 7500F",
+      "shortSpecSummary": "6 Cores / 12 Threads, AM5, 65W TDP",
+      "description": "AMD Ryzen 5 7500F desktop processor (Zen 4 architecture, 6 cores, up to 5 GHz boost, discrete GPU required).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 65,
+      "peakWatts": 88,
+      "hasIgpu": false,
+      "specs": {
+        "cores": 6,
+        "threads": 12,
+        "baseClockGhz": 3.7,
+        "boostClockGhz": 5,
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "pcieGen": "PCIe 5.0",
+        "includesStockCooler": true
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "asus-prime-b650-plus-wifi",
+      "skuCode": "MB-001-ASUSPRIMEB65",
+      "brand": "Asus",
+      "modelName": "PRIME B650-PLUS WIFI",
+      "shortSpecSummary": "AM5, B650, DDR5, ATX",
+      "description": "Asus PRIME B650-PLUS WIFI ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 192 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "B650",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 192,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "msi-b650-gaming-plus-wifi",
+      "skuCode": "MB-002-MSIB650GAMIN",
+      "brand": "MSI",
+      "modelName": "B650 GAMING PLUS WIFI",
+      "shortSpecSummary": "AM5, B650, DDR5, ATX",
+      "description": "MSI B650 GAMING PLUS WIFI ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 192 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "B650",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 192,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "msi-mag-b650-tomahawk-wifi",
+      "skuCode": "MB-003-MSIMAGB650TO",
+      "brand": "MSI",
+      "modelName": "MAG B650 TOMAHAWK WIFI",
+      "shortSpecSummary": "AM5, B650, DDR5, ATX",
+      "description": "MSI MAG B650 TOMAHAWK WIFI ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 256 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "B650",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 256,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "gigabyte-x870e-aorus-elite-wifi7",
+      "skuCode": "MB-004-GIGABYTEX870",
+      "brand": "Gigabyte",
+      "modelName": "X870E AORUS ELITE WIFI7",
+      "shortSpecSummary": "AM5, X870E, DDR5, ATX",
+      "description": "Gigabyte X870E AORUS ELITE WIFI7 ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 256 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "X870E",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 256,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "asus-prime-b550m-a-wifi-ii",
+      "skuCode": "MB-005-ASUSPRIMEB55",
+      "brand": "Asus",
+      "modelName": "PRIME B550M-A WIFI II",
+      "shortSpecSummary": "AM4, B550M, DDR4, mATX",
+      "description": "Asus PRIME B550M-A WIFI II mATX motherboard supporting AM4 processors, 4x DDR4 DIMMs up to 128 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "formFactor": "mATX",
+      "specs": {
+        "chipset": "B550M",
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 128,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "gigabyte-b650-eagle-ax",
+      "skuCode": "MB-006-GIGABYTEB650",
+      "brand": "Gigabyte",
+      "modelName": "B650 EAGLE AX",
+      "shortSpecSummary": "AM5, B650, DDR5, ATX",
+      "description": "Gigabyte B650 EAGLE AX ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 192 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "B650",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 192,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "asus-tuf-gaming-b850-plus-wifi",
+      "skuCode": "MB-007-ASUSTUFGAMIN",
+      "brand": "Asus",
+      "modelName": "TUF GAMING B850-PLUS WIFI",
+      "shortSpecSummary": "AM5, B850, DDR5, ATX",
+      "description": "Asus TUF GAMING B850-PLUS WIFI ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 192 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "B850",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 192,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "asrock-b650m-pro-rs-wifi",
+      "skuCode": "MB-008-ASROCKB650MP",
+      "brand": "ASRock",
+      "modelName": "B650M Pro RS WiFi",
+      "shortSpecSummary": "AM5, B650M, DDR5, mATX",
+      "description": "ASRock B650M Pro RS WiFi mATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 256 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "mATX",
+      "specs": {
+        "chipset": "B650M",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 256,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "msi-mag-x870-tomahawk-wifi",
+      "skuCode": "MB-009-MSIMAGX870TO",
+      "brand": "MSI",
+      "modelName": "MAG X870 TOMAHAWK WIFI",
+      "shortSpecSummary": "AM5, X870, DDR5, ATX",
+      "description": "MSI MAG X870 TOMAHAWK WIFI ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 256 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "X870",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 256,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "gigabyte-a520m-k-v2",
+      "skuCode": "MB-010-GIGABYTEA520",
+      "brand": "Gigabyte",
+      "modelName": "A520M K V2",
+      "shortSpecSummary": "AM4, A520M, DDR4, mATX",
+      "description": "Gigabyte A520M K V2 mATX motherboard supporting AM4 processors, 2x DDR4 DIMMs up to 64 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "formFactor": "mATX",
+      "specs": {
+        "chipset": "A520M",
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "ramSlots": 2,
+        "maxRamGb": 64,
+        "m2SlotCount": 1,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "asus-b650e-max-gaming-wifi-w",
+      "skuCode": "MB-011-ASUSB650EMAX",
+      "brand": "Asus",
+      "modelName": "B650E MAX GAMING WIFI W",
+      "shortSpecSummary": "AM5, B650E, DDR5, ATX",
+      "description": "Asus B650E MAX GAMING WIFI W ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 256 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "B650E",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 256,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "msi-pro-b650-s-wifi",
+      "skuCode": "MB-012-MSIPROB650SW",
+      "brand": "MSI",
+      "modelName": "PRO B650-S WIFI",
+      "shortSpecSummary": "AM5, B650, DDR5, ATX",
+      "description": "MSI PRO B650-S WIFI ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 192 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "B650",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 192,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "gigabyte-b550m-k",
+      "skuCode": "MB-013-GIGABYTEB550",
+      "brand": "Gigabyte",
+      "modelName": "B550M K",
+      "shortSpecSummary": "AM4, B550M, DDR4, mATX",
+      "description": "Gigabyte B550M K mATX motherboard supporting AM4 processors, 4x DDR4 DIMMs up to 128 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "formFactor": "mATX",
+      "specs": {
+        "chipset": "B550M",
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 128,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "msi-b760-gaming-plus-wifi",
+      "skuCode": "MB-014-MSIB760GAMIN",
+      "brand": "MSI",
+      "modelName": "B760 GAMING PLUS WIFI",
+      "shortSpecSummary": "LGA1700, B760, DDR5, ATX",
+      "description": "MSI B760 GAMING PLUS WIFI ATX motherboard supporting LGA1700 processors, 4x DDR5 DIMMs up to 192 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "LGA1700",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "B760",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 192,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "msi-pro-b550m-vc-wifi",
+      "skuCode": "MB-015-MSIPROB550MV",
+      "brand": "MSI",
+      "modelName": "PRO B550M-VC WIFI",
+      "shortSpecSummary": "AM4, B550M, DDR4, mATX",
+      "description": "MSI PRO B550M-VC WIFI mATX motherboard supporting AM4 processors, 4x DDR4 DIMMs up to 128 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "formFactor": "mATX",
+      "specs": {
+        "chipset": "B550M",
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 128,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "msi-pro-z790-a-max-wifi",
+      "skuCode": "MB-016-MSIPROZ790AM",
+      "brand": "MSI",
+      "modelName": "PRO Z790-A MAX WIFI",
+      "shortSpecSummary": "LGA1700, Z790, DDR5, ATX",
+      "description": "MSI PRO Z790-A MAX WIFI ATX motherboard supporting LGA1700 processors, 4x DDR5 DIMMs up to 192 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "LGA1700",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "Z790",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 192,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "asus-tuf-gaming-b650-plus-wifi",
+      "skuCode": "MB-017-ASUSTUFGAMIN",
+      "brand": "Asus",
+      "modelName": "TUF GAMING B650-PLUS WIFI",
+      "shortSpecSummary": "AM5, B650, DDR5, ATX",
+      "description": "Asus TUF GAMING B650-PLUS WIFI ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 128 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "B650",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 128,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "gigabyte-x870-eagle-wifi7",
+      "skuCode": "MB-018-GIGABYTEX870",
+      "brand": "Gigabyte",
+      "modelName": "X870 EAGLE WIFI7",
+      "shortSpecSummary": "AM5, X870, DDR5, ATX",
+      "description": "Gigabyte X870 EAGLE WIFI7 ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 256 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "X870",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 256,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "gigabyte-x870-aorus-elite-wifi7-ice",
+      "skuCode": "MB-019-GIGABYTEX870",
+      "brand": "Gigabyte",
+      "modelName": "X870 AORUS ELITE WIFI7 ICE",
+      "shortSpecSummary": "AM5, X870, DDR5, ATX",
+      "description": "Gigabyte X870 AORUS ELITE WIFI7 ICE ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 256 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "X870",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 256,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "msi-b550m-pro-vdh-wifi",
+      "skuCode": "MB-020-MSIB550MPROV",
+      "brand": "MSI",
+      "modelName": "B550M PRO-VDH WIFI",
+      "shortSpecSummary": "AM4, B550M, DDR4, mATX",
+      "description": "MSI B550M PRO-VDH WIFI mATX motherboard supporting AM4 processors, 4x DDR4 DIMMs up to 128 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM4",
+      "ddrGeneration": "DDR4",
+      "formFactor": "mATX",
+      "specs": {
+        "chipset": "B550M",
+        "supportedRamTypes": [
+          "DDR4"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 128,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "asus-rog-strix-x870e-e-gaming-wifi",
+      "skuCode": "MB-021-ASUSROGSTRIX",
+      "brand": "Asus",
+      "modelName": "ROG STRIX X870E-E GAMING WIFI",
+      "shortSpecSummary": "AM5, X870E, DDR5, ATX",
+      "description": "Asus ROG STRIX X870E-E GAMING WIFI ATX motherboard supporting AM5 processors, 4x DDR5 DIMMs up to 192 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "ATX",
+      "specs": {
+        "chipset": "X870E",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 4,
+        "maxRamGb": 192,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "motherboard",
+      "slug": "asrock-b850m-x-wifi-r2-0",
+      "skuCode": "MB-022-ASROCKB850MX",
+      "brand": "ASRock",
+      "modelName": "B850M-X WiFi R2.0",
+      "shortSpecSummary": "AM5, B850M, DDR5, mATX",
+      "description": "ASRock B850M-X WiFi R2.0 mATX motherboard supporting AM5 processors, 2x DDR5 DIMMs up to 128 GB.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "socket": "AM5",
+      "ddrGeneration": "DDR5",
+      "formFactor": "mATX",
+      "specs": {
+        "chipset": "B850M",
+        "supportedRamTypes": [
+          "DDR5"
+        ],
+        "ramSlots": 2,
+        "maxRamGb": 128,
+        "m2SlotCount": 3,
+        "sataPorts": 4
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "corsair-vengeance-rgb-32-gb-ddr5-6000-2x16",
+      "skuCode": "RAM-001-CORSAIRVENGE",
+      "brand": "Corsair",
+      "modelName": "Vengeance RGB 32 GB (2x16GB DDR5-6000)",
+      "shortSpecSummary": "32GB (2x16GB) DDR5-6000MHz",
+      "description": "32GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL36.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL36"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "g-skill-flare-x5-32-gb-ddr5-6000-2x16",
+      "skuCode": "RAM-002-GSKILLFLAREX",
+      "brand": "G.Skill",
+      "modelName": "Flare X5 32 GB (2x16GB DDR5-6000)",
+      "shortSpecSummary": "32GB (2x16GB) DDR5-6000MHz",
+      "description": "32GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL36.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL36"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "corsair-vengeance-lpx-16-gb-ddr4-3200-2x8",
+      "skuCode": "RAM-003-CORSAIRVENGE",
+      "brand": "Corsair",
+      "modelName": "Vengeance LPX 16 GB (2x8GB DDR4-3200)",
+      "shortSpecSummary": "16GB (2x8GB) DDR4-3200MHz",
+      "description": "16GB dual/multi-channel DDR4 desktop memory kit rated at 3200 MHz, CL16.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 8,
+        "sticksInKit": 2,
+        "totalCapacityGb": 16,
+        "frequencyMhz": 3200,
+        "memoryType": "DDR4",
+        "casLatency": "CL16"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "corsair-vengeance-32-gb-ddr5-6000-2x16",
+      "skuCode": "RAM-004-CORSAIRVENGE",
+      "brand": "Corsair",
+      "modelName": "Vengeance 32 GB (2x16GB DDR5-6000)",
+      "shortSpecSummary": "32GB (2x16GB) DDR5-6000MHz",
+      "description": "32GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL30.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL30"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "teamgroup-t-create-expert-32-gb-ddr5-6000-2x16",
+      "skuCode": "RAM-005-TEAMGROUPTCR",
+      "brand": "TEAMGROUP",
+      "modelName": "T-Create Expert 32 GB (2x16GB DDR5-6000)",
+      "shortSpecSummary": "32GB (2x16GB) DDR5-6000MHz",
+      "description": "32GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL30.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL30"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "corsair-vengeance-lpx-32-gb-ddr4-3600-2x16",
+      "skuCode": "RAM-006-CORSAIRVENGE",
+      "brand": "Corsair",
+      "modelName": "Vengeance LPX 32 GB (2x16GB DDR4-3600)",
+      "shortSpecSummary": "32GB (2x16GB) DDR4-3600MHz",
+      "description": "32GB dual/multi-channel DDR4 desktop memory kit rated at 3600 MHz, CL18.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 3600,
+        "memoryType": "DDR4",
+        "casLatency": "CL18"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "crucial-pro-overclocking-32-gb-ddr5-6000-2x16",
+      "skuCode": "RAM-007-CRUCIALPROOV",
+      "brand": "Crucial",
+      "modelName": "Pro Overclocking 32 GB (2x16GB DDR5-6000)",
+      "shortSpecSummary": "32GB (2x16GB) DDR5-6000MHz",
+      "description": "32GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL36.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL36"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "g-skill-trident-z5-rgb-64-gb-ddr5-6400-2x32",
+      "skuCode": "RAM-008-GSKILLTRIDEN",
+      "brand": "G.Skill",
+      "modelName": "Trident Z5 RGB 64 GB (2x32GB DDR5-6400)",
+      "shortSpecSummary": "64GB (2x32GB) DDR5-6400MHz",
+      "description": "64GB dual/multi-channel DDR5 desktop memory kit rated at 6400 MHz, CL32.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 32,
+        "sticksInKit": 2,
+        "totalCapacityGb": 64,
+        "frequencyMhz": 6400,
+        "memoryType": "DDR5",
+        "casLatency": "CL32"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "corsair-vengeance-rgb-64-gb-ddr5-6000-2x32",
+      "skuCode": "RAM-009-CORSAIRVENGE",
+      "brand": "Corsair",
+      "modelName": "Vengeance RGB 64 GB (2x32GB DDR5-6000)",
+      "shortSpecSummary": "64GB (2x32GB) DDR5-6000MHz",
+      "description": "64GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL30.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 32,
+        "sticksInKit": 2,
+        "totalCapacityGb": 64,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL30"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "teamgroup-t-force-delta-rgb-32-gb-ddr5-6000-2x16",
+      "skuCode": "RAM-010-TEAMGROUPTFO",
+      "brand": "TEAMGROUP",
+      "modelName": "T-Force Delta RGB 32 GB (2x16GB DDR5-6000)",
+      "shortSpecSummary": "32GB (2x16GB) DDR5-6000MHz",
+      "description": "32GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL30.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL30"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "g-skill-trident-z5-neo-rgb-32-gb-ddr5-6000-2x16",
+      "skuCode": "RAM-011-GSKILLTRIDEN",
+      "brand": "G.Skill",
+      "modelName": "Trident Z5 Neo RGB 32 GB (2x16GB DDR5-6000)",
+      "shortSpecSummary": "32GB (2x16GB) DDR5-6000MHz",
+      "description": "32GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL30.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL30"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "patriot-viper-venom-32-gb-ddr5-6000-2x16",
+      "skuCode": "RAM-012-PATRIOTVIPER",
+      "brand": "Patriot",
+      "modelName": "Viper Venom 32 GB (2x16GB DDR5-6000)",
+      "shortSpecSummary": "32GB (2x16GB) DDR5-6000MHz",
+      "description": "32GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL30.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL30"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "corsair-vengeance-rgb-pro-32-gb-ddr4-3600-2x16",
+      "skuCode": "RAM-013-CORSAIRVENGE",
+      "brand": "Corsair",
+      "modelName": "Vengeance RGB Pro 32 GB (2x16GB DDR4-3600)",
+      "shortSpecSummary": "32GB (2x16GB) DDR4-3600MHz",
+      "description": "32GB dual/multi-channel DDR4 desktop memory kit rated at 3600 MHz, CL18.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 3600,
+        "memoryType": "DDR4",
+        "casLatency": "CL18"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "silicon-power-gaming-16-gb-ddr4-3200-2x8",
+      "skuCode": "RAM-014-SILICONPOWER",
+      "brand": "Silicon Power",
+      "modelName": "GAMING 16 GB (2x8GB DDR4-3200)",
+      "shortSpecSummary": "16GB (2x8GB) DDR4-3200MHz",
+      "description": "16GB dual/multi-channel DDR4 desktop memory kit rated at 3200 MHz, CL16.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 8,
+        "sticksInKit": 2,
+        "totalCapacityGb": 16,
+        "frequencyMhz": 3200,
+        "memoryType": "DDR4",
+        "casLatency": "CL16"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "teamgroup-t-force-vulcan-z-16-gb-ddr4-3200-2x8",
+      "skuCode": "RAM-015-TEAMGROUPTFO",
+      "brand": "TEAMGROUP",
+      "modelName": "T-Force Vulcan Z 16 GB (2x8GB DDR4-3200)",
+      "shortSpecSummary": "16GB (2x8GB) DDR4-3200MHz",
+      "description": "16GB dual/multi-channel DDR4 desktop memory kit rated at 3200 MHz, CL16.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 8,
+        "sticksInKit": 2,
+        "totalCapacityGb": 16,
+        "frequencyMhz": 3200,
+        "memoryType": "DDR4",
+        "casLatency": "CL16"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "corsair-vengeance-lpx-32-gb-ddr4-3200-2x16",
+      "skuCode": "RAM-016-CORSAIRVENGE",
+      "brand": "Corsair",
+      "modelName": "Vengeance LPX 32 GB (2x16GB DDR4-3200)",
+      "shortSpecSummary": "32GB (2x16GB) DDR4-3200MHz",
+      "description": "32GB dual/multi-channel DDR4 desktop memory kit rated at 3200 MHz, CL16.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 3200,
+        "memoryType": "DDR4",
+        "casLatency": "CL16"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "kingston-fury-beast-32-gb-ddr5-6000-2x16",
+      "skuCode": "RAM-017-KINGSTONFURY",
+      "brand": "Kingston FURY",
+      "modelName": "Beast 32 GB (2x16GB DDR5-6000)",
+      "shortSpecSummary": "32GB (2x16GB) DDR5-6000MHz",
+      "description": "32GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL30.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 16,
+        "sticksInKit": 2,
+        "totalCapacityGb": 32,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL30"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "g-skill-trident-z5-neo-rgb-64-gb-ddr5-6000-2x32",
+      "skuCode": "RAM-018-GSKILLTRIDEN",
+      "brand": "G.Skill",
+      "modelName": "Trident Z5 Neo RGB 64 GB (2x32GB DDR5-6000)",
+      "shortSpecSummary": "64GB (2x32GB) DDR5-6000MHz",
+      "description": "64GB dual/multi-channel DDR5 desktop memory kit rated at 6000 MHz, CL30.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityPerStickGb": 32,
+        "sticksInKit": 2,
+        "totalCapacityGb": 64,
+        "frequencyMhz": 6000,
+        "memoryType": "DDR5",
+        "casLatency": "CL30"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "msi-geforce-rtx-3060-ventus-2x-12g",
+      "skuCode": "GPU-001-MSIGEFORCERT",
+      "brand": "MSI",
+      "modelName": "GeForce RTX 3060 Ventus 2X 12G",
+      "shortSpecSummary": "GeForce RTX 3060 12GB, 12GB VRAM, 235mm, 170W TDP",
+      "description": "MSI GeForce RTX 3060 Ventus 2X 12G graphics card (12 GB VRAM, 235 mm card length, 170W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 170,
+      "peakWatts": 213,
+      "lengthMm": 235,
+      "specs": {
+        "chipset": "GeForce RTX 3060 12GB",
+        "vramGb": 12,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "1x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "sapphire-pulse-radeon-rx-9060-xt",
+      "skuCode": "GPU-002-SAPPHIREPULS",
+      "brand": "Sapphire",
+      "modelName": "PULSE Radeon RX 9060 XT",
+      "shortSpecSummary": "Radeon RX 9060 XT, 16GB VRAM, 240mm, 160W TDP",
+      "description": "Sapphire PULSE Radeon RX 9060 XT graphics card (16 GB VRAM, 240 mm card length, 160W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 160,
+      "peakWatts": 200,
+      "lengthMm": 240,
+      "specs": {
+        "chipset": "Radeon RX 9060 XT",
+        "vramGb": 16,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "1x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "msi-shadow-3x-oc-geforce-rtx-5070-ti",
+      "skuCode": "GPU-003-MSISHADOW3XO",
+      "brand": "MSI",
+      "modelName": "SHADOW 3X OC GeForce RTX 5070 Ti",
+      "shortSpecSummary": "GeForce RTX 5070 Ti, 16GB VRAM, 303mm, 300W TDP",
+      "description": "MSI SHADOW 3X OC GeForce RTX 5070 Ti graphics card (16 GB VRAM, 303 mm card length, 300W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 300,
+      "peakWatts": 375,
+      "lengthMm": 303,
+      "specs": {
+        "chipset": "GeForce RTX 5070 Ti",
+        "vramGb": 16,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 3,
+        "powerConnectors": [
+          "1x 16-pin (12V-2x6)"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "gigabyte-windforce-oc-sff-geforce-rtx-5070",
+      "skuCode": "GPU-004-GIGABYTEWIND",
+      "brand": "Gigabyte",
+      "modelName": "WINDFORCE OC SFF GeForce RTX 5070",
+      "shortSpecSummary": "GeForce RTX 5070, 12GB VRAM, 282mm, 250W TDP",
+      "description": "Gigabyte WINDFORCE OC SFF GeForce RTX 5070 graphics card (12 GB VRAM, 282 mm card length, 250W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 250,
+      "peakWatts": 313,
+      "lengthMm": 282,
+      "specs": {
+        "chipset": "GeForce RTX 5070",
+        "vramGb": 12,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "1x 16-pin (12V-2x6)"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "sapphire-pulse-radeon-rx-9070-xt",
+      "skuCode": "GPU-005-SAPPHIREPULS",
+      "brand": "Sapphire",
+      "modelName": "PULSE Radeon RX 9070 XT",
+      "shortSpecSummary": "Radeon RX 9070 XT, 16GB VRAM, 320mm, 304W TDP",
+      "description": "Sapphire PULSE Radeon RX 9070 XT graphics card (16 GB VRAM, 320 mm card length, 304W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 304,
+      "peakWatts": 380,
+      "lengthMm": 320,
+      "specs": {
+        "chipset": "Radeon RX 9070 XT",
+        "vramGb": 16,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 3,
+        "powerConnectors": [
+          "2x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "asrock-challenger-oc-radeon-rx-9060-xt",
+      "skuCode": "GPU-006-ASROCKCHALLE",
+      "brand": "ASRock",
+      "modelName": "Challenger OC Radeon RX 9060 XT",
+      "shortSpecSummary": "Radeon RX 9060 XT, 16GB VRAM, 249mm, 160W TDP",
+      "description": "ASRock Challenger OC Radeon RX 9060 XT graphics card (16 GB VRAM, 249 mm card length, 160W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 160,
+      "peakWatts": 200,
+      "lengthMm": 249,
+      "specs": {
+        "chipset": "Radeon RX 9060 XT",
+        "vramGb": 16,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "1x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "gigabyte-gaming-oc-radeon-rx-9070-xt",
+      "skuCode": "GPU-007-GIGABYTEGAMI",
+      "brand": "Gigabyte",
+      "modelName": "GAMING OC Radeon RX 9070 XT",
+      "shortSpecSummary": "Radeon RX 9070 XT, 16GB VRAM, 288mm, 304W TDP",
+      "description": "Gigabyte GAMING OC Radeon RX 9070 XT graphics card (16 GB VRAM, 288 mm card length, 304W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 304,
+      "peakWatts": 380,
+      "lengthMm": 288,
+      "specs": {
+        "chipset": "Radeon RX 9070 XT",
+        "vramGb": 16,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "2x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "gigabyte-gaming-oc-radeon-rx-7600-xt",
+      "skuCode": "GPU-008-GIGABYTEGAMI",
+      "brand": "Gigabyte",
+      "modelName": "GAMING OC Radeon RX 7600 XT",
+      "shortSpecSummary": "Radeon RX 7600 XT, 16GB VRAM, 281mm, 165W TDP",
+      "description": "Gigabyte GAMING OC Radeon RX 7600 XT graphics card (16 GB VRAM, 281 mm card length, 165W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 165,
+      "peakWatts": 206,
+      "lengthMm": 281,
+      "specs": {
+        "chipset": "Radeon RX 7600 XT",
+        "vramGb": 16,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "1x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "asus-rog-astral-oc-geforce-rtx-5090",
+      "skuCode": "GPU-009-ASUSROGASTRA",
+      "brand": "Asus",
+      "modelName": "ROG Astral OC GeForce RTX 5090",
+      "shortSpecSummary": "GeForce RTX 5090, 32GB VRAM, 358mm, 575W TDP",
+      "description": "Asus ROG Astral OC GeForce RTX 5090 graphics card (32 GB VRAM, 358 mm card length, 575W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 575,
+      "peakWatts": 719,
+      "lengthMm": 358,
+      "specs": {
+        "chipset": "GeForce RTX 5090",
+        "vramGb": 32,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 3,
+        "powerConnectors": [
+          "1x 16-pin (12V-2x6)"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "asrock-challenger-d-radeon-rx-6600",
+      "skuCode": "GPU-010-ASROCKCHALLE",
+      "brand": "ASRock",
+      "modelName": "Challenger D Radeon RX 6600",
+      "shortSpecSummary": "Radeon RX 6600, 8GB VRAM, 269mm, 132W TDP",
+      "description": "ASRock Challenger D Radeon RX 6600 graphics card (8 GB VRAM, 269 mm card length, 132W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 132,
+      "peakWatts": 165,
+      "lengthMm": 269,
+      "specs": {
+        "chipset": "Radeon RX 6600",
+        "vramGb": 8,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "1x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "asus-prime-oc-radeon-rx-9070-xt",
+      "skuCode": "GPU-011-ASUSPRIMEOCR",
+      "brand": "Asus",
+      "modelName": "PRIME OC Radeon RX 9070 XT",
+      "shortSpecSummary": "Radeon RX 9070 XT, 16GB VRAM, 312mm, 304W TDP",
+      "description": "Asus PRIME OC Radeon RX 9070 XT graphics card (16 GB VRAM, 312 mm card length, 304W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 304,
+      "peakWatts": 380,
+      "lengthMm": 312,
+      "specs": {
+        "chipset": "Radeon RX 9070 XT",
+        "vramGb": 16,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 3,
+        "powerConnectors": [
+          "2x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "msi-ventus-2x-black-oc-geforce-rtx-4060",
+      "skuCode": "GPU-012-MSIVENTUS2XB",
+      "brand": "MSI",
+      "modelName": "VENTUS 2X BLACK OC GeForce RTX 4060",
+      "shortSpecSummary": "GeForce RTX 4060, 8GB VRAM, 199mm, 115W TDP",
+      "description": "MSI VENTUS 2X BLACK OC GeForce RTX 4060 graphics card (8 GB VRAM, 199 mm card length, 115W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 115,
+      "peakWatts": 144,
+      "lengthMm": 199,
+      "specs": {
+        "chipset": "GeForce RTX 4060",
+        "vramGb": 8,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "1x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "asus-prime-oc-geforce-rtx-5070",
+      "skuCode": "GPU-013-ASUSPRIMEOCG",
+      "brand": "Asus",
+      "modelName": "PRIME OC GeForce RTX 5070",
+      "shortSpecSummary": "GeForce RTX 5070, 12GB VRAM, 306mm, 250W TDP",
+      "description": "Asus PRIME OC GeForce RTX 5070 graphics card (12 GB VRAM, 306 mm card length, 250W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 250,
+      "peakWatts": 313,
+      "lengthMm": 306,
+      "specs": {
+        "chipset": "GeForce RTX 5070",
+        "vramGb": 12,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 3,
+        "powerConnectors": [
+          "1x 16-pin (12V-2x6)"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "msi-ventus-3x-oc-geforce-rtx-5070-ti",
+      "skuCode": "GPU-014-MSIVENTUS3XO",
+      "brand": "MSI",
+      "modelName": "VENTUS 3X OC GeForce RTX 5070 Ti",
+      "shortSpecSummary": "GeForce RTX 5070 Ti, 16GB VRAM, 303mm, 300W TDP",
+      "description": "MSI VENTUS 3X OC GeForce RTX 5070 Ti graphics card (16 GB VRAM, 303 mm card length, 300W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 300,
+      "peakWatts": 375,
+      "lengthMm": 303,
+      "specs": {
+        "chipset": "GeForce RTX 5070 Ti",
+        "vramGb": 16,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 3,
+        "powerConnectors": [
+          "1x 16-pin (12V-2x6)"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "asrock-steel-legend-radeon-rx-9070-xt",
+      "skuCode": "GPU-015-ASROCKSTEELL",
+      "brand": "ASRock",
+      "modelName": "Steel Legend Radeon RX 9070 XT",
+      "shortSpecSummary": "Radeon RX 9070 XT, 16GB VRAM, 298mm, 304W TDP",
+      "description": "ASRock Steel Legend Radeon RX 9070 XT graphics card (16 GB VRAM, 298 mm card length, 304W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 304,
+      "peakWatts": 380,
+      "lengthMm": 298,
+      "specs": {
+        "chipset": "Radeon RX 9070 XT",
+        "vramGb": 16,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "2x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "gigabyte-gaming-oc-radeon-rx-9060-xt",
+      "skuCode": "GPU-016-GIGABYTEGAMI",
+      "brand": "Gigabyte",
+      "modelName": "GAMING OC Radeon RX 9060 XT",
+      "shortSpecSummary": "Radeon RX 9060 XT, 16GB VRAM, 281mm, 160W TDP",
+      "description": "Gigabyte GAMING OC Radeon RX 9060 XT graphics card (16 GB VRAM, 281 mm card length, 160W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 160,
+      "peakWatts": 200,
+      "lengthMm": 281,
+      "specs": {
+        "chipset": "Radeon RX 9060 XT",
+        "vramGb": 16,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "1x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "pny-oc-geforce-rtx-5070",
+      "skuCode": "GPU-017-PNYOCGEFORCE",
+      "brand": "PNY",
+      "modelName": "OC GeForce RTX 5070",
+      "shortSpecSummary": "GeForce RTX 5070, 12GB VRAM, 300mm, 250W TDP",
+      "description": "PNY OC GeForce RTX 5070 graphics card (12 GB VRAM, 300 mm card length, 250W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 250,
+      "peakWatts": 313,
+      "lengthMm": 300,
+      "specs": {
+        "chipset": "GeForce RTX 5070",
+        "vramGb": 12,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 3,
+        "powerConnectors": [
+          "1x 16-pin (12V-2x6)"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "xfx-swift-oc-radeon-rx-9060-xt",
+      "skuCode": "GPU-018-XFXSWIFTOCRA",
+      "brand": "XFX",
+      "modelName": "Swift OC Radeon RX 9060 XT",
+      "shortSpecSummary": "Radeon RX 9060 XT, 16GB VRAM, 290mm, 160W TDP",
+      "description": "XFX Swift OC Radeon RX 9060 XT graphics card (16 GB VRAM, 290 mm card length, 160W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 160,
+      "peakWatts": 200,
+      "lengthMm": 290,
+      "specs": {
+        "chipset": "Radeon RX 9060 XT",
+        "vramGb": 16,
+        "vramType": "GDDR6 / GDDR6X",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "1x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "asus-tuf-gaming-oc-geforce-rtx-5080",
+      "skuCode": "GPU-019-ASUSTUFGAMIN",
+      "brand": "Asus",
+      "modelName": "TUF GAMING OC GeForce RTX 5080",
+      "shortSpecSummary": "GeForce RTX 5080, 16GB VRAM, 348mm, 360W TDP",
+      "description": "Asus TUF GAMING OC GeForce RTX 5080 graphics card (16 GB VRAM, 348 mm card length, 360W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 360,
+      "peakWatts": 450,
+      "lengthMm": 348,
+      "specs": {
+        "chipset": "GeForce RTX 5080",
+        "vramGb": 16,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 3,
+        "powerConnectors": [
+          "1x 16-pin (12V-2x6)"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "asrock-challenger-radeon-rx-9070",
+      "skuCode": "GPU-020-ASROCKCHALLE",
+      "brand": "ASRock",
+      "modelName": "Challenger Radeon RX 9070",
+      "shortSpecSummary": "Radeon RX 9070, 16GB VRAM, 290mm, 220W TDP",
+      "description": "ASRock Challenger Radeon RX 9070 graphics card (16 GB VRAM, 290 mm card length, 220W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 220,
+      "peakWatts": 275,
+      "lengthMm": 290,
+      "specs": {
+        "chipset": "Radeon RX 9070",
+        "vramGb": 16,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 2.2,
+        "powerConnectors": [
+          "2x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "sapphire-nitro-radeon-rx-9070-xt",
+      "skuCode": "GPU-021-SAPPHIRENITR",
+      "brand": "Sapphire",
+      "modelName": "NITRO+ Radeon RX 9070 XT",
+      "shortSpecSummary": "Radeon RX 9070 XT, 16GB VRAM, 331mm, 304W TDP",
+      "description": "Sapphire NITRO+ Radeon RX 9070 XT graphics card (16 GB VRAM, 331 mm card length, 304W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 304,
+      "peakWatts": 380,
+      "lengthMm": 331,
+      "specs": {
+        "chipset": "Radeon RX 9070 XT",
+        "vramGb": 16,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 3,
+        "powerConnectors": [
+          "2x 8-pin"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "gpu",
+      "slug": "gigabyte-aorus-master-geforce-rtx-5090",
+      "skuCode": "GPU-022-GIGABYTEAORU",
+      "brand": "Gigabyte",
+      "modelName": "AORUS MASTER GeForce RTX 5090",
+      "shortSpecSummary": "GeForce RTX 5090, 32GB VRAM, 360mm, 575W TDP",
+      "description": "Gigabyte AORUS MASTER GeForce RTX 5090 graphics card (32 GB VRAM, 360 mm card length, 575W rated board power).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 575,
+      "peakWatts": 719,
+      "lengthMm": 360,
+      "specs": {
+        "chipset": "GeForce RTX 5090",
+        "vramGb": 32,
+        "vramType": "GDDR7 / GDDR6",
+        "slotWidth": 3,
+        "powerConnectors": [
+          "1x 16-pin (12V-2x6)"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "samsung-990-pro-2000gb",
+      "skuCode": "SSD-001-SAMSUNG990PR",
+      "brand": "Samsung",
+      "modelName": "990 Pro (2TB)",
+      "shortSpecSummary": "2000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "Samsung 990 Pro 2000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 2000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "crucial-p3-plus-1000gb",
+      "skuCode": "SSD-002-CRUCIALP3PLU",
+      "brand": "Crucial",
+      "modelName": "P3 Plus (1TB)",
+      "shortSpecSummary": "1000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "Crucial P3 Plus 1000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 1000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "kingston-nv3-1000gb",
+      "skuCode": "SSD-003-KINGSTONNV31",
+      "brand": "Kingston",
+      "modelName": "NV3 (1TB)",
+      "shortSpecSummary": "1000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "Kingston NV3 1000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 1000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "samsung-990-evo-plus-2000gb",
+      "skuCode": "SSD-004-SAMSUNG990EV",
+      "brand": "Samsung",
+      "modelName": "990 EVO Plus (2TB)",
+      "shortSpecSummary": "2000GB, M.2-2280, M.2 PCIe 5.0 X2",
+      "description": "Samsung 990 EVO Plus 2000GB solid state drive (M.2-2280, M.2 PCIe 5.0 X2).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 10,
+      "specs": {
+        "capacityGb": 2000,
+        "interface": "M.2 PCIe 5.0 X2",
+        "readMbps": 12000,
+        "writeMbps": 10500
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "western-digital-wd-black-sn850x-2000gb",
+      "skuCode": "SSD-005-WESTERNDIGIT",
+      "brand": "Western Digital",
+      "modelName": "WD_Black SN850X (2TB)",
+      "shortSpecSummary": "2000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "Western Digital WD_Black SN850X 2000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 2000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "silicon-power-ud90-2000gb",
+      "skuCode": "SSD-006-SILICONPOWER",
+      "brand": "Silicon Power",
+      "modelName": "UD90 (2TB)",
+      "shortSpecSummary": "2000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "Silicon Power UD90 2000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 2000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "samsung-9100-pro-4000gb",
+      "skuCode": "SSD-007-SAMSUNG9100P",
+      "brand": "Samsung",
+      "modelName": "9100 PRO (4TB)",
+      "shortSpecSummary": "4000GB, M.2-2280, M.2 PCIe 5.0 X4",
+      "description": "Samsung 9100 PRO 4000GB solid state drive (M.2-2280, M.2 PCIe 5.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 10,
+      "specs": {
+        "capacityGb": 4000,
+        "interface": "M.2 PCIe 5.0 X4",
+        "readMbps": 12000,
+        "writeMbps": 10500
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "klevv-cras-c910-1000gb",
+      "skuCode": "SSD-008-KLEVVCRASC91",
+      "brand": "Klevv",
+      "modelName": "CRAS C910 (1TB)",
+      "shortSpecSummary": "1000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "Klevv CRAS C910 1000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 1000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "western-digital-black-sn770-1000gb",
+      "skuCode": "SSD-009-WESTERNDIGIT",
+      "brand": "Western Digital",
+      "modelName": "Black SN770 (1TB)",
+      "shortSpecSummary": "1000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "Western Digital Black SN770 1000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 1000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "western-digital-blue-sn580-1000gb",
+      "skuCode": "SSD-010-WESTERNDIGIT",
+      "brand": "Western Digital",
+      "modelName": "Blue SN580 (1TB)",
+      "shortSpecSummary": "1000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "Western Digital Blue SN580 1000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 1000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "teamgroup-mp44l-1000gb",
+      "skuCode": "SSD-011-TEAMGROUPMP4",
+      "brand": "TEAMGROUP",
+      "modelName": "MP44L (1TB)",
+      "shortSpecSummary": "1000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "TEAMGROUP MP44L 1000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 1000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "intel-ssdpedmd020t401-2000gb",
+      "skuCode": "SSD-012-INTELSSDPEDM",
+      "brand": "Intel",
+      "modelName": "SSDPEDMD020T401 (2TB)",
+      "shortSpecSummary": "2000GB, PCIe, PCIe x4",
+      "description": "Intel SSDPEDMD020T401 2000GB solid state drive (PCIe, PCIe x4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "PCIe",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 2000,
+        "interface": "PCIe x4",
+        "readMbps": 3500,
+        "writeMbps": 3000
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "sk-hynix-platinum-p41-2000gb",
+      "skuCode": "SSD-013-SKHYNIXPLATI",
+      "brand": "SK",
+      "modelName": "Hynix Platinum P41 (2TB)",
+      "shortSpecSummary": "2000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "SK Hynix Platinum P41 2000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 2000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ssd",
+      "slug": "samsung-980-pro-2000gb",
+      "skuCode": "SSD-014-SAMSUNG980PR",
+      "brand": "Samsung",
+      "modelName": "980 Pro (2TB)",
+      "shortSpecSummary": "2000GB, M.2-2280, M.2 PCIe 4.0 X4",
+      "description": "Samsung 980 Pro 2000GB solid state drive (M.2-2280, M.2 PCIe 4.0 X4).",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "M.2-2280",
+      "tdpWatts": 6,
+      "specs": {
+        "capacityGb": 2000,
+        "interface": "M.2 PCIe 4.0 X4",
+        "readMbps": 5000,
+        "writeMbps": 4200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "hdd",
+      "slug": "seagate-barracuda-compute-2000gb",
+      "skuCode": "HDD-001-SEAGATEBARRA",
+      "brand": "Seagate",
+      "modelName": "Barracuda Compute (2TB)",
+      "shortSpecSummary": "2TB, 3.5, 7200 RPM",
+      "description": "Seagate Barracuda Compute 2TB internal hard disk drive (3.5, SATA 6.0 Gb/s, 7200 RPM).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "3.5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityGb": 2000,
+        "interface": "SATA 6.0 Gb/s",
+        "rpm": 7200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "hdd",
+      "slug": "seagate-ironwolf-pro-24000gb",
+      "skuCode": "HDD-002-SEAGATEIRONW",
+      "brand": "Seagate",
+      "modelName": "IronWolf Pro (24TB)",
+      "shortSpecSummary": "24TB, 3.5, 7200 RPM",
+      "description": "Seagate IronWolf Pro 24TB internal hard disk drive (3.5, SATA 6.0 Gb/s, 7200 RPM).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "3.5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityGb": 24000,
+        "interface": "SATA 6.0 Gb/s",
+        "rpm": 7200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "hdd",
+      "slug": "seagate-barracuda-4000gb",
+      "skuCode": "HDD-003-SEAGATEBARRA",
+      "brand": "Seagate",
+      "modelName": "BarraCuda (4TB)",
+      "shortSpecSummary": "4TB, 3.5, 5400 RPM",
+      "description": "Seagate BarraCuda 4TB internal hard disk drive (3.5, SATA 6.0 Gb/s, 5400 RPM).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "3.5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityGb": 4000,
+        "interface": "SATA 6.0 Gb/s",
+        "rpm": 5400
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "hdd",
+      "slug": "western-digital-caviar-blue-1000gb",
+      "skuCode": "HDD-004-WESTERNDIGIT",
+      "brand": "Western Digital",
+      "modelName": "Caviar Blue (1TB)",
+      "shortSpecSummary": "1TB, 3.5, 7200 RPM",
+      "description": "Western Digital Caviar Blue 1TB internal hard disk drive (3.5, SATA 6.0 Gb/s, 7200 RPM).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "3.5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityGb": 1000,
+        "interface": "SATA 6.0 Gb/s",
+        "rpm": 7200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "hdd",
+      "slug": "western-digital-blue-2000gb",
+      "skuCode": "HDD-005-WESTERNDIGIT",
+      "brand": "Western Digital",
+      "modelName": "Blue (2TB)",
+      "shortSpecSummary": "2TB, 3.5, 7200 RPM",
+      "description": "Western Digital Blue 2TB internal hard disk drive (3.5, SATA 6.0 Gb/s, 7200 RPM).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "3.5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityGb": 2000,
+        "interface": "SATA 6.0 Gb/s",
+        "rpm": 7200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "hdd",
+      "slug": "seagate-ironwolf-nas-8000gb",
+      "skuCode": "HDD-006-SEAGATEIRONW",
+      "brand": "Seagate",
+      "modelName": "IronWolf NAS (8TB)",
+      "shortSpecSummary": "8TB, 3.5, 7200 RPM",
+      "description": "Seagate IronWolf NAS 8TB internal hard disk drive (3.5, SATA 6.0 Gb/s, 7200 RPM).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "3.5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityGb": 8000,
+        "interface": "SATA 6.0 Gb/s",
+        "rpm": 7200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "hdd",
+      "slug": "western-digital-gold-24000gb",
+      "skuCode": "HDD-007-WESTERNDIGIT",
+      "brand": "Western Digital",
+      "modelName": "Gold (24TB)",
+      "shortSpecSummary": "24TB, 3.5, 7200 RPM",
+      "description": "Western Digital Gold 24TB internal hard disk drive (3.5, SATA 6.0 Gb/s, 7200 RPM).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "3.5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityGb": 24000,
+        "interface": "SATA 6.0 Gb/s",
+        "rpm": 7200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "hdd",
+      "slug": "seagate-exos-x24-24000gb",
+      "skuCode": "HDD-008-SEAGATEEXOSX",
+      "brand": "Seagate",
+      "modelName": "Exos X24 (24TB)",
+      "shortSpecSummary": "24TB, 3.5, 7200 RPM",
+      "description": "Seagate Exos X24 24TB internal hard disk drive (3.5, SATA 6.0 Gb/s, 7200 RPM).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "3.5",
+      "tdpWatts": 8,
+      "specs": {
+        "capacityGb": 24000,
+        "interface": "SATA 6.0 Gb/s",
+        "rpm": 7200
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "msi-mag-a750gl-pcie5",
+      "skuCode": "PSU-001-MSIMAGA750GL",
+      "brand": "MSI",
+      "modelName": "MAG A750GL PCIE5",
+      "shortSpecSummary": "750W, 80+ Gold, ATX, Full-Modular",
+      "description": "MSI MAG A750GL PCIE5 750W 80+ Gold ATX power supply unit.",
+      "warrantyText": "10 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 750,
+      "specs": {
+        "efficiencyRating": "80+ Gold",
+        "modularity": "Full",
+        "connectors": {
+          "native16Pin": 1,
+          "pcie8Pin": 2,
+          "eps8Pin": 2,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "msi-mag-a850gl-pcie5",
+      "skuCode": "PSU-002-MSIMAGA850GL",
+      "brand": "MSI",
+      "modelName": "MAG A850GL PCIE5",
+      "shortSpecSummary": "850W, 80+ Gold, ATX, Full-Modular",
+      "description": "MSI MAG A850GL PCIE5 850W 80+ Gold ATX power supply unit.",
+      "warrantyText": "10 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 850,
+      "specs": {
+        "efficiencyRating": "80+ Gold",
+        "modularity": "Full",
+        "connectors": {
+          "native16Pin": 1,
+          "pcie8Pin": 4,
+          "eps8Pin": 2,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "msi-mag-a650bn",
+      "skuCode": "PSU-003-MSIMAGA650BN",
+      "brand": "MSI",
+      "modelName": "MAG A650BN",
+      "shortSpecSummary": "650W, 80+ Bronze, ATX, Non-Modular",
+      "description": "MSI MAG A650BN 650W 80+ Bronze ATX power supply unit.",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 650,
+      "specs": {
+        "efficiencyRating": "80+ Bronze",
+        "modularity": "Non-Modular",
+        "connectors": {
+          "native16Pin": 0,
+          "pcie8Pin": 2,
+          "eps8Pin": 1,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "corsair-rm1000e-2023",
+      "skuCode": "PSU-004-CORSAIRRM100",
+      "brand": "Corsair",
+      "modelName": "RM1000e (2023)",
+      "shortSpecSummary": "1000W, 80+ Gold, ATX, Full-Modular",
+      "description": "Corsair RM1000e (2023) 1000W 80+ Gold ATX power supply unit.",
+      "warrantyText": "10 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 1000,
+      "specs": {
+        "efficiencyRating": "80+ Gold",
+        "modularity": "Full",
+        "connectors": {
+          "native16Pin": 1,
+          "pcie8Pin": 4,
+          "eps8Pin": 2,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "msi-mag-a550bn",
+      "skuCode": "PSU-005-MSIMAGA550BN",
+      "brand": "MSI",
+      "modelName": "MAG A550BN",
+      "shortSpecSummary": "550W, 80+ Bronze, ATX, Non-Modular",
+      "description": "MSI MAG A550BN 550W 80+ Bronze ATX power supply unit.",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 550,
+      "specs": {
+        "efficiencyRating": "80+ Bronze",
+        "modularity": "Non-Modular",
+        "connectors": {
+          "native16Pin": 0,
+          "pcie8Pin": 2,
+          "eps8Pin": 1,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "corsair-sf1000-2024",
+      "skuCode": "PSU-006-CORSAIRSF100",
+      "brand": "Corsair",
+      "modelName": "SF1000 (2024)",
+      "shortSpecSummary": "1000W, 80+ Platinum, SFX, Full-Modular",
+      "description": "Corsair SF1000 (2024) 1000W 80+ Platinum SFX power supply unit.",
+      "warrantyText": "10 Years Manufacturer Warranty",
+      "formFactor": "SFX",
+      "wattageRating": 1000,
+      "specs": {
+        "efficiencyRating": "80+ Platinum",
+        "modularity": "Full",
+        "connectors": {
+          "native16Pin": 1,
+          "pcie8Pin": 4,
+          "eps8Pin": 2,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "msi-mag-a650gl",
+      "skuCode": "PSU-007-MSIMAGA650GL",
+      "brand": "MSI",
+      "modelName": "MAG A650GL",
+      "shortSpecSummary": "650W, 80+ Gold, ATX, Full-Modular",
+      "description": "MSI MAG A650GL 650W 80+ Gold ATX power supply unit.",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 650,
+      "specs": {
+        "efficiencyRating": "80+ Gold",
+        "modularity": "Full",
+        "connectors": {
+          "native16Pin": 0,
+          "pcie8Pin": 2,
+          "eps8Pin": 1,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "cooler-master-mwe-gold-850-v2",
+      "skuCode": "PSU-008-COOLERMASTER",
+      "brand": "Cooler Master",
+      "modelName": "MWE Gold 850 - V2",
+      "shortSpecSummary": "850W, 80+ Gold, ATX, Full-Modular",
+      "description": "Cooler Master MWE Gold 850 - V2 850W 80+ Gold ATX power supply unit.",
+      "warrantyText": "10 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 850,
+      "specs": {
+        "efficiencyRating": "80+ Gold",
+        "modularity": "Full",
+        "connectors": {
+          "native16Pin": 1,
+          "pcie8Pin": 4,
+          "eps8Pin": 2,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "corsair-sf750-2024",
+      "skuCode": "PSU-009-CORSAIRSF750",
+      "brand": "Corsair",
+      "modelName": "SF750 (2024)",
+      "shortSpecSummary": "750W, 80+ Platinum, SFX, Full-Modular",
+      "description": "Corsair SF750 (2024) 750W 80+ Platinum SFX power supply unit.",
+      "warrantyText": "10 Years Manufacturer Warranty",
+      "formFactor": "SFX",
+      "wattageRating": 750,
+      "specs": {
+        "efficiencyRating": "80+ Platinum",
+        "modularity": "Full",
+        "connectors": {
+          "native16Pin": 1,
+          "pcie8Pin": 2,
+          "eps8Pin": 2,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "montech-century-ii",
+      "skuCode": "PSU-010-MONTECHCENTU",
+      "brand": "Montech",
+      "modelName": "CENTURY II",
+      "shortSpecSummary": "850W, 80+ Gold, ATX, Full-Modular",
+      "description": "Montech CENTURY II 850W 80+ Gold ATX power supply unit.",
+      "warrantyText": "10 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 850,
+      "specs": {
+        "efficiencyRating": "80+ Gold",
+        "modularity": "Full",
+        "connectors": {
+          "native16Pin": 1,
+          "pcie8Pin": 4,
+          "eps8Pin": 2,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "corsair-cx-2023",
+      "skuCode": "PSU-011-CORSAIRCX202",
+      "brand": "Corsair",
+      "modelName": "CX (2023)",
+      "shortSpecSummary": "650W, 80+ Bronze, ATX, Non-Modular",
+      "description": "Corsair CX (2023) 650W 80+ Bronze ATX power supply unit.",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 650,
+      "specs": {
+        "efficiencyRating": "80+ Bronze",
+        "modularity": "Non-Modular",
+        "connectors": {
+          "native16Pin": 0,
+          "pcie8Pin": 2,
+          "eps8Pin": 1,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "be-quiet-pure-power-12-m",
+      "skuCode": "PSU-012-BEQUIETPUREP",
+      "brand": "be quiet!",
+      "modelName": "Pure Power 12 M",
+      "shortSpecSummary": "850W, 80+ Gold, ATX, Full-Modular",
+      "description": "be quiet! Pure Power 12 M 850W 80+ Gold ATX power supply unit.",
+      "warrantyText": "10 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 850,
+      "specs": {
+        "efficiencyRating": "80+ Gold",
+        "modularity": "Full",
+        "connectors": {
+          "native16Pin": 1,
+          "pcie8Pin": 4,
+          "eps8Pin": 2,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "corsair-rm850",
+      "skuCode": "PSU-013-CORSAIRRM850",
+      "brand": "Corsair",
+      "modelName": "RM850",
+      "shortSpecSummary": "850W, 80+ Gold, ATX, Full-Modular",
+      "description": "Corsair RM850 850W 80+ Gold ATX power supply unit.",
+      "warrantyText": "10 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 850,
+      "specs": {
+        "efficiencyRating": "80+ Gold",
+        "modularity": "Full",
+        "connectors": {
+          "native16Pin": 1,
+          "pcie8Pin": 4,
+          "eps8Pin": 2,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "psu",
+      "slug": "thermaltake-smart",
+      "skuCode": "PSU-014-THERMALTAKES",
+      "brand": "Thermaltake",
+      "modelName": "Smart",
+      "shortSpecSummary": "600W, 80+ Plus, ATX, Non-Modular",
+      "description": "Thermaltake Smart 600W 80+ Plus ATX power supply unit.",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "wattageRating": 600,
+      "specs": {
+        "efficiencyRating": "80+ Plus",
+        "modularity": "Non-Modular",
+        "connectors": {
+          "native16Pin": 0,
+          "pcie8Pin": 2,
+          "eps8Pin": 1,
+          "sata": 6
+        }
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "montech-xr",
+      "skuCode": "CAS-001-MONTECHXR",
+      "brand": "Montech",
+      "modelName": "XR",
+      "shortSpecSummary": "ATX, Max GPU 420mm, Cooler 175mm",
+      "description": "Montech XR (ATX Mid Tower) PC cabinet supporting up to 420 mm GPUs and 175 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 480,
+      "heightMm": 445,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 420,
+        "maxCpuCoolerHeightMm": 175,
+        "supportedRadiatorSizesMm": [
+          360,
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "phanteks-xt-pro",
+      "skuCode": "CAS-002-PHANTEKSXTPR",
+      "brand": "Phanteks",
+      "modelName": "XT PRO",
+      "shortSpecSummary": "ATX, Max GPU 415mm, Cooler 184mm",
+      "description": "Phanteks XT PRO (ATX Mid Tower) PC cabinet supporting up to 415 mm GPUs and 184 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 475,
+      "heightMm": 454,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "E-ATX",
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 415,
+        "maxCpuCoolerHeightMm": 184,
+        "supportedRadiatorSizesMm": [
+          360,
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "corsair-4000d-airflow",
+      "skuCode": "CAS-003-CORSAIR4000D",
+      "brand": "Corsair",
+      "modelName": "4000D Airflow",
+      "shortSpecSummary": "ATX, Max GPU 360mm, Cooler 170mm",
+      "description": "Corsair 4000D Airflow (ATX Mid Tower) PC cabinet supporting up to 360 mm GPUs and 170 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 420,
+      "heightMm": 440,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 360,
+        "maxCpuCoolerHeightMm": 170,
+        "supportedRadiatorSizesMm": [
+          360,
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "lian-li-lancool-216-rgb",
+      "skuCode": "CAS-004-LIANLILANCOO",
+      "brand": "Lian Li",
+      "modelName": "LANCOOL 216 RGB",
+      "shortSpecSummary": "ATX, Max GPU 392mm, Cooler 180mm",
+      "description": "Lian Li LANCOOL 216 RGB (ATX Mid Tower) PC cabinet supporting up to 392 mm GPUs and 180 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 452,
+      "heightMm": 450,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "E-ATX",
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 392,
+        "maxCpuCoolerHeightMm": 180,
+        "supportedRadiatorSizesMm": [
+          360,
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "nzxt-h5-flow-2024",
+      "skuCode": "CAS-005-NZXTH5FLOW20",
+      "brand": "NZXT",
+      "modelName": "H5 Flow (2024)",
+      "shortSpecSummary": "ATX, Max GPU 365mm, Cooler 165mm",
+      "description": "NZXT H5 Flow (2024) (ATX Mid Tower) PC cabinet supporting up to 365 mm GPUs and 165 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 425,
+      "heightMm": 435,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 365,
+        "maxCpuCoolerHeightMm": 165,
+        "supportedRadiatorSizesMm": [
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "nzxt-h9-flow-2023",
+      "skuCode": "CAS-006-NZXTH9FLOW20",
+      "brand": "NZXT",
+      "modelName": "H9 Flow (2023)",
+      "shortSpecSummary": "ATX, Max GPU 435mm, Cooler 165mm",
+      "description": "NZXT H9 Flow (2023) (ATX Mid Tower) PC cabinet supporting up to 435 mm GPUs and 165 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 495,
+      "heightMm": 435,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 435,
+        "maxCpuCoolerHeightMm": 165,
+        "supportedRadiatorSizesMm": [
+          360,
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "montech-air-903-max",
+      "skuCode": "CAS-007-MONTECHAIR90",
+      "brand": "Montech",
+      "modelName": "AIR 903 MAX",
+      "shortSpecSummary": "ATX, Max GPU 400mm, Cooler 180mm",
+      "description": "Montech AIR 903 MAX (ATX Mid Tower) PC cabinet supporting up to 400 mm GPUs and 180 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 460,
+      "heightMm": 450,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "E-ATX",
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 400,
+        "maxCpuCoolerHeightMm": 180,
+        "supportedRadiatorSizesMm": [
+          360,
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "montech-air-100-argb",
+      "skuCode": "CAS-008-MONTECHAIR10",
+      "brand": "Montech",
+      "modelName": "AIR 100 ARGB",
+      "shortSpecSummary": "mATX, Max GPU 330mm, Cooler 161mm",
+      "description": "Montech AIR 100 ARGB (MicroATX Mid Tower) PC cabinet supporting up to 330 mm GPUs and 161 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "mATX",
+      "lengthMm": 390,
+      "heightMm": 431,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 330,
+        "maxCpuCoolerHeightMm": 161,
+        "supportedRadiatorSizesMm": [
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "asus-prime-ap201",
+      "skuCode": "CAS-009-ASUSPRIMEAP2",
+      "brand": "Asus",
+      "modelName": "Prime AP201",
+      "shortSpecSummary": "mATX, Max GPU 338mm, Cooler 170mm",
+      "description": "Asus Prime AP201 (MicroATX Mini Tower) PC cabinet supporting up to 338 mm GPUs and 170 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "mATX",
+      "lengthMm": 398,
+      "heightMm": 440,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 338,
+        "maxCpuCoolerHeightMm": 170,
+        "supportedRadiatorSizesMm": [
+          360,
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "fractal-design-pop-air",
+      "skuCode": "CAS-010-FRACTALDESIG",
+      "brand": "Fractal Design",
+      "modelName": "Pop Air",
+      "shortSpecSummary": "ATX, Max GPU 405mm, Cooler 170mm",
+      "description": "Fractal Design Pop Air (ATX Mid Tower) PC cabinet supporting up to 405 mm GPUs and 170 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 465,
+      "heightMm": 440,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 405,
+        "maxCpuCoolerHeightMm": 170,
+        "supportedRadiatorSizesMm": [
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "fractal-design-north",
+      "skuCode": "CAS-011-FRACTALDESIG",
+      "brand": "Fractal Design",
+      "modelName": "North",
+      "shortSpecSummary": "ATX, Max GPU 355mm, Cooler 170mm",
+      "description": "Fractal Design North (ATX Mid Tower) PC cabinet supporting up to 355 mm GPUs and 170 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 415,
+      "heightMm": 440,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 355,
+        "maxCpuCoolerHeightMm": 170,
+        "supportedRadiatorSizesMm": [
+          360,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "lian-li-o11-vision-compact",
+      "skuCode": "CAS-012-LIANLIO11VIS",
+      "brand": "Lian Li",
+      "modelName": "O11 VISION COMPACT",
+      "shortSpecSummary": "ATX, Max GPU 455mm, Cooler 167mm",
+      "description": "Lian Li O11 VISION COMPACT (ATX Mid Tower) PC cabinet supporting up to 455 mm GPUs and 167 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 515,
+      "heightMm": 437,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "E-ATX",
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 455,
+        "maxCpuCoolerHeightMm": 167,
+        "supportedRadiatorSizesMm": [
+          360,
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "cooler-master-masterbox-q300l",
+      "skuCode": "CAS-013-COOLERMASTER",
+      "brand": "Cooler Master",
+      "modelName": "MasterBox Q300L",
+      "shortSpecSummary": "mATX, Max GPU 360mm, Cooler 159mm",
+      "description": "Cooler Master MasterBox Q300L (MicroATX Mini Tower) PC cabinet supporting up to 360 mm GPUs and 159 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "mATX",
+      "lengthMm": 420,
+      "heightMm": 429,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 360,
+        "maxCpuCoolerHeightMm": 159,
+        "supportedRadiatorSizesMm": [
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cabinet",
+      "slug": "corsair-3500x-argb",
+      "skuCode": "CAS-014-CORSAIR3500X",
+      "brand": "Corsair",
+      "modelName": "3500X ARGB",
+      "shortSpecSummary": "ATX, Max GPU 410mm, Cooler 170mm",
+      "description": "Corsair 3500X ARGB (ATX Mid Tower) PC cabinet supporting up to 410 mm GPUs and 170 mm tower coolers.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "formFactor": "ATX",
+      "lengthMm": 470,
+      "heightMm": 440,
+      "specs": {
+        "supportedMoboFormFactors": [
+          "E-ATX",
+          "ATX",
+          "mATX",
+          "ITX"
+        ],
+        "maxGpuLengthMm": 410,
+        "maxCpuCoolerHeightMm": 170,
+        "supportedRadiatorSizesMm": [
+          360,
+          280,
+          240,
+          120
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "thermalright-peerless-assassin-120-se",
+      "skuCode": "CLR-001-THERMALRIGHT",
+      "brand": "Thermalright",
+      "modelName": "Peerless Assassin 120 SE",
+      "shortSpecSummary": "Air Tower, 155mm Height, AM4/AM5/LGA1700/1851",
+      "description": "Thermalright Peerless Assassin 120 SE CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 5,
+      "heightMm": 155,
+      "specs": {
+        "coolerType": "AIR",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": null
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "thermalright-phantom-spirit-120-se-argb",
+      "skuCode": "CLR-002-THERMALRIGHT",
+      "brand": "Thermalright",
+      "modelName": "Phantom Spirit 120 SE ARGB",
+      "shortSpecSummary": "Air Tower, 154mm Height, AM4/AM5/LGA1700/1851",
+      "description": "Thermalright Phantom Spirit 120 SE ARGB CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 5,
+      "heightMm": 154,
+      "specs": {
+        "coolerType": "AIR",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": null
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "deepcool-ak400",
+      "skuCode": "CLR-003-DEEPCOOLAK40",
+      "brand": "Deepcool",
+      "modelName": "AK400",
+      "shortSpecSummary": "Air Tower, 155mm Height, AM4/AM5/LGA1700/1851",
+      "description": "Deepcool AK400 CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 5,
+      "heightMm": 155,
+      "specs": {
+        "coolerType": "AIR",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": null
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "deepcool-ak620-zero-dark",
+      "skuCode": "CLR-004-DEEPCOOLAK62",
+      "brand": "Deepcool",
+      "modelName": "AK620 ZERO DARK",
+      "shortSpecSummary": "Air Tower, 160mm Height, AM4/AM5/LGA1700/1851",
+      "description": "Deepcool AK620 ZERO DARK CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 5,
+      "heightMm": 160,
+      "specs": {
+        "coolerType": "AIR",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": null
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "cooler-master-hyper-212-black-edition",
+      "skuCode": "CLR-005-COOLERMASTER",
+      "brand": "Cooler Master",
+      "modelName": "Hyper 212 Black Edition",
+      "shortSpecSummary": "Air Tower, 159mm Height, AM4/AM5/LGA1700/1851",
+      "description": "Cooler Master Hyper 212 Black Edition CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 5,
+      "heightMm": 159,
+      "specs": {
+        "coolerType": "AIR",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": null
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "noctua-nh-d15-chromax-black",
+      "skuCode": "CLR-006-NOCTUANHD15C",
+      "brand": "Noctua",
+      "modelName": "NH-D15 chromax.black",
+      "shortSpecSummary": "Air Tower, 165mm Height, AM4/AM5/LGA1700/1851",
+      "description": "Noctua NH-D15 chromax.black CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 5,
+      "heightMm": 165,
+      "specs": {
+        "coolerType": "AIR",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": null
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "arctic-liquid-freezer-iii-pro-360",
+      "skuCode": "CLR-007-ARCTICLIQUID",
+      "brand": "ARCTIC",
+      "modelName": "Liquid Freezer III Pro 360",
+      "shortSpecSummary": "360mm AIO Liquid Cooler, AM4/AM5/LGA1700/1851",
+      "description": "ARCTIC Liquid Freezer III Pro 360 CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "tdpWatts": 12,
+      "heightMm": null,
+      "specs": {
+        "coolerType": "AIO",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": 360
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "arctic-liquid-freezer-iii-240",
+      "skuCode": "CLR-008-ARCTICLIQUID",
+      "brand": "ARCTIC",
+      "modelName": "Liquid Freezer III 240",
+      "shortSpecSummary": "240mm AIO Liquid Cooler, AM4/AM5/LGA1700/1851",
+      "description": "ARCTIC Liquid Freezer III 240 CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "tdpWatts": 12,
+      "heightMm": null,
+      "specs": {
+        "coolerType": "AIO",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": 240
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "corsair-nautilus-360-rs-argb",
+      "skuCode": "CLR-009-CORSAIRNAUTI",
+      "brand": "Corsair",
+      "modelName": "NAUTILUS 360 RS ARGB",
+      "shortSpecSummary": "360mm AIO Liquid Cooler, AM4/AM5/LGA1700/1851",
+      "description": "Corsair NAUTILUS 360 RS ARGB CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "tdpWatts": 12,
+      "heightMm": null,
+      "specs": {
+        "coolerType": "AIO",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": 360
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "corsair-nautilus-240-rs-argb",
+      "skuCode": "CLR-010-CORSAIRNAUTI",
+      "brand": "Corsair",
+      "modelName": "NAUTILUS 240 RS ARGB",
+      "shortSpecSummary": "240mm AIO Liquid Cooler, AM4/AM5/LGA1700/1851",
+      "description": "Corsair NAUTILUS 240 RS ARGB CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "tdpWatts": 12,
+      "heightMm": null,
+      "specs": {
+        "coolerType": "AIO",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": 240
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "cpu-cooler",
+      "slug": "nzxt-kraken-240",
+      "skuCode": "CLR-011-NZXTKRAKEN24",
+      "brand": "NZXT",
+      "modelName": "Kraken 240",
+      "shortSpecSummary": "240mm AIO Liquid Cooler, AM4/AM5/LGA1700/1851",
+      "description": "NZXT Kraken 240 CPU cooler with multi-socket mounting support across AM4, AM5, LGA1700, and LGA1851.",
+      "warrantyText": "5 Years Manufacturer Warranty",
+      "tdpWatts": 12,
+      "heightMm": null,
+      "specs": {
+        "coolerType": "AIO",
+        "supportedSockets": [
+          "AM4",
+          "AM5",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "radiatorSizeMm": 240
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "case-fans",
+      "slug": "lian-li-uni-fan-sl-infinity-3-pack-120mm",
+      "skuCode": "FAN-001-LIANLIUNIFAN",
+      "brand": "Lian Li",
+      "modelName": "Uni Fan SL-Infinity 3-Pack (120mm)",
+      "shortSpecSummary": "120mm, 3-Pack, PWM",
+      "description": "Lian Li Uni Fan SL-Infinity 3-Pack chassis cooling fan kit (120 mm, 3 fan(s)).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 9,
+      "specs": {
+        "sizeMm": 120,
+        "packCount": 3,
+        "pwm": true,
+        "connectorType": "4-Pin PWM"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "case-fans",
+      "slug": "noctua-nf-a12x25-pwm-chromax-black-swap-120mm",
+      "skuCode": "FAN-002-NOCTUANFA12X",
+      "brand": "Noctua",
+      "modelName": "NF-A12x25 PWM chromax.black.swap (120mm)",
+      "shortSpecSummary": "120mm, 1-Pack, PWM",
+      "description": "Noctua NF-A12x25 PWM chromax.black.swap chassis cooling fan kit (120 mm, 1 fan(s)).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 3,
+      "specs": {
+        "sizeMm": 120,
+        "packCount": 1,
+        "pwm": true,
+        "connectorType": "4-Pin PWM"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "case-fans",
+      "slug": "thermalright-tl-c12c-s-x3-3-pack-120mm",
+      "skuCode": "FAN-003-THERMALRIGHT",
+      "brand": "Thermalright",
+      "modelName": "TL-C12C-S X3 3-Pack (120mm)",
+      "shortSpecSummary": "120mm, 3-Pack, PWM",
+      "description": "Thermalright TL-C12C-S X3 3-Pack chassis cooling fan kit (120 mm, 3 fan(s)).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 9,
+      "specs": {
+        "sizeMm": 120,
+        "packCount": 3,
+        "pwm": true,
+        "connectorType": "4-Pin PWM"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "case-fans",
+      "slug": "arctic-p12-pwm-pst-120mm",
+      "skuCode": "FAN-004-ARCTICP12PWM",
+      "brand": "ARCTIC",
+      "modelName": "P12 PWM PST (120mm)",
+      "shortSpecSummary": "120mm, 1-Pack, PWM",
+      "description": "ARCTIC P12 PWM PST chassis cooling fan kit (120 mm, 1 fan(s)).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 3,
+      "specs": {
+        "sizeMm": 120,
+        "packCount": 1,
+        "pwm": true,
+        "connectorType": "4-Pin PWM"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "case-fans",
+      "slug": "corsair-rs120-argb-3-pack-120mm",
+      "skuCode": "FAN-005-CORSAIRRS120",
+      "brand": "Corsair",
+      "modelName": "RS120 ARGB 3-Pack (120mm)",
+      "shortSpecSummary": "120mm, 3-Pack, PWM",
+      "description": "Corsair RS120 ARGB 3-Pack chassis cooling fan kit (120 mm, 3 fan(s)).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 9,
+      "specs": {
+        "sizeMm": 120,
+        "packCount": 3,
+        "pwm": true,
+        "connectorType": "4-Pin PWM"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "case-fans",
+      "slug": "thermalright-tl-c12c-x3-3-pack-120mm",
+      "skuCode": "FAN-006-THERMALRIGHT",
+      "brand": "Thermalright",
+      "modelName": "TL-C12C X3 3-Pack (120mm)",
+      "shortSpecSummary": "120mm, 3-Pack, PWM",
+      "description": "Thermalright TL-C12C X3 3-Pack chassis cooling fan kit (120 mm, 3 fan(s)).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 9,
+      "specs": {
+        "sizeMm": 120,
+        "packCount": 3,
+        "pwm": true,
+        "connectorType": "4-Pin PWM"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "case-fans",
+      "slug": "lian-li-uni-fan-sl-infinity-120mm",
+      "skuCode": "FAN-007-LIANLIUNIFAN",
+      "brand": "Lian Li",
+      "modelName": "Uni Fan SL-Infinity (120mm)",
+      "shortSpecSummary": "120mm, 1-Pack, PWM",
+      "description": "Lian Li Uni Fan SL-Infinity chassis cooling fan kit (120 mm, 1 fan(s)).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 3,
+      "specs": {
+        "sizeMm": 120,
+        "packCount": 1,
+        "pwm": true,
+        "connectorType": "4-Pin PWM"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "case-fans",
+      "slug": "arctic-p12-pst-5-pack-120mm",
+      "skuCode": "FAN-008-ARCTICP12PST",
+      "brand": "ARCTIC",
+      "modelName": "P12 PST 5-Pack (120mm)",
+      "shortSpecSummary": "120mm, 5-Pack, PWM",
+      "description": "ARCTIC P12 PST 5-Pack chassis cooling fan kit (120 mm, 5 fan(s)).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 15,
+      "specs": {
+        "sizeMm": 120,
+        "packCount": 5,
+        "pwm": true,
+        "connectorType": "4-Pin PWM"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "monitor",
+      "slug": "koorui-24e3",
+      "skuCode": "MON-009-KOORUI24E3",
+      "brand": "KOORUI",
+      "modelName": "24E3",
+      "shortSpecSummary": "24\" 1920x1080 165Hz IPS",
+      "description": "KOORUI 24E3 24-inch IPS monitor (1920x1080, 165Hz).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "specs": {
+        "screenSizeInch": 24,
+        "resolution": "1920x1080",
+        "refreshRateHz": 165,
+        "panelType": "IPS",
+        "connectivity": [
+          "HDMI",
+          "DisplayPort"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "monitor",
+      "slug": "asus-tuf-gaming-vg27aq",
+      "skuCode": "MON-010-ASUSTUFGAMIN",
+      "brand": "Asus",
+      "modelName": "TUF Gaming VG27AQ",
+      "shortSpecSummary": "27\" 2560x1440 165Hz IPS",
+      "description": "Asus TUF Gaming VG27AQ 27-inch IPS monitor (2560x1440, 165Hz).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "specs": {
+        "screenSizeInch": 27,
+        "resolution": "2560x1440",
+        "refreshRateHz": 165,
+        "panelType": "IPS",
+        "connectivity": [
+          "HDMI",
+          "DisplayPort"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "monitor",
+      "slug": "lg-65ep5g-b",
+      "skuCode": "MON-011-LG65EP5GB",
+      "brand": "LG",
+      "modelName": "65EP5G-B",
+      "shortSpecSummary": "65\" 3840x2160 120Hz OLED",
+      "description": "LG 65EP5G-B 65-inch OLED monitor (3840x2160, 120Hz).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "specs": {
+        "screenSizeInch": 65,
+        "resolution": "3840x2160",
+        "refreshRateHz": 120,
+        "panelType": "OLED",
+        "connectivity": [
+          "HDMI",
+          "DisplayPort"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "monitor",
+      "slug": "msi-mag-275qf",
+      "skuCode": "MON-012-MSIMAG275QF",
+      "brand": "MSI",
+      "modelName": "MAG 275QF",
+      "shortSpecSummary": "27\" 2560x1440 180Hz IPS",
+      "description": "MSI MAG 275QF 27-inch IPS monitor (2560x1440, 180Hz).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "specs": {
+        "screenSizeInch": 27,
+        "resolution": "2560x1440",
+        "refreshRateHz": 180,
+        "panelType": "IPS",
+        "connectivity": [
+          "HDMI",
+          "DisplayPort"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "monitor",
+      "slug": "asus-rog-swift-oled-pg32ucdm",
+      "skuCode": "MON-013-ASUSROGSWIFT",
+      "brand": "Asus",
+      "modelName": "ROG Swift OLED PG32UCDM",
+      "shortSpecSummary": "31.5\" 3840x2160 240Hz QD-OLED",
+      "description": "Asus ROG Swift OLED PG32UCDM 31.5-inch QD-OLED monitor (3840x2160, 240Hz).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "specs": {
+        "screenSizeInch": 31.5,
+        "resolution": "3840x2160",
+        "refreshRateHz": 240,
+        "panelType": "QD-OLED",
+        "connectivity": [
+          "HDMI",
+          "DisplayPort"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "monitor",
+      "slug": "acer-acer-nitro-xv272u-w2bmiiprx",
+      "skuCode": "MON-014-ACERACERNITR",
+      "brand": "Acer",
+      "modelName": "Acer Nitro XV272U W2bmiiprx",
+      "shortSpecSummary": "27\" 2560x1440 240Hz IPS",
+      "description": "Acer Acer Nitro XV272U W2bmiiprx 27-inch IPS monitor (2560x1440, 240Hz).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "specs": {
+        "screenSizeInch": 27,
+        "resolution": "2560x1440",
+        "refreshRateHz": 240,
+        "panelType": "IPS",
+        "connectivity": [
+          "HDMI",
+          "DisplayPort"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "monitor",
+      "slug": "lg-24mr400-b",
+      "skuCode": "MON-015-LG24MR400B",
+      "brand": "LG",
+      "modelName": "24MR400-B",
+      "shortSpecSummary": "23.8\" 1920x1080 100Hz IPS",
+      "description": "LG 24MR400-B 23.8-inch IPS monitor (1920x1080, 100Hz).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "specs": {
+        "screenSizeInch": 23.8,
+        "resolution": "1920x1080",
+        "refreshRateHz": 100,
+        "panelType": "IPS",
+        "connectivity": [
+          "HDMI",
+          "DisplayPort"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "monitor",
+      "slug": "msi-g255f",
+      "skuCode": "MON-016-MSIG255F",
+      "brand": "MSI",
+      "modelName": "G255F",
+      "shortSpecSummary": "24.5\" 1920x1080 180Hz IPS",
+      "description": "MSI G255F 24.5-inch IPS monitor (1920x1080, 180Hz).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "specs": {
+        "screenSizeInch": 24.5,
+        "resolution": "1920x1080",
+        "refreshRateHz": 180,
+        "panelType": "IPS",
+        "connectivity": [
+          "HDMI",
+          "DisplayPort"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "monitor",
+      "slug": "asus-tuf-gaming-vg27aqa1a",
+      "skuCode": "MON-017-ASUSTUFGAMIN",
+      "brand": "Asus",
+      "modelName": "TUF Gaming VG27AQA1A",
+      "shortSpecSummary": "27\" 2560x1440 170Hz VA",
+      "description": "Asus TUF Gaming VG27AQA1A 27-inch VA monitor (2560x1440, 170Hz).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "specs": {
+        "screenSizeInch": 27,
+        "resolution": "2560x1440",
+        "refreshRateHz": 170,
+        "panelType": "VA",
+        "connectivity": [
+          "HDMI",
+          "DisplayPort"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "monitor",
+      "slug": "asus-rog-swift-oled-pg27aqdp",
+      "skuCode": "MON-018-ASUSROGSWIFT",
+      "brand": "Asus",
+      "modelName": "ROG Swift OLED PG27AQDP",
+      "shortSpecSummary": "26.5\" 2560x1440 480Hz OLED",
+      "description": "Asus ROG Swift OLED PG27AQDP 26.5-inch OLED monitor (2560x1440, 480Hz).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "specs": {
+        "screenSizeInch": 26.5,
+        "resolution": "2560x1440",
+        "refreshRateHz": 480,
+        "panelType": "OLED",
+        "connectivity": [
+          "HDMI",
+          "DisplayPort"
+        ]
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "keyboard",
+      "slug": "hp-hyperx-alloy-core",
+      "skuCode": "KEY-019-HPHYPERXALLO",
+      "brand": "HP",
+      "modelName": "HyperX Alloy Core",
+      "shortSpecSummary": "Full Size, Membrane/Gaming, Wired",
+      "description": "HP HyperX Alloy Core desktop keyboard (Wired).",
+      "warrantyText": "1 Year Manufacturer Warranty",
+      "specs": {
+        "layout": "Full-Size",
+        "switchType": "Tactile",
+        "connectivity": "Wired"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "keyboard",
+      "slug": "redragon-k552",
+      "skuCode": "KEY-020-REDRAGONK552",
+      "brand": "Redragon",
+      "modelName": "K552",
+      "shortSpecSummary": "TKL, Outemu Blue, Wired",
+      "description": "Redragon K552 desktop keyboard (Wired).",
+      "warrantyText": "1 Year Manufacturer Warranty",
+      "specs": {
+        "layout": "TKL",
+        "switchType": "Outemu Blue",
+        "connectivity": "Wired"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "keyboard",
+      "slug": "rk-royal-kludge-rk61",
+      "skuCode": "KEY-021-RKROYALKLUDG",
+      "brand": "RK",
+      "modelName": "Royal Kludge RK61",
+      "shortSpecSummary": "TKL, RK Red, Wired, Wireless, Bluetooth Wireless",
+      "description": "RK Royal Kludge RK61 desktop keyboard (Wired, Wireless, Bluetooth Wireless).",
+      "warrantyText": "1 Year Manufacturer Warranty",
+      "specs": {
+        "layout": "TKL",
+        "switchType": "RK Red",
+        "connectivity": "Wired, Wireless, Bluetooth Wireless"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "keyboard",
+      "slug": "corsair-k70-rgb-pro",
+      "skuCode": "KEY-022-CORSAIRK70RG",
+      "brand": "Corsair",
+      "modelName": "K70 RGB PRO",
+      "shortSpecSummary": "Full Size, Cherry MX Red, Wired",
+      "description": "Corsair K70 RGB PRO desktop keyboard (Wired).",
+      "warrantyText": "1 Year Manufacturer Warranty",
+      "specs": {
+        "layout": "Full-Size",
+        "switchType": "Cherry MX Red",
+        "connectivity": "Wired"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "keyboard",
+      "slug": "asus-rog-azoth-extreme",
+      "skuCode": "KEY-023-ASUSROGAZOTH",
+      "brand": "Asus",
+      "modelName": "ROG Azoth Extreme",
+      "shortSpecSummary": "TKL, ROG NX Snow, Wired, Wireless, Bluetooth Wireless",
+      "description": "Asus ROG Azoth Extreme desktop keyboard (Wired, Wireless, Bluetooth Wireless).",
+      "warrantyText": "1 Year Manufacturer Warranty",
+      "specs": {
+        "layout": "TKL",
+        "switchType": "ROG NX Snow",
+        "connectivity": "Wired, Wireless, Bluetooth Wireless"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "keyboard",
+      "slug": "microsoft-wta-00001",
+      "skuCode": "KEY-024-MICROSOFTWTA",
+      "brand": "Microsoft",
+      "modelName": "WTA-00001",
+      "shortSpecSummary": "Full Size, Membrane/Gaming, Wireless",
+      "description": "Microsoft WTA-00001 desktop keyboard (Wireless).",
+      "warrantyText": "1 Year Manufacturer Warranty",
+      "specs": {
+        "layout": "Full-Size",
+        "switchType": "Tactile",
+        "connectivity": "Wireless"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "keyboard",
+      "slug": "logitech-k120",
+      "skuCode": "KEY-025-LOGITECHK120",
+      "brand": "Logitech",
+      "modelName": "K120",
+      "shortSpecSummary": "Full Size, Membrane/Gaming, Wired",
+      "description": "Logitech K120 desktop keyboard (Wired).",
+      "warrantyText": "1 Year Manufacturer Warranty",
+      "specs": {
+        "layout": "Full-Size",
+        "switchType": "Tactile",
+        "connectivity": "Wired"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "keyboard",
+      "slug": "razer-huntsman-mini",
+      "skuCode": "KEY-026-RAZERHUNTSMA",
+      "brand": "Razer",
+      "modelName": "Huntsman Mini",
+      "shortSpecSummary": "TKL, Razer Red Optical Linear, Wired",
+      "description": "Razer Huntsman Mini desktop keyboard (Wired).",
+      "warrantyText": "1 Year Manufacturer Warranty",
+      "specs": {
+        "layout": "TKL",
+        "switchType": "Razer Red Optical Linear",
+        "connectivity": "Wired"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "mouse",
+      "slug": "logitech-g305-lightspeed",
+      "skuCode": "MOU-027-LOGITECHG305",
+      "brand": "Logitech",
+      "modelName": "G305 LIGHTSPEED",
+      "shortSpecSummary": "12000 DPI, Wired, Wireless",
+      "description": "Logitech G305 LIGHTSPEED Optical PC mouse (up to 12000 DPI, Wired, Wireless).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "sensorDpi": 12000,
+        "connectivity": "Wired, Wireless"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "mouse",
+      "slug": "logitech-g502-hero",
+      "skuCode": "MOU-028-LOGITECHG502",
+      "brand": "Logitech",
+      "modelName": "G502 Hero",
+      "shortSpecSummary": "25600 DPI, Wired",
+      "description": "Logitech G502 Hero Optical PC mouse (up to 25600 DPI, Wired).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "sensorDpi": 25600,
+        "connectivity": "Wired"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "mouse",
+      "slug": "logitech-pro-x-superlight-2",
+      "skuCode": "MOU-029-LOGITECHPROX",
+      "brand": "Logitech",
+      "modelName": "PRO X Superlight 2",
+      "shortSpecSummary": "32000 DPI, Wired, Wireless",
+      "description": "Logitech PRO X Superlight 2 Optical PC mouse (up to 32000 DPI, Wired, Wireless).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "sensorDpi": 32000,
+        "connectivity": "Wired, Wireless"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "mouse",
+      "slug": "razer-basilisk-v3",
+      "skuCode": "MOU-030-RAZERBASILIS",
+      "brand": "Razer",
+      "modelName": "Basilisk V3",
+      "shortSpecSummary": "26000 DPI, Wired",
+      "description": "Razer Basilisk V3 Optical PC mouse (up to 26000 DPI, Wired).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "sensorDpi": 26000,
+        "connectivity": "Wired"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "mouse",
+      "slug": "razer-viper-v3-pro",
+      "skuCode": "MOU-031-RAZERVIPERV3",
+      "brand": "Razer",
+      "modelName": "Viper V3 Pro",
+      "shortSpecSummary": "35000 DPI, Wired, Wireless",
+      "description": "Razer Viper V3 Pro Optical PC mouse (up to 35000 DPI, Wired, Wireless).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "sensorDpi": 35000,
+        "connectivity": "Wired, Wireless"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "mouse",
+      "slug": "logitech-g-pro-x-superlight",
+      "skuCode": "MOU-032-LOGITECHGPRO",
+      "brand": "Logitech",
+      "modelName": "G Pro X Superlight",
+      "shortSpecSummary": "25400 DPI, Wireless",
+      "description": "Logitech G Pro X Superlight Optical PC mouse (up to 25400 DPI, Wireless).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "sensorDpi": 25400,
+        "connectivity": "Wireless"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "mouse",
+      "slug": "logitech-g500s-laser-gaming-mouse",
+      "skuCode": "MOU-033-LOGITECHG500",
+      "brand": "Logitech",
+      "modelName": "G500s Laser Gaming Mouse",
+      "shortSpecSummary": "8200 DPI, Wired",
+      "description": "Logitech G500s Laser Gaming Mouse Laser PC mouse (up to 8200 DPI, Wired).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "sensorDpi": 8200,
+        "connectivity": "Wired"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "mouse",
+      "slug": "logitech-g502-lightspeed",
+      "skuCode": "MOU-034-LOGITECHG502",
+      "brand": "Logitech",
+      "modelName": "G502 LIGHTSPEED",
+      "shortSpecSummary": "25600 DPI, Wireless",
+      "description": "Logitech G502 LIGHTSPEED Optical PC mouse (up to 25600 DPI, Wireless).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "sensorDpi": 25600,
+        "connectivity": "Wireless"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "headset",
+      "slug": "hp-hyperx-cloud-ii",
+      "skuCode": "HDS-035-HPHYPERXCLOU",
+      "brand": "HP",
+      "modelName": "HyperX Cloud II",
+      "shortSpecSummary": "Wired, Integrated Mic, Closed-Back",
+      "description": "HP HyperX Cloud II gaming/studio headset with integrated microphone.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "connectivity": "Wired 3.5mm / USB",
+        "micType": "Detachable / Boom Mic"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "headset",
+      "slug": "razer-blackshark-v2-x",
+      "skuCode": "HDS-036-RAZERBLACKSH",
+      "brand": "Razer",
+      "modelName": "BlackShark V2 X",
+      "shortSpecSummary": "Wired, Integrated Mic, Closed-Back",
+      "description": "Razer BlackShark V2 X gaming/studio headset with integrated microphone.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "connectivity": "Wired 3.5mm / USB",
+        "micType": "Detachable / Boom Mic"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "headset",
+      "slug": "steelseries-arctis-nova-pro-wireless-for-pc-ps5-and-ps4",
+      "skuCode": "HDS-037-STEELSERIESA",
+      "brand": "SteelSeries",
+      "modelName": "Arctis Nova Pro Wireless for PC, PS5, and PS4",
+      "shortSpecSummary": "Wireless, Integrated Mic, Closed-Back",
+      "description": "SteelSeries Arctis Nova Pro Wireless for PC, PS5, and PS4 gaming/studio headset with integrated microphone.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "connectivity": "2.4GHz Wireless",
+        "micType": "Detachable / Boom Mic"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "headset",
+      "slug": "logitech-g435",
+      "skuCode": "HDS-038-LOGITECHG435",
+      "brand": "Logitech",
+      "modelName": "G435",
+      "shortSpecSummary": "Wireless, Integrated Mic, Closed-Back",
+      "description": "Logitech G435 gaming/studio headset with integrated microphone.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "connectivity": "2.4GHz Wireless",
+        "micType": "Detachable / Boom Mic"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "headset",
+      "slug": "logitech-pro-x-2-lightspeed",
+      "skuCode": "HDS-039-LOGITECHPROX",
+      "brand": "Logitech",
+      "modelName": "PRO X 2 LIGHTSPEED",
+      "shortSpecSummary": "Wireless, Integrated Mic, Closed-Back",
+      "description": "Logitech PRO X 2 LIGHTSPEED gaming/studio headset with integrated microphone.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "connectivity": "2.4GHz Wireless",
+        "micType": "Detachable / Boom Mic"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "headset",
+      "slug": "logitech-pro-x",
+      "skuCode": "HDS-040-LOGITECHPROX",
+      "brand": "Logitech",
+      "modelName": "Pro X",
+      "shortSpecSummary": "Wired, Integrated Mic, Closed-Back",
+      "description": "Logitech Pro X gaming/studio headset with integrated microphone.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "connectivity": "Wired 3.5mm / USB",
+        "micType": "Detachable / Boom Mic"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "headset",
+      "slug": "logitech-astro-a50-x",
+      "skuCode": "HDS-041-LOGITECHASTR",
+      "brand": "Logitech",
+      "modelName": "ASTRO A50 X",
+      "shortSpecSummary": "Wireless, Integrated Mic, Closed-Back",
+      "description": "Logitech ASTRO A50 X gaming/studio headset with integrated microphone.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "connectivity": "2.4GHz Wireless",
+        "micType": "Detachable / Boom Mic"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "headset",
+      "slug": "corsair-virtuoso-rgb",
+      "skuCode": "HDS-042-CORSAIRVIRTU",
+      "brand": "Corsair",
+      "modelName": "Virtuoso RGB",
+      "shortSpecSummary": "Wireless, Integrated Mic, Closed-Back",
+      "description": "Corsair Virtuoso RGB gaming/studio headset with integrated microphone.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "connectivity": "2.4GHz Wireless",
+        "micType": "Detachable / Boom Mic"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "wifi-adapter",
+      "slug": "gigabyte-gc-wbax210",
+      "skuCode": "WIF-043-GIGABYTEGCWB",
+      "brand": "Gigabyte",
+      "modelName": "GC-WBAX210",
+      "shortSpecSummary": "Wi-Fi 6E, PCIe x1",
+      "description": "Gigabyte GC-WBAX210 Wi-Fi 6E wireless network adapter (PCIe x1).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 4,
+      "specs": {
+        "wifiStandard": "Wi-Fi 6E",
+        "interface": "PCIe x1"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "wifi-adapter",
+      "slug": "tp-link-archer-tbe550e",
+      "skuCode": "WIF-044-TPLINKARCHER",
+      "brand": "TP-Link",
+      "modelName": "Archer TBE550E",
+      "shortSpecSummary": "Wi-Fi 7, PCIe x1",
+      "description": "TP-Link Archer TBE550E Wi-Fi 7 wireless network adapter (PCIe x1).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 4,
+      "specs": {
+        "wifiStandard": "Wi-Fi 7",
+        "interface": "PCIe x1"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "wifi-adapter",
+      "slug": "tp-link-archer-tx3000e",
+      "skuCode": "WIF-045-TPLINKARCHER",
+      "brand": "TP-Link",
+      "modelName": "Archer TX3000E",
+      "shortSpecSummary": "Wi-Fi 6, PCIe x1",
+      "description": "TP-Link Archer TX3000E Wi-Fi 6 wireless network adapter (PCIe x1).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 4,
+      "specs": {
+        "wifiStandard": "Wi-Fi 6",
+        "interface": "PCIe x1"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "wifi-adapter",
+      "slug": "tp-link-archer-t2u-plus",
+      "skuCode": "WIF-046-TPLINKARCHER",
+      "brand": "TP-Link",
+      "modelName": "ARCHER T2U PLUS",
+      "shortSpecSummary": "Wi-Fi 5, USB Type-A 2.0",
+      "description": "TP-Link ARCHER T2U PLUS Wi-Fi 5 wireless network adapter (USB Type-A 2.0).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 4,
+      "specs": {
+        "wifiStandard": "Wi-Fi 5",
+        "interface": "USB Type-A 2.0"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "wifi-adapter",
+      "slug": "tp-link-archertx20e",
+      "skuCode": "WIF-047-TPLINKARCHER",
+      "brand": "TP-Link",
+      "modelName": "ArcherTX20E",
+      "shortSpecSummary": "Wi-Fi 6, PCIe x1",
+      "description": "TP-Link ArcherTX20E Wi-Fi 6 wireless network adapter (PCIe x1).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 4,
+      "specs": {
+        "wifiStandard": "Wi-Fi 6",
+        "interface": "PCIe x1"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "wifi-adapter",
+      "slug": "asus-pce-ax3000",
+      "skuCode": "WIF-048-ASUSPCEAX300",
+      "brand": "Asus",
+      "modelName": "PCE-AX3000",
+      "shortSpecSummary": "Wi-Fi 6, PCIe x1",
+      "description": "Asus PCE-AX3000 Wi-Fi 6 wireless network adapter (PCIe x1).",
+      "warrantyText": "3 Years Manufacturer Warranty",
+      "tdpWatts": 4,
+      "specs": {
+        "wifiStandard": "Wi-Fi 6",
+        "interface": "PCIe x1"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "bluetooth-adapter",
+      "slug": "tp-link-ub500-nano-usb-bluetooth-5-3-adapter",
+      "skuCode": "BT-001-TPLINKUB500N",
+      "brand": "TP-Link",
+      "modelName": "UB500 Nano USB Bluetooth 5.3 Adapter",
+      "shortSpecSummary": "Bluetooth 5.3, USB 2.0 Type-A",
+      "description": "TP-Link UB500 Nano USB Bluetooth 5.3 Adapter providing Bluetooth 5.3 peripheral connectivity over USB 2.0 Type-A.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 2,
+      "specs": {
+        "bluetoothVersion": "Bluetooth 5.3",
+        "interface": "USB 2.0 Type-A"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "bluetooth-adapter",
+      "slug": "asus-usb-bt500-bluetooth-5-0-dongle",
+      "skuCode": "BT-002-ASUSUSBBT500",
+      "brand": "ASUS",
+      "modelName": "USB-BT500 Bluetooth 5.0 Dongle",
+      "shortSpecSummary": "Bluetooth 5.0, USB 2.0 Type-A",
+      "description": "ASUS USB-BT500 Bluetooth 5.0 Dongle providing Bluetooth 5.0 peripheral connectivity over USB 2.0 Type-A.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 2,
+      "specs": {
+        "bluetoothVersion": "Bluetooth 5.0",
+        "interface": "USB 2.0 Type-A"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "bluetooth-adapter",
+      "slug": "tp-link-archer-tx55e-ax3000-bluetooth-5-2-combo",
+      "skuCode": "BT-003-TPLINKARCHER",
+      "brand": "TP-Link",
+      "modelName": "Archer TX55E AX3000 (Bluetooth 5.2 Combo)",
+      "shortSpecSummary": "Bluetooth 5.2, PCIe x1 + F_USB",
+      "description": "TP-Link Archer TX55E AX3000 (Bluetooth 5.2 Combo) providing Bluetooth 5.2 peripheral connectivity over PCIe x1 + F_USB.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 2,
+      "specs": {
+        "bluetoothVersion": "Bluetooth 5.2",
+        "interface": "PCIe x1 + F_USB"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "bluetooth-adapter",
+      "slug": "gigabyte-gc-wbax210-tri-band-bluetooth-5-3-combo",
+      "skuCode": "BT-004-GIGABYTEGCWB",
+      "brand": "Gigabyte",
+      "modelName": "GC-WBAX210 Tri-Band (Bluetooth 5.3 Combo)",
+      "shortSpecSummary": "Bluetooth 5.3, PCIe x1 + F_USB",
+      "description": "Gigabyte GC-WBAX210 Tri-Band (Bluetooth 5.3 Combo) providing Bluetooth 5.3 peripheral connectivity over PCIe x1 + F_USB.",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "tdpWatts": 2,
+      "specs": {
+        "bluetoothVersion": "Bluetooth 5.3",
+        "interface": "PCIe x1 + F_USB"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ups",
+      "slug": "cyberpower-cp1500pfclcd",
+      "skuCode": "UPS-053-CYBERPOWERCP",
+      "brand": "CyberPower",
+      "modelName": "CP1500PFCLCD",
+      "shortSpecSummary": "1500VA / 1000W Backup Power",
+      "description": "CyberPower CP1500PFCLCD uninterruptible power supply (1500 VA / 1000 W output capacity).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "capacityVa": 1500,
+        "outputWatts": 1000,
+        "waveType": "Pure / Simulated Sine Wave"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ups",
+      "slug": "apc-back-ups-1500",
+      "skuCode": "UPS-054-APCBACKUPS15",
+      "brand": "APC",
+      "modelName": "Back-UPS 1500",
+      "shortSpecSummary": "1500VA / 900W Backup Power",
+      "description": "APC Back-UPS 1500 uninterruptible power supply (1500 VA / 900 W output capacity).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "capacityVa": 1500,
+        "outputWatts": 900,
+        "waveType": "Pure / Simulated Sine Wave"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ups",
+      "slug": "cyberpower-cp1500avrlcd",
+      "skuCode": "UPS-055-CYBERPOWERCP",
+      "brand": "CyberPower",
+      "modelName": "CP1500AVRLCD",
+      "shortSpecSummary": "1500VA / 900W Backup Power",
+      "description": "CyberPower CP1500AVRLCD uninterruptible power supply (1500 VA / 900 W output capacity).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "capacityVa": 1500,
+        "outputWatts": 900,
+        "waveType": "Pure / Simulated Sine Wave"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ups",
+      "slug": "apc-back-ups-pro-1500s",
+      "skuCode": "UPS-056-APCBACKUPSPR",
+      "brand": "APC",
+      "modelName": "Back-UPS Pro 1500S",
+      "shortSpecSummary": "1500VA / 900W Backup Power",
+      "description": "APC Back-UPS Pro 1500S uninterruptible power supply (1500 VA / 900 W output capacity).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "capacityVa": 1500,
+        "outputWatts": 900,
+        "waveType": "Pure / Simulated Sine Wave"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ups",
+      "slug": "cyberpower-pr2200lcdsl",
+      "skuCode": "UPS-057-CYBERPOWERPR",
+      "brand": "CyberPower",
+      "modelName": "PR2200LCDSL",
+      "shortSpecSummary": "2070VA / 1980W Backup Power",
+      "description": "CyberPower PR2200LCDSL uninterruptible power supply (2070 VA / 1980 W output capacity).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "capacityVa": 2070,
+        "outputWatts": 1980,
+        "waveType": "Pure / Simulated Sine Wave"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ups",
+      "slug": "apc-back-ups-pro-1500va",
+      "skuCode": "UPS-058-APCBACKUPSPR",
+      "brand": "APC",
+      "modelName": "Back-UPS Pro 1500VA",
+      "shortSpecSummary": "1500VA / 900W Backup Power",
+      "description": "APC Back-UPS Pro 1500VA uninterruptible power supply (1500 VA / 900 W output capacity).",
+      "warrantyText": "2 Years Manufacturer Warranty",
+      "specs": {
+        "capacityVa": 1500,
+        "outputWatts": 900,
+        "waveType": "Pure / Simulated Sine Wave"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "os",
+      "slug": "microsoft-windows-11-home-oem-dvd-64-bit",
+      "skuCode": "OS-059-MICROSOFTWIN",
+      "brand": "Microsoft",
+      "modelName": "Windows 11 Home OEM - DVD 64-bit",
+      "shortSpecSummary": "64-bit, Home Edition",
+      "description": "Microsoft Windows 11 Home OEM - DVD 64-bit operating system license (64-bit architecture).",
+      "warrantyText": "Digital / OEM License",
+      "specs": {
+        "edition": "Windows 11 Home OEM - DVD 64-bit",
+        "licenseType": "OEM",
+        "architecture": "64-bit"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "os",
+      "slug": "microsoft-windows-11-pro-oem-dvd-64-bit",
+      "skuCode": "OS-060-MICROSOFTWIN",
+      "brand": "Microsoft",
+      "modelName": "Windows 11 Pro OEM - DVD 64-bit",
+      "shortSpecSummary": "64-bit, Pro Edition",
+      "description": "Microsoft Windows 11 Pro OEM - DVD 64-bit operating system license (64-bit architecture).",
+      "warrantyText": "Digital / OEM License",
+      "specs": {
+        "edition": "Windows 11 Pro OEM - DVD 64-bit",
+        "licenseType": "OEM",
+        "architecture": "64-bit"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "os",
+      "slug": "microsoft-windows-11-home-retail-usb-64-bit",
+      "skuCode": "OS-061-MICROSOFTWIN",
+      "brand": "Microsoft",
+      "modelName": "Windows 11 Home Retail - USB 64-bit",
+      "shortSpecSummary": "64-bit, Home Edition",
+      "description": "Microsoft Windows 11 Home Retail - USB 64-bit operating system license (64-bit architecture).",
+      "warrantyText": "Digital / OEM License",
+      "specs": {
+        "edition": "Windows 11 Home Retail - USB 64-bit",
+        "licenseType": "Retail",
+        "architecture": "64-bit"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "os",
+      "slug": "microsoft-windows-11-pro-retail-download-64-bit",
+      "skuCode": "OS-062-MICROSOFTWIN",
+      "brand": "Microsoft",
+      "modelName": "Windows 11 Pro Retail - Download 64-bit",
+      "shortSpecSummary": "64-bit, Pro Edition",
+      "description": "Microsoft Windows 11 Pro Retail - Download 64-bit operating system license (64-bit architecture).",
+      "warrantyText": "Digital / OEM License",
+      "specs": {
+        "edition": "Windows 11 Pro Retail - Download 64-bit",
+        "licenseType": "Retail",
+        "architecture": "64-bit"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "accessories",
+      "slug": "arctic-silver-5-high-density-polysynthetic-silver",
+      "skuCode": "ACC-063-ARCTICSILVER",
+      "brand": "Arctic",
+      "modelName": "Silver 5 High-Density Polysynthetic Silver",
+      "shortSpecSummary": "Thermal Compound (3.5g)",
+      "description": "Arctic Silver 5 High-Density Polysynthetic Silver high-conductivity non-conductive CPU/GPU thermal compound.",
+      "warrantyText": "Sealed Retail Pack",
+      "specs": {
+        "subCategory": "Thermal Compound",
+        "compatibilityNotes": "Compatible with all desktop CPU & GPU coolers."
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "accessories",
+      "slug": "thermal-grizzly-kryonaut",
+      "skuCode": "ACC-064-THERMALGRIZZ",
+      "brand": "Thermal",
+      "modelName": "Grizzly Kryonaut",
+      "shortSpecSummary": "Thermal Compound (1g)",
+      "description": "Thermal Grizzly Kryonaut high-conductivity non-conductive CPU/GPU thermal compound.",
+      "warrantyText": "Sealed Retail Pack",
+      "specs": {
+        "subCategory": "Thermal Compound",
+        "compatibilityNotes": "Compatible with all desktop CPU & GPU coolers."
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "accessories",
+      "slug": "arctic-mx-6",
+      "skuCode": "ACC-065-ARCTICMX6",
+      "brand": "ARCTIC",
+      "modelName": "MX-6",
+      "shortSpecSummary": "Thermal Compound (4g)",
+      "description": "ARCTIC MX-6 high-conductivity non-conductive CPU/GPU thermal compound.",
+      "warrantyText": "Sealed Retail Pack",
+      "specs": {
+        "subCategory": "Thermal Compound",
+        "compatibilityNotes": "Compatible with all desktop CPU & GPU coolers."
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "accessories",
+      "slug": "noctua-nt-h2",
+      "skuCode": "ACC-066-NOCTUANTH2",
+      "brand": "Noctua",
+      "modelName": "NT-H2",
+      "shortSpecSummary": "Thermal Compound (3.5g)",
+      "description": "Noctua NT-H2 high-conductivity non-conductive CPU/GPU thermal compound.",
+      "warrantyText": "Sealed Retail Pack",
+      "specs": {
+        "subCategory": "Thermal Compound",
+        "compatibilityNotes": "Compatible with all desktop CPU & GPU coolers."
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "accessories",
+      "slug": "razer-kiyo-pro-ultra",
+      "skuCode": "ACC-067-RAZERKIYOPRO",
+      "brand": "Razer",
+      "modelName": "Kiyo Pro Ultra",
+      "shortSpecSummary": "USB Streaming Webcam",
+      "description": "Razer Kiyo Pro Ultra USB desktop streaming and video-conferencing camera.",
+      "warrantyText": "1 Year Manufacturer Warranty",
+      "specs": {
+        "subCategory": "Webcam",
+        "compatibilityNotes": "Plug-and-play USB Type-A / Type-C."
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "accessories",
+      "slug": "logitech-brio-ultra-hd-pro",
+      "skuCode": "ACC-068-LOGITECHBRIO",
+      "brand": "Logitech",
+      "modelName": "BRIO Ultra HD Pro",
+      "shortSpecSummary": "USB Streaming Webcam",
+      "description": "Logitech BRIO Ultra HD Pro USB desktop streaming and video-conferencing camera.",
+      "warrantyText": "1 Year Manufacturer Warranty",
+      "specs": {
+        "subCategory": "Webcam",
+        "compatibilityNotes": "Plug-and-play USB Type-A / Type-C."
+      },
+      "isActive": true
+    }
+  ]
+}

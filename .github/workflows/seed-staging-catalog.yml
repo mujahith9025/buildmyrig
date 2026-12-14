@@ -1,0 +1,38 @@
+name: Seed Curated Hardware Catalog (Staging Only)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - staging
+    paths:
+      - "data/catalog/curated-master-catalog.json"
+      - "scripts/seed-curated-catalog.mjs"
+
+jobs:
+  seed_staging_catalog:
+    name: Validate & Seed Curated Hardware Catalog into Staging
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run bulk catalog schema & price-privacy unit tests
+        run: npx vitest run tests/unit/phase10-bulk-catalogue-import.test.ts
+
+      - name: Seed 215 curated components into buildmyrig-staging
+        run: node scripts/seed-curated-catalog.mjs
+        env:
+          SEED_TARGET_ENV: staging
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_STAGING_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}

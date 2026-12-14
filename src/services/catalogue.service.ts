@@ -21,6 +21,10 @@ import {
   type ComponentApprovalActionInput,
   type ComponentUpsertInput,
 } from "@/lib/validation/catalogue";
+import {
+  validateBulkComponentEntry,
+  type BulkImportPayloadInput,
+} from "@/lib/validation/catalogue-bulk";
 import { assertCustomerPricePrivacy } from "@/lib/validation/price-guard";
 import type {
   ComponentApprovalStatus,
@@ -1057,4 +1061,200 @@ export async function getPublicComponentBySlug(
     shopResolution.shop ? (shopResolution.byComponentId.get(comp.id) ?? null) : undefined,
   );
   return assertCustomerPricePrivacy(dto);
+}
+
+export interface BulkImportSummary {
+  totalRequested: number;
+  createdCount: number;
+  updatedCount: number;
+  skippedCount: number;
+  failedCount: number;
+  errors: Array<{ skuCode: string; slug: string; message: string }>;
+}
+
+/**
+ * Bulk-imports curated master catalogue records with strict compatibility, price-privacy, and audit enforcement.
+ */
+export async function adminBulkImportComponents(
+  actor: AuthenticatedContext,
+  input: BulkImportPayloadInput,
+  deps?: CatalogueServiceDeps,
+): Promise<BulkImportSummary> {
+  assertNoCommercialFields(input);
+  const admin = deps?.adminClient ?? getSupabaseAdminClient();
+
+  const { data: categories, error: catErr } = await admin
+    .from("component_categories")
+    .select("id, slug, is_active");
+
+  if (catErr || !categories) {
+    throw new AppError("INTERNAL_ERROR", "Unable to resolve component categories.", 500);
+  }
+
+  const categoryIdBySlug = new Map<string, string>();
+  for (const cat of categories) {
+    categoryIdBySlug.set(cat.slug, cat.id);
+  }
+
+  const skuCodes = Array.from(new Set(input.items.map((item) => item.skuCode)));
+  const slugs = Array.from(new Set(input.items.map((item) => item.slug)));
+
+  const [existingBySkuRes, existingBySlugRes] = await Promise.all([
+    admin.from("components").select("id, sku_code, slug").in("sku_code", skuCodes),
+    admin.from("components").select("id, sku_code, slug").in("slug", slugs),
+  ]);
+
+  const existingBySku = new Map<string, { id: string; sku_code: string; slug: string }>();
+  const existingBySlug = new Map<string, { id: string; sku_code: string; slug: string }>();
+  for (const row of existingBySkuRes.data ?? []) {
+    existingBySku.set(row.sku_code, row);
+    existingBySlug.set(row.slug, row);
+  }
+  for (const row of existingBySlugRes.data ?? []) {
+    existingBySku.set(row.sku_code, row);
+    existingBySlug.set(row.slug, row);
+  }
+
+  let createdCount = 0;
+  let updatedCount = 0;
+  let skippedCount = 0;
+  const errors: BulkImportSummary["errors"] = [];
+  const toInsert: Array<Record<string, unknown>> = [];
+
+  for (const rawItem of input.items) {
+    const categoryId = categoryIdBySlug.get(rawItem.categorySlug);
+    if (!categoryId) {
+      errors.push({
+        skuCode: rawItem.skuCode,
+        slug: rawItem.slug,
+        message: `Unknown category slug '${rawItem.categorySlug}'.`,
+      });
+      continue;
+    }
+
+    let validated: ReturnType<typeof validateBulkComponentEntry>;
+    try {
+      validated = validateBulkComponentEntry(rawItem);
+    } catch (err) {
+      errors.push({
+        skuCode: rawItem.skuCode,
+        slug: rawItem.slug,
+        message: err instanceof Error ? err.message : "Validation failed.",
+      });
+      continue;
+    }
+
+    if (rawItem.isActive && !validated.ready) {
+      errors.push({
+        skuCode: rawItem.skuCode,
+        slug: rawItem.slug,
+        message: `Missing required compatibility attributes: ${validated.missingAttributes.join(", ")}.`,
+      });
+      continue;
+    }
+
+    const rowPayload = {
+      category_id: categoryId,
+      slug: rawItem.slug,
+      sku_code: rawItem.skuCode,
+      brand: rawItem.brand,
+      model_name: rawItem.modelName,
+      short_spec_summary: rawItem.shortSpecSummary ?? null,
+      description: rawItem.description ?? null,
+      warranty_text: rawItem.warrantyText ?? null,
+      socket: rawItem.socket ?? null,
+      ddr_generation: rawItem.ddrGeneration ?? null,
+      form_factor: rawItem.formFactor ?? null,
+      tdp_watts: rawItem.tdpWatts ?? null,
+      peak_watts: rawItem.peakWatts ?? null,
+      wattage_rating: rawItem.wattageRating ?? null,
+      has_igpu: rawItem.hasIgpu ?? null,
+      length_mm: rawItem.lengthMm ?? null,
+      height_mm: rawItem.heightMm ?? null,
+      specs: validated.validatedSpecs,
+      approval_status: "APPROVED" as const,
+      rejection_reason: null,
+      is_active: rawItem.isActive,
+      deleted_at: null,
+    };
+
+    const existing = existingBySku.get(rawItem.skuCode) ?? existingBySlug.get(rawItem.slug);
+    if (existing) {
+      if (input.onDuplicate === "SKIP") {
+        skippedCount += 1;
+        continue;
+      }
+      const { error: updateErr } = await admin
+        .from("components")
+        .update(rowPayload)
+        .eq("id", existing.id);
+      if (updateErr) {
+        errors.push({
+          skuCode: rawItem.skuCode,
+          slug: rawItem.slug,
+          message: "Failed updating existing component record.",
+        });
+      } else {
+        updatedCount += 1;
+      }
+      continue;
+    }
+
+    existingBySku.set(rawItem.skuCode, {
+      id: "pending",
+      sku_code: rawItem.skuCode,
+      slug: rawItem.slug,
+    });
+    existingBySlug.set(rawItem.slug, {
+      id: "pending",
+      sku_code: rawItem.skuCode,
+      slug: rawItem.slug,
+    });
+    toInsert.push(rowPayload);
+  }
+
+  for (let i = 0; i < toInsert.length; i += 50) {
+    const chunk = toInsert.slice(i, i + 50);
+    const { data: insertedRows, error: insertErr } = await admin
+      .from("components")
+      .insert(chunk as never)
+      .select("id");
+    if (insertErr) {
+      for (const item of chunk) {
+        errors.push({
+          skuCode: String(item.sku_code ?? ""),
+          slug: String(item.slug ?? ""),
+          message: "Batch insert failed for component.",
+        });
+      }
+    } else {
+      createdCount += insertedRows?.length ?? chunk.length;
+    }
+  }
+
+  if (createdCount > 0 || updatedCount > 0) {
+    await admin.from("audit_logs").insert({
+      actor_user_id: actor.userId,
+      actor_role: actor.role,
+      action: "COMPONENT_BULK_IMPORTED",
+      entity_type: "components",
+      after_state: {
+        totalRequested: input.items.length,
+        createdCount,
+        updatedCount,
+        skippedCount,
+        failedCount: errors.length,
+      },
+    });
+    invalidatePublicCacheByTag(PUBLIC_CACHE_TAGS.COMPONENTS);
+  }
+
+  return {
+    totalRequested: input.items.length,
+    createdCount,
+    updatedCount,
+    skippedCount,
+    failedCount: errors.length,
+    errors,
+  };
 }

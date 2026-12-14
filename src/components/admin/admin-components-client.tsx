@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, Plus, Search } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Plus, Search, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -59,6 +59,11 @@ export function AdminComponentsClient({
   const [newHeightMm, setNewHeightMm] = useState("");
   const [newSpecsJson, setNewSpecsJson] = useState("{}");
   const [creating, setCreating] = useState(false);
+
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkJson, setBulkJson] = useState("");
+  const [bulkMode, setBulkMode] = useState<"SKIP" | "UPDATE">("SKIP");
+  const [bulkImporting, setBulkImporting] = useState(false);
 
   async function fetchPage(
     nextPage = 1,
@@ -150,6 +155,77 @@ export function AdminComponentsClient({
     }
   }
 
+  async function handleBulkFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      setBulkJson(text);
+    } catch {
+      toast.error("Could not read selected JSON file.");
+    }
+  }
+
+  async function handleBulkImport(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    let rawParsed: unknown;
+    try {
+      rawParsed = JSON.parse(bulkJson);
+    } catch {
+      toast.error("Invalid JSON payload.");
+      return;
+    }
+
+    const items = Array.isArray(rawParsed)
+      ? rawParsed
+      : rawParsed &&
+          typeof rawParsed === "object" &&
+          Array.isArray((rawParsed as { items?: unknown }).items)
+        ? (rawParsed as { items: unknown[] }).items
+        : null;
+
+    if (!items || items.length === 0) {
+      toast.error("Provide a JSON array or object with non-empty 'items' array.");
+      return;
+    }
+
+    setBulkImporting(true);
+    try {
+      const res = await fetch("/api/v1/admin/components/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ onDuplicate: bulkMode, items }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: {
+          createdCount: number;
+          updatedCount: number;
+          skippedCount: number;
+          failedCount: number;
+        };
+        error?: { message: string };
+      };
+      if (!res.ok || !json.ok || !json.data) {
+        toast.error(json.error?.message ?? "Bulk import failed.");
+        return;
+      }
+      toast.success(
+        `Imported ${json.data.createdCount} created, ${json.data.updatedCount} updated, ${json.data.skippedCount} skipped` +
+          (json.data.failedCount > 0 ? ` (${json.data.failedCount} failed)` : "."),
+      );
+      if (json.data.failedCount === 0) {
+        setBulkOpen(false);
+        setBulkJson("");
+      }
+      void fetchPage(1);
+    } catch {
+      toast.error("Network error during bulk import.");
+    } finally {
+      setBulkImporting(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -163,141 +239,206 @@ export function AdminComponentsClient({
           </p>
         </div>
 
-        <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Add Component</span>
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-h-[90dvh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Add Master Component</DialogTitle>
-              <DialogDescription>
-                Required compatibility and structured category specs are validated before
-                publishing.
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleCreateComponent} className="mt-3 space-y-3">
-              <div className="space-y-1.5">
-                <label htmlFor="nc-cat" className="block text-sm font-medium">
-                  Category
-                </label>
-                <select
-                  id="nc-cat"
-                  value={newCategoryId}
-                  onChange={(e) => setNewCategoryId(e.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-base md:text-sm"
-                >
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({c.slug})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Input
-                  aria-label="Manufacturer brand"
-                  required
-                  value={newBrand}
-                  onChange={(e) => setNewBrand(e.target.value)}
-                  placeholder="Manufacturer (e.g. AMD)"
-                />
-                <Input
-                  aria-label="SKU Code"
-                  required
-                  value={newSku}
-                  onChange={(e) => setNewSku(e.target.value)}
-                  placeholder="SKU (e.g. 100-100000910WOF)"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Input
-                  aria-label="Model name"
-                  required
-                  value={newModel}
-                  onChange={(e) => setNewModel(e.target.value)}
-                  placeholder="Model (e.g. Ryzen 7 7800X3D)"
-                />
-                <Input
-                  aria-label="Slug"
-                  value={newSlug}
-                  onChange={(e) => setNewSlug(e.target.value)}
-                  placeholder="Slug (auto if blank)"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <Input
-                  aria-label="Socket"
-                  value={newSocket}
-                  onChange={(e) => setNewSocket(e.target.value)}
-                  placeholder="Socket (AM5)"
-                />
-                <Input
-                  aria-label="DDR Generation"
-                  value={newDdr}
-                  onChange={(e) => setNewDdr(e.target.value)}
-                  placeholder="DDR (DDR5)"
-                />
-                <Input
-                  aria-label="Form Factor"
-                  value={newFormFactor}
-                  onChange={(e) => setNewFormFactor(e.target.value)}
-                  placeholder="Form Factor (ATX)"
-                />
-                <Input
-                  aria-label="TDP Watts"
-                  type="number"
-                  value={newTdp}
-                  onChange={(e) => setNewTdp(e.target.value)}
-                  placeholder="TDP W"
-                />
-                <Input
-                  aria-label="Wattage Rating"
-                  type="number"
-                  value={newWattage}
-                  onChange={(e) => setNewWattage(e.target.value)}
-                  placeholder="PSU Rating W"
-                />
-                <Input
-                  aria-label="Length mm"
-                  type="number"
-                  value={newLengthMm}
-                  onChange={(e) => setNewLengthMm(e.target.value)}
-                  placeholder="Length mm"
-                />
-                <Input
-                  aria-label="Height mm"
-                  type="number"
-                  value={newHeightMm}
-                  onChange={(e) => setNewHeightMm(e.target.value)}
-                  placeholder="Height mm"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="nc-specs" className="block text-sm font-medium">
-                  Category Technical Specs (JSON)
-                </label>
-                <textarea
-                  id="nc-specs"
-                  rows={4}
-                  value={newSpecsJson}
-                  onChange={(e) => setNewSpecsJson(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-surface p-2.5 font-mono text-xs"
-                />
-              </div>
-
-              <Button type="submit" className="w-full" loading={creating}>
-                Validate &amp; Publish Component
+        <div className="flex flex-wrap gap-2">
+          <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline">
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                <span>Bulk Import JSON</span>
               </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
+            </DialogTrigger>
+            <DialogContent className="max-h-[90dvh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Bulk Import Curated Components</DialogTitle>
+                <DialogDescription>
+                  Upload or paste a curated JSON feed (max 400 items, zero price fields allowed).
+                  Every entry is validated against category compatibility schemas.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleBulkImport} className="mt-3 space-y-3">
+                <div className="space-y-1.5">
+                  <label htmlFor="bulk-file" className="block text-sm font-medium">
+                    Choose JSON File (optional)
+                  </label>
+                  <input
+                    id="bulk-file"
+                    type="file"
+                    accept="application/json,.json"
+                    onChange={handleBulkFileChange}
+                    className="block w-full text-sm text-muted-foreground file:mr-3 file:min-h-11 file:rounded-lg file:border file:border-border file:bg-surface-elevated file:px-3 file:text-sm file:font-medium"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="bulk-mode" className="block text-sm font-medium">
+                    Existing SKU / Slug Handling
+                  </label>
+                  <select
+                    id="bulk-mode"
+                    value={bulkMode}
+                    onChange={(e) => setBulkMode(e.target.value as "SKIP" | "UPDATE")}
+                    className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-base md:text-sm"
+                  >
+                    <option value="SKIP">Skip existing SKU/Slug</option>
+                    <option value="UPDATE">Update existing SKU/Slug specs</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="bulk-json" className="block text-sm font-medium">
+                    JSON Payload
+                  </label>
+                  <textarea
+                    id="bulk-json"
+                    rows={6}
+                    required
+                    value={bulkJson}
+                    onChange={(e) => setBulkJson(e.target.value)}
+                    placeholder='{"items":[{"categorySlug":"processor","brand":"AMD","modelName":"Ryzen 5 7600",...}]}'
+                    className="w-full rounded-lg border border-border bg-surface p-3 font-mono text-xs"
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={bulkImporting}>
+                  {bulkImporting ? "Importing..." : "Validate & Import Components"}
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Add Component</span>
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[90dvh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Add Master Component</DialogTitle>
+                <DialogDescription>
+                  Required compatibility and structured category specs are validated before
+                  publishing.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleCreateComponent} className="mt-3 space-y-3">
+                <div className="space-y-1.5">
+                  <label htmlFor="nc-cat" className="block text-sm font-medium">
+                    Category
+                  </label>
+                  <select
+                    id="nc-cat"
+                    value={newCategoryId}
+                    onChange={(e) => setNewCategoryId(e.target.value)}
+                    className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-base md:text-sm"
+                  >
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.slug})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Input
+                    aria-label="Manufacturer brand"
+                    required
+                    value={newBrand}
+                    onChange={(e) => setNewBrand(e.target.value)}
+                    placeholder="Manufacturer (e.g. AMD)"
+                  />
+                  <Input
+                    aria-label="SKU Code"
+                    required
+                    value={newSku}
+                    onChange={(e) => setNewSku(e.target.value)}
+                    placeholder="SKU (e.g. 100-100000910WOF)"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Input
+                    aria-label="Model name"
+                    required
+                    value={newModel}
+                    onChange={(e) => setNewModel(e.target.value)}
+                    placeholder="Model (e.g. Ryzen 7 7800X3D)"
+                  />
+                  <Input
+                    aria-label="Slug"
+                    value={newSlug}
+                    onChange={(e) => setNewSlug(e.target.value)}
+                    placeholder="Slug (auto if blank)"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <Input
+                    aria-label="Socket"
+                    value={newSocket}
+                    onChange={(e) => setNewSocket(e.target.value)}
+                    placeholder="Socket (AM5)"
+                  />
+                  <Input
+                    aria-label="DDR Generation"
+                    value={newDdr}
+                    onChange={(e) => setNewDdr(e.target.value)}
+                    placeholder="DDR (DDR5)"
+                  />
+                  <Input
+                    aria-label="Form Factor"
+                    value={newFormFactor}
+                    onChange={(e) => setNewFormFactor(e.target.value)}
+                    placeholder="Form Factor (ATX)"
+                  />
+                  <Input
+                    aria-label="TDP Watts"
+                    type="number"
+                    value={newTdp}
+                    onChange={(e) => setNewTdp(e.target.value)}
+                    placeholder="TDP W"
+                  />
+                  <Input
+                    aria-label="Wattage Rating"
+                    type="number"
+                    value={newWattage}
+                    onChange={(e) => setNewWattage(e.target.value)}
+                    placeholder="PSU Rating W"
+                  />
+                  <Input
+                    aria-label="Length mm"
+                    type="number"
+                    value={newLengthMm}
+                    onChange={(e) => setNewLengthMm(e.target.value)}
+                    placeholder="Length mm"
+                  />
+                  <Input
+                    aria-label="Height mm"
+                    type="number"
+                    value={newHeightMm}
+                    onChange={(e) => setNewHeightMm(e.target.value)}
+                    placeholder="Height mm"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="nc-specs" className="block text-sm font-medium">
+                    Category Technical Specs (JSON)
+                  </label>
+                  <textarea
+                    id="nc-specs"
+                    rows={4}
+                    value={newSpecsJson}
+                    onChange={(e) => setNewSpecsJson(e.target.value)}
+                    className="w-full rounded-lg border border-border bg-surface p-2.5 font-mono text-xs"
+                  />
+                </div>
+
+                <Button type="submit" className="w-full" loading={creating}>
+                  Validate &amp; Publish Component
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Component approval tabs">
