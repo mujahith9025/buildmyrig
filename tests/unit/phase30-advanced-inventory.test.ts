@@ -160,11 +160,18 @@ function createMemorySupabase(state: MockState): SupabaseClient<Database> {
 
       let matched = rows.filter((row) => filters.every((fn) => fn(row)));
       if (orderCol) {
-        matched = [...matched].sort((a, b) =>
-          orderAsc
+        matched = [...matched].sort((a, b) => {
+          const cmp = orderAsc
             ? String(a[orderCol!] ?? "").localeCompare(String(b[orderCol!] ?? ""))
-            : String(b[orderCol!] ?? "").localeCompare(String(a[orderCol!] ?? "")),
-        );
+            : String(b[orderCol!] ?? "").localeCompare(String(a[orderCol!] ?? ""));
+          if (cmp !== 0) {
+            return cmp;
+          }
+          // Tie-break deterministic insertion sequence when multiple mock rows share the same millisecond
+          return orderAsc
+            ? String(a.id ?? "").localeCompare(String(b.id ?? ""))
+            : String(b.id ?? "").localeCompare(String(a.id ?? ""));
+        });
       }
       const total = matched.length;
       if (rangeEnd !== Number.POSITIVE_INFINITY) {
