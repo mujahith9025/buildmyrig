@@ -19,10 +19,27 @@ export function assertSameOrigin(request: Request): void {
   }
 
   const configuredOrigin = new URL(getPublicEnv().NEXT_PUBLIC_SITE_URL).origin;
+  const allowedOrigins = new Set<string>([requestOrigin, configuredOrigin]);
+
+  const requestScheme = requestOrigin.startsWith("https:") ? "https" : "http";
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const effectiveProto =
+    forwardedProto === "https" || forwardedProto === "http" ? forwardedProto : requestScheme;
+
+  const hostHeader = request.headers.get("host")?.trim();
+  if (hostHeader && /^[a-z0-9.-]+(?::\d+)?$/i.test(hostHeader)) {
+    allowedOrigins.add(`${effectiveProto}://${hostHeader}`);
+    allowedOrigins.add(`${requestScheme}://${hostHeader}`);
+  }
+
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  if (forwardedHost && /^[a-z0-9.-]+(?::\d+)?$/i.test(forwardedHost)) {
+    allowedOrigins.add(`${effectiveProto}://${forwardedHost}`);
+  }
 
   const originHeader = request.headers.get("origin");
   if (originHeader) {
-    if (originHeader !== requestOrigin && originHeader !== configuredOrigin) {
+    if (!allowedOrigins.has(originHeader)) {
       throw new AppError("FORBIDDEN", "Cross-origin state-changing request rejected.", 403);
     }
     return;
@@ -32,7 +49,7 @@ export function assertSameOrigin(request: Request): void {
   if (refererHeader) {
     try {
       const refererOrigin = new URL(refererHeader).origin;
-      if (refererOrigin !== requestOrigin && refererOrigin !== configuredOrigin) {
+      if (!allowedOrigins.has(refererOrigin)) {
         throw new AppError("FORBIDDEN", "Cross-origin referer request rejected.", 403);
       }
     } catch (err) {

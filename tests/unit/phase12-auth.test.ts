@@ -132,6 +132,12 @@ describe("Phase 12 Validation, Redirects & Security Helpers", () => {
       headers: { origin: "http://localhost:3000" },
     });
     expect(() => assertSameOrigin(sameOriginReq)).not.toThrow();
+
+    const loopbackProxyReq = new Request("http://localhost:3200/api/v1/auth/login", {
+      method: "POST",
+      headers: { host: "127.0.0.1:3200", origin: "http://127.0.0.1:3200" },
+    });
+    expect(() => assertSameOrigin(loopbackProxyReq)).not.toThrow();
   });
 });
 

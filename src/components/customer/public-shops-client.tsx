@@ -324,7 +324,7 @@ export function PublicShopsClient({
                     }}
                     className={`flex min-h-10 w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
                       active
-                        ? "border-primary bg-primary/10 font-semibold text-primary"
+                        ? "border-primary bg-primary font-semibold text-primary-foreground"
                         : "border-transparent bg-surface-elevated/60 text-secondary-foreground hover:border-border-strong hover:text-foreground"
                     }`}
                   >
@@ -560,7 +560,7 @@ export function PublicShopsClient({
                           />
                         ) : (
                           <div
-                            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 font-display text-base font-bold text-primary"
+                            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary bg-primary font-display text-base font-bold text-primary-foreground"
                             aria-hidden="true"
                           >
                             {shop.name.slice(0, 2).toUpperCase()}
