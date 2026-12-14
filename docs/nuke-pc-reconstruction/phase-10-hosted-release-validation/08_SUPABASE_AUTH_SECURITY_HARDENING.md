@@ -2,51 +2,51 @@
 
 **Programme:** Build My Rig — NukePC Fidelity Reconstruction Programme  
 **Phase:** 10 (Stage 08)  
-**Date:** 2026-12-14  
+**Date:** 2026-12-14
 
 ## Objective
 
-Review Supabase Auth posture, password policies, role-assignment protections, redirects, session security, and the `auth_leaked_password_protection` warning under actual Supabase Free-tier limits.
+Review Supabase Auth posture, password policies, role-assignment protections, redirects, session security, and `auth_leaked_password_protection` across both Production (`lcaavwhxeggboivzkhni`) and Staging (`izdveqmcwmjuvwgytpoj`) under Supabase Free-tier limits.
 
 ## Scope
 
-- Supabase `buildmyrig` (`lcaavwhxeggboivzkhni`) security advisors and org plan tier (`free`).
-- Server-side validation in `src/lib/validation/auth.ts` and route handlers.
+- Supabase `buildmyrig` (`lcaavwhxeggboivzkhni`) and `buildmyrig-staging` (`izdveqmcwmjuvwgytpoj`), both on `free` tier
+- Server-side validation in `src/lib/validation/auth.ts` and route handlers
 
-## Files Inspected
+## Files & Cloud State Inspected
 
-- `src/lib/validation/auth.ts` (lines 1–50)
-- Live Supabase security advisors (`auth_leaked_password_protection`)
+- `src/lib/validation/auth.ts`
+- `supabase_mcp` `get_advisors` (`security`) on `izdveqmcwmjuvwgytpoj` (`0` ERROR lints; `WARN`s for `auth_leaked_password_protection`, `pg_trgm` in `public`, and `SECURITY DEFINER` RPCs)
 
 ## Work Performed
 
 1. Verified server-side password & anti-escalation validation in `src/lib/validation/auth.ts`:
-   - `strongPasswordSchema`: 8–128 chars, enforces at least one letter (`[A-Za-z]`) and one digit (`\d`).
-   - `PRIVILEGED_BODY_KEYS` check rejects client attempts to pass `role`, `account_status`, `accountStatus`, `approval_status`, `approvalStatus`, `reviewed_by_admin_id`, or `reviewedByAdminId`.
-2. Verified live Supabase Auth security lint `auth_leaked_password_protection` (`WARN`): HaveIBeenPwned compromised-password checks are currently disabled in Supabase Auth.
-3. Evaluated Free-tier restriction vs. Pro upgrade and app-level compensating controls (rate-limiting on `/api/v1/auth/login`, `/register`, `/forgot-password`, `/reset-password`, `/change-password` with `"bounded-strict"` outage policy + server-side Zod length/character rules).
+   - `strongPasswordSchema`: 8–128 chars, requires at least one letter (`[A-Za-z]`) and one digit (`\d`).
+   - `PRIVILEGED_BODY_KEYS` guard rejects client payloads setting `role`, `account_status`, `accountStatus`, `approval_status`, `approvalStatus`, `reviewed_by_admin_id`, or `reviewedByAdminId`.
+2. Verified live `get_advisors` (`security`) on `buildmyrig-staging` (`izdveqmcwmjuvwgytpoj`): `0` `ERROR` lints; `auth_leaked_password_protection` remains `WARN` (disabled on Free tier).
+3. Kept app-level compensating protections active (`"bounded-strict"` rate limiting across 8 auth/profile/enquiry routes + Same-Origin CSRF checks).
 
 ## Verification Method
 
-- Inspected `src/lib/validation/auth.ts` and read-only Supabase `get_advisors` (`security`).
+- Direct code inspection + live `supabase_mcp` `get_advisors` (`security`) on `izdveqmcwmjuvwgytpoj`.
 
 ## Actual Results
 
-- Application-layer Auth hardening (`strongPasswordSchema`, `PRIVILEGED_BODY_KEYS`, Same-Origin CSRF checks, `"bounded-strict"` rate limiting): **Verified active**.
-- Managed Supabase Auth HaveIBeenPwned check (`auth_leaked_password_protection`): **Disabled (`WARN`)** — requires Supabase Pro plan / dashboard Auth toggle where supported.
+- Application-layer Auth hardening (`strongPasswordSchema`, `PRIVILEGED_BODY_KEYS`, Same-Origin CSRF, `"bounded-strict"` rate limiting): **Verified active**.
+- Managed Supabase Auth HaveIBeenPwned check (`auth_leaked_password_protection`): **Disabled (`WARN`)** on both `lcaavwhxeggboivzkhni` and `izdveqmcwmjuvwgytpoj` due to `free` tier.
 
 ## Changes Made
 
-- Zero paid plan upgrades or external Auth config mutations applied without user approval.
+- Zero paid plan upgrades executed without approval.
 
 ## Issues Discovered
 
-- Free-tier Supabase org (`mujahith9025's Org`) restricts Auth Leaked Password Protection; compensating application controls reduce brute-force risk, but breached-password screening itself requires Pro upgrade (or external compromised-password lookup if specifically approved).
+- Free-tier Supabase restricts managed HaveIBeenPwned password screening; resolving `auth_leaked_password_protection` requires upgrading the org to Supabase Pro (`$25/mo` org).
 
 ## Remaining Blockers
 
-- User decision on upgrading `mujahith9025's Org` to Supabase Pro (\$25/mo org) and enabling HaveIBeenPwned Leaked Password Protection + configuring staging redirect URLs (`https://*-projects-f4ef.vercel.app/**`).
+- Upgrade to Supabase Pro (`$25/mo`) if HaveIBeenPwned leaked-password blocking is required prior to public launch.
 
 ## Completion Status
 
-**BLOCKED** — App-layer Auth validation verified; managed Supabase Auth leaked-password protection awaits plan/dashboard approval.
+**BLOCKED (Free-Tier Limit)** — App-layer Auth controls verified; managed Supabase Auth leaked-password protection blocked on `free` tier.

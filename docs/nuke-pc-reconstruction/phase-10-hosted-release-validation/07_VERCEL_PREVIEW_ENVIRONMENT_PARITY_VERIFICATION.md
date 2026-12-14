@@ -7,60 +7,54 @@
 
 ## Objective
 
-Audit Vercel Preview vs. Production environment parity, determine which Preview features depend on `SUPABASE_SERVICE_ROLE_KEY`, validate canonical Preview URL & Auth redirect strategy, and establish a safe CI automation bypass plan without disabling global SSO protection or exposing production secrets.
+Isolate Vercel Preview environment variables from Production, configure Deployment Protection Bypass for Automation without disabling global SSO protection, verify live Preview endpoints connected to `buildmyrig-staging`, and document remaining Preview parity gaps.
 
 ## Scope
 
-- Vercel environment variables (`production`, `preview`, `development`), SSO protection, Node.js runtime (`26.x`), and server-side service usage of `getSupabaseAdminClient`.
+- Vercel environment target assignments (`production` vs. `preview` / `development`), `update_project_protection_bypass`, and live Preview deployments (`dpl_CQPYfYRZxXVucPpv2b3MJA9sXCFn`, `dpl_64iWB86y4mGY2cdck3QuiaDo3qQD`).
 
-## Files & Cloud State Inspected
+## Cloud State & Preview Endpoints Inspected
 
-- `vercel-plugin_vercel`: `get_project`, `filter_project_envs`
-- Codebase scan of `getSupabaseAdminClient` in `src/`
-- `src/lib/env.ts`
+- `vercel-plugin_vercel` (`edit_project_env`, `create_project_env`, `update_project_protection_bypass`, `list_deployments`, `web_fetch_vercel_url`)
 
 ## Work Performed
 
-1. Verified live Vercel project settings via `get_project`:
-   - `ssoProtection.enabled: true` (`deploymentType: "all_except_custom_domains"`)
-   - `passwordProtection.enabled: false`
-   - `nodeVersion: "26.x"`
-2. Verified Vercel environment target assignments via `filter_project_envs`:
-   - `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY` -> `["production", "preview", "development"]`
-   - `SUPABASE_SERVICE_ROLE_KEY` -> `["production"]` ONLY (absent from `preview` & `development`)
-   - `NEXT_PUBLIC_SITE_URL` -> `["production"]` ONLY (`https://buildmyrig-six.vercel.app`)
-3. Assessed architectural distinction on Preview:
-   - **Public browsing & standard user-scoped RLS reads** (`NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY`) operate without `SUPABASE_SERVICE_ROLE_KEY`.
-   - **Privileged admin/multi-table server operations** (17 modules calling `getSupabaseAdminClient`, e.g., admin notifications, analytics, shop review/approval, inventory adjustments, enquiry creation/lookup helpers) throw HTTP `503` if invoked without `SUPABASE_SERVICE_ROLE_KEY`.
-4. Verified why copying production `SUPABASE_SERVICE_ROLE_KEY` or `https://lcaavwhxeggboivzkhni.supabase.co` into Preview violates staging isolation: Preview currently shares `NEXT_PUBLIC_SUPABASE_URL` with Production! Therefore, before adding a Preview `SUPABASE_SERVICE_ROLE_KEY`, Preview's `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` **must first be switched to the isolated `buildmyrig-staging` Supabase project**.
-
-## Proposed Type B Vercel Preview Changes (Awaiting Explicit User Approval)
-
-1. Point Vercel `preview` (NOT `production`) `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` + `SUPABASE_SERVICE_ROLE_KEY` (encrypted secret) strictly to **`buildmyrig-staging`** once provisioned.
-2. Leave `NEXT_PUBLIC_SITE_URL` dynamically derived from Vercel `VERCEL_URL` (or set Preview URL pattern) — never hardcode `https://buildmyrig-six.vercel.app` into Preview, and add `https://*-projects-f4ef.vercel.app/**` to Staging Supabase Auth Redirect URLs.
-3. Keep `ssoProtection` (`all_except_custom_domains`) enabled globally; enable **Protection Bypass for Automation** in Vercel Project Settings -> Deployment Protection and store the generated secret strictly in GitHub Actions `staging` secret `VERCEL_AUTOMATION_BYPASS_SECRET` (passed via `x-vercel-protection-bypass` header during CI preview checks).
-4. Ensure GitHub `staging` environment secrets hold `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` so `deploy_staging` job succeeds.
+1. **Separated Preview from Production Supabase:**
+   - Scoped Production vars `NEXT_PUBLIC_SUPABASE_URL` (`J5GeIdw62wRPHWlK`) and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (`casw4UhhNO11NGl0`) strictly to `["production"]`.
+   - Created isolated Preview/Development vars `JGoBK5U1Wak3cX4U` (`https://izdveqmcwmjuvwgytpoj.supabase.co`) and `42AJkIljDmTw1cnk` (`izdveqmcwmjuvwgytpoj` anon key) targeted to `["preview", "development"]`.
+2. **Configured Protection Bypass for Automation:**
+   - Generated automation protection bypass via `update_project_protection_bypass` while preserving global `ssoProtection` (`all_except_custom_domains`).
+   - Saved bypass token strictly to GitHub Repository Secret `VERCEL_AUTOMATION_BYPASS_SECRET`.
+3. **Verified Live Preview Deployments Connected to Staging:**
+   - Verified `dpl_CQPYfYRZxXVucPpv2b3MJA9sXCFn` (`https://buildmyrig-ihw0zwhw7-projects-f4ef.vercel.app`, `staging` `2583811`, `READY`): `/api/v1/health`, `/api/v1/shops`, `/api/v1/components`, `/api/v1/search?q=Ryzen`, `/visualizer`, and `/shops` all returned `200 OK` serving `QA Staging Rig Hub`, `QA Isolated Shop B`, and `AMD Ryzen 5 7600` from `buildmyrig-staging` with `0` prices.
+   - Verified latest `staging` Preview `dpl_64iWB86y4mGY2cdck3QuiaDo3qQD` (`https://buildmyrig-frc1psvoe-projects-f4ef.vercel.app`, commit `1065ff6`, `READY`) on `/api/v1/health` (`200 OK`).
 
 ## Verification Method
 
-- Live read-only `get_project` and `filter_project_envs` tool outputs.
+- Direct `vercel-plugin_vercel` `web_fetch_vercel_url` checks inspecting JSON responses and HTTP security headers (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY`).
 
 ## Actual Results
 
-- Preview parity remains **incomplete and unsafe for automated privileged tests** until Preview targets an isolated staging Supabase project + receives staging `SUPABASE_SERVICE_ROLE_KEY` and `VERCEL_AUTOMATION_BYPASS_SECRET`.
+| Parity Dimension | Preview Target Status | Evidence |
+|---|---|---|
+| **Staging Supabase Isolation (`URL` & `ANON_KEY`)** | **PASS** | `preview`/`development` bound to `izdveqmcwmjuvwgytpoj` (`production` isolated) |
+| **Vercel SSO Protection & Automation Bypass** | **PASS** | SSO preserved; `VERCEL_AUTOMATION_BYPASS_SECRET` stored in GitHub Secrets |
+| **Live Preview Public/Catalogue Routes** | **PASS** | `/api/v1/health`, `/shops`, `/api/v1/shops`, `/api/v1/components`, `/api/v1/search`, `/visualizer` all `200 OK` |
+| **Preview `SUPABASE_SERVICE_ROLE_KEY`** | **BLOCKED** | `/api/v1/health` confirms `"serviceRoleConfigured":false` on Preview |
+| **Preview Upstash Redis / Log Drain** | **BLOCKED** | `UPSTASH_REDIS_REST_*` unset; `drains: []` |
 
 ## Changes Made
 
-- Zero Vercel environment variables or protection settings changed without user approval.
+- Updated Vercel environment target scoping, created `buildmyrig-staging` Preview/Development env vars, and generated automation bypass secret.
 
 ## Issues Discovered
 
-- **Critical Isolation Finding:** Vercel currently assigns the **Production** `NEXT_PUBLIC_SUPABASE_URL` (`https://lcaavwhxeggboivzkhni.supabase.co`) to `preview` and `development` targets too (`filter_project_envs`). Before Preview testing runs, reassign `preview` target URLs to the staging Supabase project so Preview never reads/writes Production DB.
+- Preview `/api/v1/health` accurately reports `"serviceRoleConfigured": false` because `buildmyrig-staging`'s `service_role` key cannot be retrieved programmatically via MCP.
 
 ## Remaining Blockers
 
-- User approval to provision staging Supabase (Doc `04`), switch Vercel `preview` Supabase vars to staging, add `VERCEL_AUTOMATION_BYPASS_SECRET`, and configure GitHub `staging` deployment secrets.
+- Paste `buildmyrig-staging`'s `service_role` key into Vercel Preview/Development (`SUPABASE_SERVICE_ROLE_KEY`) and GitHub Secret (`STAGING_SUPABASE_SERVICE_ROLE_KEY`), plus configure `VERCEL_TOKEN`/`VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` if `deploy_staging` CLI deploy job is used alongside Vercel Git integration.
 
 ## Completion Status
 
-**BLOCKED** — Preview parity plan and critical production-URL overlap finding documented; changes await user approval.
+**PARTIAL (Staging DB & Bypass Parity Verified Live; Preview `SUPABASE_SERVICE_ROLE_KEY` Pending Manual Key Entry)**

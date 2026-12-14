@@ -2,60 +2,59 @@
 
 **Programme:** Build My Rig — NukePC Fidelity Reconstruction Programme  
 **Phase:** 10 (Stage 03)  
-**Date:** 2026-12-14  
+**Date:** 2026-12-14
 
 ## Objective
 
-Verify CI configuration parity (`Node.js`, `npm ci`, Playwright lockfile version, Chromium/Firefox/WebKit binary installation, staging env isolation, and artifact upload), and record actual Ubuntu GitHub Actions cross-browser execution status.
+Verify CI configuration parity (`Node.js 22`, `npm ci`, locked `@playwright/test@1.66.0`, Chromium/Firefox/WebKit browser execution on Ubuntu) and record directly observed hosted GitHub Actions results on `staging`.
 
 ## Scope
 
-- `.github/workflows/ci-cd.yml` (`quality_and_build`, `cross_browser_smoke`, `deploy_staging`, `deploy_production`)
+- `.github/workflows/ci-cd.yml` (`quality_and_build`, `cross_browser_smoke`)
 - `playwright.cross-browser.config.ts`
 - `tests/e2e/phase9-cross-browser-smoke.spec.ts`
 
-## Files Inspected
+## Files & CI Logs Inspected
 
-- `.github/workflows/ci-cd.yml` (lines 1–200)
-- `playwright.cross-browser.config.ts`
-- `tests/e2e/phase9-cross-browser-smoke.spec.ts`
-- `package-lock.json` (`@playwright/test` resolved `1.66.0`)
+- `.github/workflows/ci-cd.yml`
+- GitHub Actions Run `49288500651` (`staging` commit `1065ff6`):
+  - Job `151649438455` (`Cross-Browser Smoke (Ubuntu Chromium, Firefox & WebKit)`)
+  - Job `151649438859` (`Format, Typecheck, Lint, Unit & Production Build`)
 
 ## Work Performed
 
-1. Verified `.github/workflows/ci-cd.yml` pipeline steps:
-   - `actions/setup-node@v4` with `node-version: "22"` (note: Vercel project runs `26.x`, both LTS/current compatible with Next.js `16.5.0`).
-   - Reproducible install via `npm ci` matching locked `@playwright/test@1.66.0`.
-   - Browser installation via `npx playwright install --with-deps chromium firefox webkit` inside `cross_browser_smoke` on `ubuntu-latest`.
-   - Both `deploy_staging` and `deploy_production` have `needs: [quality_and_build, cross_browser_smoke]`.
-2. Identified and closed an environment-safety risk in `.github/workflows/ci-cd.yml`: updated `quality_and_build` and `cross_browser_smoke` so `staging` pushes ONLY reference `vars.SUPABASE_STAGING_PROJECT_REF`, `vars.NEXT_PUBLIC_STAGING_SUPABASE_URL`, and `vars.NEXT_PUBLIC_STAGING_SUPABASE_ANON_KEY`, while suppressing `QA_*` live-auth write credentials on `refs/heads/main`.
-3. Verified all required smoke flows exist inside `tests/e2e/phase9-cross-browser-smoke.spec.ts`: `/` (7 sections, 0 upfront canvas), Light/Dark toggle, 390px mobile layout + `Build Now` dock, `/shops` mobile filter sheet + Escape dismissal, `/components`, `/search`, `/builder`, `/visualizer`, `/login`, `/shop/login`, `/admin/login`.
+1. Pinned runners in `.github/workflows/ci-cd.yml` to `ubuntu-24.04` and stripped stale `packages.microsoft.com` apt sources that returned HTTP `403` during `playwright install --with-deps`.
+2. Isolated staging workflow environment bindings (`vars.SUPABASE_STAGING_PROJECT_REF`, `vars.NEXT_PUBLIC_STAGING_SUPABASE_URL`, `vars.NEXT_PUBLIC_STAGING_SUPABASE_ANON_KEY`, `secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY`, and `github.ref != 'refs/heads/main'` guards on `QA_*` secrets).
+3. Observed hosted Ubuntu execution on Run `49288500651`:
+   - `Cross-Browser Smoke (Ubuntu Chromium, Firefox & WebKit)` built Next.js (`90/90` static pages in `680ms`), installed Chromium + Firefox + WebKit, and executed `6 tests using 1 worker` -> **`6 passed (41.2s)`** (Job total `2m35s`).
+   - `Format, Typecheck, Lint, Unit & Production Build` passed Prettier formatting, `next typegen && tsc --noEmit`, ESLint, Vitest (`32/32` files, `130/130` tests), Next.js build, and **`97 passed (8.1m)`** Chromium E2E tests (including Axe WCAG AA across `/shops`, security/CSRF, price privacy, mobile viewports, and customer live auth), with **`2 failed`** (`AUTH-SHOP-LIVE-01`, `AUTH-ADMIN-LIVE-01`) due solely to missing `STAGING_SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Verification Method
 
-- Inspected workflow YAML and lockfile versions directly.
-- Local verification only ran Chromium (`npx playwright test -c playwright.cross-browser.config.ts --project=chromium`); Firefox and WebKit require hosted Ubuntu CI after push approval.
+- Direct `gh run watch 49288500651` and `gh run view --job` log inspection on GitHub Actions `ubuntu-24.04`.
 
 ## Actual Results
 
-| Browser Project | Hosted Ubuntu CI Status | Local Windows Status | Notes |
-|---|---|---|---|
-| **Chromium (`ubuntu-latest`)** | **BLOCKED (Awaiting Push Approval)** | Pass (verified locally via Chrome channel in Phase 09) | Cannot claim hosted Ubuntu pass before push |
-| **Firefox (`ubuntu-latest`)** | **BLOCKED (Awaiting Push Approval)** | Blocked locally (Windows App Control) | Target engine in `cross_browser_smoke` |
-| **WebKit (`ubuntu-latest`)** | **BLOCKED (Awaiting Push Approval)** | Blocked locally (missing 8 Windows DLLs) | Target engine in `cross_browser_smoke` |
+| Check / Browser Engine | Hosted Ubuntu CI Status (Run `49288500651`) | Measured Result |
+|---|---|---|
+| **Chromium (`cross_browser_smoke`)** | **PASS** | 2/2 smoke specs passed |
+| **Firefox (`cross_browser_smoke`)** | **PASS** | 2/2 smoke specs passed |
+| **WebKit (`cross_browser_smoke`)** | **PASS** | 2/2 smoke specs passed |
+| **Prettier + TypeScript + ESLint + Vitest** | **PASS** | `0` errors; `130/130` unit tests passed |
+| **Chromium Full E2E (`quality_and_build`)** | **PARTIAL (`97 passed, 2 failed`)** | `97` passed (incl. Axe AA & Customer live auth); `2` failed waiting on `STAGING_SUPABASE_SERVICE_ROLE_KEY` |
 
 ## Changes Made
 
-- Hardened `.github/workflows/ci-cd.yml` with staging vs. `main` environment isolation (`SUPABASE_STAGING_PROJECT_REF`, `NEXT_PUBLIC_STAGING_SUPABASE_URL`, `NEXT_PUBLIC_STAGING_SUPABASE_ANON_KEY`, and `github.ref != 'refs/heads/main'` guard on `QA_*` secrets).
+- Hardened `.github/workflows/ci-cd.yml` for `ubuntu-24.04`, broken apt-source cleanup, strict staging/production env isolation, and `STAGING_SUPABASE_SERVICE_ROLE_KEY` passthrough.
 
 ## Issues Discovered
 
-- Hosted `cross_browser_smoke` cannot run until the user approves committing and pushing to `staging`.
+- Fixed `packages.microsoft.com` apt `403`, `text-primary-foreground` -> `text-on-primary` contrast bug on `/shops`, loopback `Host` proxy header check in `assertSameOrigin`, and Vitest mock clock ordering flake in `phase30-advanced-inventory.test.ts`.
 
 ## Remaining Blockers
 
-- User approval to push to `staging` and observe the real GitHub Actions `cross_browser_smoke` run across Chromium, Firefox, and WebKit.
+- Add `STAGING_SUPABASE_SERVICE_ROLE_KEY` from the Supabase Dashboard to GitHub Repository Secrets so `quality_and_build` advances from `97/99` to `99/99` green and unlocks `deploy_staging`.
 
 ## Completion Status
 
-**BLOCKED** — CI configuration and safety isolation verified locally; hosted Ubuntu execution of Chromium, Firefox, and WebKit awaits push approval.
+**PASS (Cross-Browser Smoke: Chromium, Firefox, WebKit `6/6` Green) / PARTIAL (`97/99` Full E2E Pending Staging Service-Role Key)**

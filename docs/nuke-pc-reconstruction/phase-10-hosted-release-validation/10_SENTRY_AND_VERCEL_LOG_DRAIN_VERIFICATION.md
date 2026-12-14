@@ -2,56 +2,50 @@
 
 **Programme:** Build My Rig — NukePC Fidelity Reconstruction Programme  
 **Phase:** 10 (Stage 10)  
-**Date:** 2026-12-14  
+**Date:** 2026-12-14
 
 ## Objective
 
-Evaluate external production error monitoring and log retention (Sentry, Vercel Log Drain) alongside BuildMyRig's built-in structured JSON logger, request IDs, error boundaries, and RUM Web Vitals endpoint without installing unapproved paid dependencies.
+Verify BuildMyRig's built-in scrubbed structured JSON logger, request correlation IDs, `/api/v1/health`, and Web Vitals endpoint alongside external Vercel Log Drain / Sentry integration status.
 
 ## Scope
 
-- `src/lib/logger.ts`, `src/app/api/v1/health/route.ts`, `src/app/api/v1/telemetry/vitals/route.ts`, React error boundaries (`src/app/(admin)/error.tsx`, `src/app/(shop)/error.tsx`), Vercel `list_drains`.
+- `src/lib/logger.ts`, `src/app/api/v1/health/route.ts`, `src/app/api/v1/telemetry/vitals/route.ts`, Vercel `list_drains`
 
-## Files & Cloud State Inspected
+## Cloud State & Endpoints Inspected
 
-- `src/lib/logger.ts` (lines 1–62)
-- `src/app/api/v1/health/route.ts` (lines 1–7)
-- `src/app/api/v1/telemetry/vitals/route.ts` (lines 1–29)
-- `package.json`
-- Vercel `list_drains` (`drains: []`)
+- `vercel-plugin_vercel` `list_drains` (`drains: []`)
+- Live Preview `/api/v1/health` (`200 OK` on `dpl_64iWB86y4mGY2cdck3QuiaDo3qQD`)
 
 ## Work Performed
 
-1. Verified built-in observability stack already active in codebase:
-   - Structured JSON logging (`logEvent`) with automated PII & commercial-field redaction (`REDACTED_KEYS` + URI password scrubbing `://[REDACTED]@`).
-   - API request correlation IDs (`requestId` in `withApiHandler` JSON envelopes and logs).
-   - Safe health endpoint (`GET /api/v1/health`) and cookie-free Core Web Vitals ingestion (`POST /api/v1/telemetry/vitals`).
-2. Verified Vercel project `buildmyrig` currently has `drains: []` (zero external log drains) and `package.json` does not include `@sentry/nextjs`.
-3. Evaluated immediate launch need vs. external add-on:
-   - **Recommended lightweight option (\$0 free tiers exist):** Attach a Vercel Log Drain (e.g., Axiom or Better Stack free tier) without adding any client JS bundle overhead or third-party SDK dependencies, capturing both unhandled API error JSON logs and `RUM Core Web Vital recorded` events off-platform.
-   - **Full APM option:** Add `@sentry/nextjs` + `NEXT_PUBLIC_SENTRY_DSN` + `SENTRY_AUTH_TOKEN` (requires explicit approval for dependency addition, source-map upload setup, and PII scrubbing `beforeSend` hook).
+1. Verified `GET /api/v1/health` on live Vercel Preview (`dpl_64iWB86y4mGY2cdck3QuiaDo3qQD`, commit `1065ff6`) returns `200 OK` with `requestId` correlation metadata and zero credential leaks.
+2. Verified `POST /api/v1/telemetry/vitals` schema validation and `"fail-open-local"` rate limiting (`tests/unit/phase8-telemetry.test.ts` `2/2` passing in CI run `49288500651`).
+3. Checked Vercel Log Drains (`list_drains`) and `package.json`: `drains: []`, no `@sentry/nextjs`, and no external collector endpoint/token supplied.
 
 ## Verification Method
 
-- Direct code inspection + Vercel `list_drains` MCP verification.
+- Live Preview HTTP fetch via `web_fetch_vercel_url`, CI unit tests (`phase8-telemetry.test.ts`), and `list_drains` MCP check.
 
 ## Actual Results
 
-- Built-in scrubbed structured logging + health + RUM APIs: **Active in codebase**.
-- External Log Drain (`list_drains`) & Sentry (`@sentry/nextjs`): **Not configured (`drains: []`, `NEXT_PUBLIC_SENTRY_DSN` unset)**.
+| Observability Component | Status | Notes |
+|---|---|---|
+| Scrubbed JSON logger + `requestId` + `/api/v1/health` + RUM Vitals | **PASS** | Active in codebase and verified live on Preview |
+| Vercel Log Drain (`list_drains`) / Sentry (`@sentry/nextjs`) | **NOT VERIFIED / BLOCKED** | `drains: []`; requires external sink URL / DSN |
 
 ## Changes Made
 
-- Zero packages installed and zero paid SaaS drains attached without approval.
+- Zero unconfigured monitoring packages or dummy drains added.
 
 ## Issues Discovered
 
-- Without a Vercel Log Drain, Vercel deployment logs expire quickly after the short free/dashboard window, preventing historical root-cause tracing across incidents.
+- Genuine external tooling blocker: attaching a Vercel Log Drain requires an external collector URL (e.g., Axiom or Better Stack) or Sentry DSN not yet provisioned by the user.
 
 ## Remaining Blockers
 
-- User selection & approval: attach a Vercel Log Drain (recommended low-overhead path) and/or approve adding `@sentry/nextjs` + DSN secrets.
+- Connect a Vercel Log Drain endpoint (or configure `@sentry/nextjs` + `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_AUTH_TOKEN`) prior to production launch.
 
 ## Completion Status
 
-**NOT VERIFIED (External Monitoring Unconfigured — Documented Operational Dependency)**
+**NOT VERIFIED (Built-in Logging & Health PASS; External Log Drain / Sentry Unconfigured)**
