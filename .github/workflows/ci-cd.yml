@@ -49,20 +49,32 @@ jobs:
       - name: Run unit & concurrency tests (Vitest)
         run: npm run test
 
-      - name: Setup Supabase CLI for automated migrations (when project ref configured)
-        if: github.event_name == 'push' && vars.SUPABASE_PROJECT_REF != ''
+      - name: Setup Supabase CLI for automated migrations (when target project ref configured)
+        if: >
+          github.event_name == 'push' &&
+          ((github.ref == 'refs/heads/staging' && vars.SUPABASE_STAGING_PROJECT_REF != '') ||
+           (github.ref == 'refs/heads/main' && vars.SUPABASE_PROJECT_REF != ''))
         uses: supabase/setup-cli@v1
         with:
           version: latest
 
-      - name: Push pending Supabase migrations automatically
-        if: github.event_name == 'push' && vars.SUPABASE_PROJECT_REF != ''
+      - name: Push pending Supabase migrations automatically (environment-isolated)
+        if: >
+          github.event_name == 'push' &&
+          ((github.ref == 'refs/heads/staging' && vars.SUPABASE_STAGING_PROJECT_REF != '') ||
+           (github.ref == 'refs/heads/main' && vars.SUPABASE_PROJECT_REF != ''))
         run: |
-          if [ -n "${SUPABASE_ACCESS_TOKEN:-}" ] && [ -n "${SUPABASE_DB_PASSWORD:-}" ]; then
-            supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+          TARGET_REF=""
+          if [ "${{ github.ref }}" = "refs/heads/staging" ]; then
+            TARGET_REF="${{ vars.SUPABASE_STAGING_PROJECT_REF }}"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            TARGET_REF="${{ vars.SUPABASE_PROJECT_REF }}"
+          fi
+          if [ -n "${TARGET_REF:-}" ] && [ -n "${SUPABASE_ACCESS_TOKEN:-}" ] && [ -n "${SUPABASE_DB_PASSWORD:-}" ]; then
+            supabase link --project-ref "${TARGET_REF}"
             supabase db push --include-all
           else
-            echo "Skipping supabase db push: configure SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD repository secrets to enable automatic CI migrations."
+            echo "Skipping supabase db push: target project ref or Supabase CLI secrets not configured."
           fi
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -72,8 +84,8 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://staging.buildmyrig.in' }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_URL || vars.NEXT_PUBLIC_STAGING_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_STAGING_SUPABASE_ANON_KEY }}
 
       - name: Install Playwright Chromium browser
         run: npx playwright install --with-deps chromium
@@ -83,14 +95,14 @@ jobs:
         env:
           CI: "true"
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3200' }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          QA_CUSTOMER_EMAIL: ${{ secrets.QA_CUSTOMER_EMAIL }}
-          QA_CUSTOMER_PASSWORD: ${{ secrets.QA_CUSTOMER_PASSWORD }}
-          QA_SHOP_EMAIL: ${{ secrets.QA_SHOP_EMAIL }}
-          QA_SHOP_PASSWORD: ${{ secrets.QA_SHOP_PASSWORD }}
-          QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
-          QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_URL || vars.NEXT_PUBLIC_STAGING_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_STAGING_SUPABASE_ANON_KEY }}
+          QA_CUSTOMER_EMAIL: ${{ github.ref != 'refs/heads/main' && secrets.QA_CUSTOMER_EMAIL || '' }}
+          QA_CUSTOMER_PASSWORD: ${{ github.ref != 'refs/heads/main' && secrets.QA_CUSTOMER_PASSWORD || '' }}
+          QA_SHOP_EMAIL: ${{ github.ref != 'refs/heads/main' && secrets.QA_SHOP_EMAIL || '' }}
+          QA_SHOP_PASSWORD: ${{ github.ref != 'refs/heads/main' && secrets.QA_SHOP_PASSWORD || '' }}
+          QA_ADMIN_EMAIL: ${{ github.ref != 'refs/heads/main' && secrets.QA_ADMIN_EMAIL || '' }}
+          QA_ADMIN_PASSWORD: ${{ github.ref != 'refs/heads/main' && secrets.QA_ADMIN_PASSWORD || '' }}
 
       - name: Upload Playwright evidence on failure
         if: failure()
@@ -100,9 +112,51 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  cross_browser_smoke:
+    name: Cross-Browser Smoke (Ubuntu Chromium, Firefox & WebKit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle (Next.js)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://staging.buildmyrig.in' }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_URL || vars.NEXT_PUBLIC_STAGING_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_STAGING_SUPABASE_ANON_KEY }}
+
+      - name: Install Playwright Chromium, Firefox & WebKit with OS deps
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Execute cross-browser smoke suite (Chromium, Firefox, WebKit)
+        run: npx playwright test -c playwright.cross-browser.config.ts --reporter=list
+        env:
+          CI: "true"
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3200' }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_URL || vars.NEXT_PUBLIC_STAGING_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_STAGING_SUPABASE_ANON_KEY }}
+
+      - name: Upload cross-browser failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-cross-browser-artifacts
+          path: test-results/
+          retention-days: 7
+
   deploy_staging:
     name: Deploy to Staging (Preview / Pre-Release)
-    needs: quality_and_build
+    needs: [quality_and_build, cross_browser_smoke]
     if: >
       github.event_name == 'push' && github.ref == 'refs/heads/staging' ||
       (github.event_name == 'workflow_dispatch' && inputs.target_environment == 'staging')
@@ -113,15 +167,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify deployment secrets presence
+      - name: Deploy Next.js staging build via Vercel CLI (or rely on Vercel Git Integration)
         run: |
           if [ -z "${{ secrets.VERCEL_TOKEN }}" ] || [ -z "${{ secrets.VERCEL_ORG_ID }}" ] || [ -z "${{ secrets.VERCEL_PROJECT_ID }}" ]; then
-            echo "::error::Missing VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID in GitHub staging environment secrets."
-            exit 1
+            echo "VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID unset; Vercel GitHub App integration handles Preview deployment for staging pushes automatically."
+            exit 0
           fi
-
-      - name: Deploy Next.js staging build via Vercel CLI
-        run: |
           npx --yes vercel@latest pull --yes --environment=preview --token="${{ secrets.VERCEL_TOKEN }}"
           npx --yes vercel@latest build --token="${{ secrets.VERCEL_TOKEN }}"
           npx --yes vercel@latest deploy --prebuilt --token="${{ secrets.VERCEL_TOKEN }}"
@@ -131,7 +182,7 @@ jobs:
 
   deploy_production:
     name: Deploy to Production (Manual Approval Required)
-    needs: quality_and_build
+    needs: [quality_and_build, cross_browser_smoke]
     if: >
       github.event_name == 'workflow_dispatch' && inputs.target_environment == 'production'
     environment:
