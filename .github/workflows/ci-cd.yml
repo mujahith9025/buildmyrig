@@ -23,7 +23,7 @@ concurrency:
 jobs:
   quality_and_build:
     name: Format, Typecheck, Lint, Unit & Production Build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -119,7 +119,7 @@ jobs:
 
   cross_browser_smoke:
     name: Cross-Browser Smoke (Ubuntu Chromium, Firefox & WebKit)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -167,7 +167,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.target_environment == 'staging')
     environment:
       name: staging
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -192,7 +192,7 @@ jobs:
       github.event_name == 'workflow_dispatch' && inputs.target_environment == 'production'
     environment:
       name: production
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
