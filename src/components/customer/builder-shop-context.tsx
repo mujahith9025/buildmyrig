@@ -127,7 +127,7 @@ export function BuilderShopContext({
                   />
                 ) : (
                   <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary bg-primary font-display text-base font-bold text-primary-foreground"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary bg-primary font-display text-base font-bold text-on-primary"
                     aria-hidden="true"
                   >
                     {selectedShop.name.slice(0, 2).toUpperCase()}

@@ -365,7 +365,7 @@ export function PublicCatalogueClient({
                   }}
                   className={`flex min-h-9 w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                     category === ""
-                      ? "border-primary bg-primary font-semibold text-primary-foreground"
+                      ? "border-primary bg-primary font-semibold text-on-primary"
                       : "border-transparent text-secondary-foreground hover:bg-surface-elevated hover:text-foreground"
                   }`}
                 >
@@ -381,7 +381,7 @@ export function PublicCatalogueClient({
                     }}
                     className={`flex min-h-9 w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                       category === cat.slug
-                        ? "border-primary bg-primary font-semibold text-primary-foreground"
+                        ? "border-primary bg-primary font-semibold text-on-primary"
                         : "border-transparent text-secondary-foreground hover:bg-surface-elevated hover:text-foreground"
                     }`}
                   >

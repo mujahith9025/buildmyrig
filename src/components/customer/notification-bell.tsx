@@ -78,7 +78,7 @@ export function NotificationBell({ buttonClassName }: NotificationBellProps = {}
         {unreadCount > 0 ? (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground"
+            className="absolute -right-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-on-primary"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>

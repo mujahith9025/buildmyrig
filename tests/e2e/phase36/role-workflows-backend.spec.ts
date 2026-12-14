@@ -26,7 +26,7 @@ test.describe("Phase 36 Live Authenticated Role Workflows (Staging/Dev Supabase 
     await page.getByLabel(/Email/i).fill(process.env.QA_CUSTOMER_EMAIL!);
     await page.getByLabel(/Password/i).fill(process.env.QA_CUSTOMER_PASSWORD!);
     await page.getByRole("button", { name: /Sign In/i }).click();
-    await page.waitForURL(/\/account|\/builder|\/shops/);
+    await page.waitForURL(/\/my-builds|\/account|\/builder|\/shops/);
 
     await page.goto("/my-builds", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
