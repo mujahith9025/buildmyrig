@@ -1,0 +1,34 @@
+# 09 — Audit Findings, Gaps & Risk Register
+
+**Programme:** Build My Rig — NukePC Fidelity Reconstruction Programme  
+**Phase:** Phase 1 — Consolidated Risk & Fidelity Gap Register
+
+---
+
+## 1. Visual & Experiential Fidelity Gaps (BuildMyRig vs. NukePC)
+
+| ID | Gap Area | Current BuildMyRig State | Target NukePC Standard (Clean-Room Adapted) | Priority |
+| :--- | :--- | :--- | :--- | :---: |
+| **GAP-01** | **Dual-Polarity Obsidian/Frost Design System** | Light Slate/Blue (`#f8fafc` / `#1d4ed8`) card SaaS template | Midnight `#0b0b0b`/`#000000` alternating with Warm Frost `#faf7f5` bands, Flame Orange `#f05123`/`#ff5123` highlights, and intentional contrast hierarchy | **Critical** |
+| **GAP-02** | **Hardware Chamfer & Micro-Texture System** | Plain rounded cards everywhere | `.nk-cut` `clip-path` diagonal corner chamfers, `.nk-halftone` dot-matrix grid textures, `.nk-rule` orange divider hairlines | **High** |
+| **GAP-03** | **Statement Customer Homepage (`/`)** | Form-search box + static `"How BuildMyRig Works"` cards | Full-height (`100svh - 72px`) asymmetric hardware hero with radial glow, `"Build by What You Do"` app/workload cards, process trust narrative, embedded `"Inside a Build"` 3D showcase, video/community highlights, interactive `How It Works` accordion, FAQ teaser | **Critical** |
+| **GAP-04** | **Navigation Bar & Mobile Floating Dock** | White/surface flat sticky bar + plain 4-tab bottom bar | Translucent `650×48px` frosted floating glass pill bar on desktop (`>=1100px`), overhanging glowing `+ BUILD NOW` bottom action dock (`<640px`), AND seamless tablet drawer navigation (`640px–1099px`) | **Critical** |
+| **GAP-05** | **Brand Mark & Studio Hardware Imagery** | 2×2 blue/teal HTML squares in `brand-mark.tsx`; 4 SVGs in `public/` | Bespoke geometric BuildMyRig wordmark/mark + custom clean-room studio transparent PC rig cutouts & workload icons | **High** |
+| **GAP-06** | **Motion Choreography & Micro-Interactions** | Static pages (`transition-colors` only) | Dynamic scroll reveals, staggered hero entrance, specular CTA hover glows, pulsing `"Power on the build"` trigger, smooth accordion/tab transitions respecting `prefers-reduced-motion` | **High** |
+| **GAP-07** | **3D Showcase Promotion & Lighting Quality** | Isolated procedural boxes only on `/visualizer` | Promote upgraded PBR/tempered-glass 3D rig viewer onto Homepage (`/`) with dormant zero-waste click-to-load orb + `1–5` interactive hardware hotspots, keeping `/visualizer` full-workspace parity | **High** |
+| **GAP-08** | **Inner Portal Cohesiveness (`/builder`, `/shops`, `/components`, `/shop`, `/admin`)** | Standard light cards without NukePC editorial rhythm | Harmonize customer inner pages onto Warm Frost / Obsidian editorial patterns and modernize shop/admin portal tokens without disrupting operational table density | **Medium** |
+
+---
+
+## 2. Technical, Process & REA Corpus Risks
+
+| Risk ID | Severity | Description & Evidence | Mitigation Strategy |
+| :--- | :---: | :--- | :--- |
+| **RSK-01** | **CRITICAL** | **Accidental Price Leakage While Adapting NukePC UI:** NukePC visually showcases `₹` pricing, MRP discounts, `Priority - Rs.299`, and electric bill savings on nearly every card/hero/footer. Copying NukePC patterns carelessly would trigger `COMMERCIAL_PRIVACY_VIOLATION` in `price-guard.ts`. | Ban all `₹`/price/cost/margin tokens across customer UI. Replace price spots with compatibility confidence badges, shop availability pills, wattage headroom, and Turnaround/Support trust cues; verify via `price-guard.test.ts` + `SEC-E2E-03`. |
+| **RSK-02** | **HIGH** | **Copying NukePC Responsive & Legal Defects (`DEF-01`..`DEF-09`):** NukePC has a broken tablet navigation gap (`640px–1099px`), `32×32px` avatar touch targets, mobile FABs overlapping catalog cards, `CLS 0.369`, and blank legal routes (`/refund-policy`, `/terms-of-service`). | Explicitly enforce BuildMyRig's verified `0px` horizontal overflow (`320px–1920px`), `>=44×44px` tap targets, tablet drawer navigation (`640px–1099px`), strict image aspect boxes (`CLS = 0`), and keep `/privacy`, `/terms`, `/disclaimer` complete. |
+| **RSK-03** | **HIGH** | **Mobile JS Bundle Bloat & LCP/CLS Regression:** Adding GSAP/motion libraries, custom web fonts, high-res transparent PNGs, and a homepage 3D preview risks regressing BuildMyRig's measured `FCP/LCP <= 640ms` and `CLS = 0` (`PERF-CWV-01`). | Keep raw `<img>` tags upgraded to `next/image` with explicit width/height; gate homepage 3D strictly behind click-to-load `next/dynamic(..., { ssr: false })` on `>= md` (`>=768px`) or progressive lightweight preview on mobile; measure CWV before & after every visual milestone. |
+| **RSK-04** | **HIGH** | **Font Licensing & Strict CSP Compatibility:** NukePC relies on proprietary `Fractul` / Adobe Typekit (`use.typekit.net`) and `Neue Haas`, while `next.config.ts` locks `style-src 'self' 'unsafe-inline'` and `font-src 'self' data:`. | Use self-hosted open-source fonts loaded via `next/font/google` (zero external font CDN requests required in CSP) to achieve geometric techno-display precision legally and cleanly. |
+| **RSK-05** | **MEDIUM** | **IP & Asset Clean-Room Violation:** NukePC photos feature founder Nanda Kumar A (`hero.png`), NukePC trademark hoodies, and CloudFront product artwork. | Never download or hotlink NukePC assets. Generate original hardware photography/renders via Antigravity `image-generator` or bespoke SVG/Three.js scenes stored in `public/`. |
+| **RSK-06** | **MEDIUM** | **CodeRabbit Auth Outage (`coderabbit_coderabbit` & CLI):** CodeRabbit is currently signed out on this workstation, preventing automated CodeRabbit CLI/MCP checks until reconnected. | Notify user clearly; use ESLint, TypeScript, Playwright E2E, `impeccable`, `hallmark`, `web-design-guidelines` until user re-authenticates CodeRabbit. |
+| **RSK-07** | **MEDIUM** | **Multi-Vendor Shop/Admin Workflow Disruption:** Restyling shared UI primitives (`button.tsx`, `card.tsx`, `tokens.css`) globally without scoping could hurt readability in dense Shop Owner & Super Admin operational tables. | Layer `.nk-editorial` / storefront dual-polarity utility classes carefully or isolate dark-hero display tokens from high-legibility admin/shop operational surfaces so dashboards remain fast and clear. |
+| **RSK-08** | **LOW** | **REA Research Corpus Inconsistencies & Windows `.node` Block:** `rea_phase4..8_bundle.json` share an identical hash (`12ACF374`), minor doc attribution conflicts exist (`5651de16` Three vs OpenReplay, `56` vs `57` accessories), and `/quote` internals (`unk_7995e7`) were behind NukePC auth. | Rely solely on verified CSS/screenshot/DOM facts from `02_visual_analysis` / `03_ux_analysis` / `09_responsive_analysis` and BuildMyRig's own superior multi-vendor `/builder` & `/my-builds` logic for authenticated screens. |

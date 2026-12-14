@@ -1,0 +1,19 @@
+# 02 — NukePC Motion & Interactive 3D Evidence Matrix
+
+**Reference Directory:** `D:\My Project\nukepc-reverse-engineering\` (preserved read-only)  
+**Primary Sources:** `05_interactions/ANIMATION_INVENTORY.md`, `05_interactions/SCROLL_INTERACTIONS.md`, `08_3d_analysis/3D_EXPERIENCE_OVERVIEW.md`, `08_3d_analysis/3D_ANIMATION_SPECIFICATION.md`, `08_3d_analysis/CAMERA_AND_CONTROL_ANALYSIS.md`, `08_3d_analysis/3D_PERFORMANCE_ANALYSIS.md`, `11_assets/3D_MODEL_ASSET_INVENTORY.md`, and `evidence_3d_*.png`.
+
+---
+
+## 1. Motion & 3D Feature Evidence Matrix
+
+| Feature | NukePC Verified Behaviour | BuildMyRig Component | Phase 5 Implementation Status | Accessibility & Performance Notes |
+| --- | --- | --- | --- | --- |
+| Hero Entrance Timeline | H1/subtext/CTAs sweep upward cleanly on mount (`power3.out`, staggered intervals) | `HomeHero` + `HomeMotionOrchestrator` | Implemented via `gsap.from` upward sweep (`y: 16 -> 0`, `stagger: 0.1s`) | Kept `opacity: 1` upfront so hero `<h1>` never blocks LCP (`400ms` uncontended) or fails contrast scans; skipped under `prefers-reduced-motion: reduce`. |
+| Hero Ambient Glow | Soft circular radial breathing pulse behind hardware stage (`sine.inOut` loop) | `HomeHero` (`[data-motion="hero-glow"]`) | Implemented for desktop/tablet (`>= 768px`) non-reduced-motion | Disabled cleanly under `prefers-reduced-motion: reduce` and simplified off on compact mobile `< 768px`. |
+| Scroll-Triggered Reveals | GSAP `ScrollTrigger` once-only reveals (`once: true`, staggered entrances) | `HomeWorkloadExplorer`, `HomeShopTrustSection`, `HomeVisualizerSection`, `HomeHowItWorksSection`, `HomeFaqSection` | Implemented via scoped `gsap.matchMedia()` + `ScrollTrigger` (`top 86%`, `once: true`) | Animated GPU `transform` (`y` / subtle `scale`) keeping `opacity: 1` so un-scrolled sections retain >=4.5:1 WCAG contrast before scroll; preserves pure React accordion state. |
+| On-Demand 3D Mount Boundary | Zero upfront WebGL `<canvas>` or 3D JS on load; pointer hover/focus prefetches chunk; click activates stage | `HomeVisualizerShowcaseClient` at `[data-phase5-3d-slot="homepage-showcase"]` | Implemented (`dynamic(..., { ssr: false })` + `onMouseEnter`/`onFocus` dynamic prefetch) | `0` `<canvas>` nodes pre-interaction; clean progress indicator + retry/2D fallback error state. |
+| Interactive Chapters (`01`–`05`) | Overview (`-1`) + `CPU`, `RAM`, `Motherboard`, `GPU`, `PSU` chapters flying camera to focus mesh | `SHOWCASE_CHAPTERS` + `Pc3DCanvas` | Implemented live material highlight (`ember` `0xf05123`), glass fade (`0.12`), & damped `OrbitControls` target interpolation | Live `bindingsRef` update avoids tearing down/rebuilding `WebGLRenderer` on click; supports `ArrowLeft`/`ArrowRight`/`Escape` keyboard cycling + `aria-live`. |
+| Wheel Scroll-Hijack Guard | Wheel zoom stays unlocked only after canvas interaction or `Ctrl+Wheel` so page scroll never traps | `Pc3DCanvas` (`interactiveWheelGuard`) | Implemented (`enableZoom` unlocks on canvas `pointerdown` / `Ctrl+wheel`, locks on `pointerleave`) | Prevents accidental trap while scrolling vertically past Section 4 on desktop/tablet. |
+| Auto-Pause Offscreen | `IntersectionObserver` cancels `requestAnimationFrame` when canvas leaves viewport | `Pc3DCanvas` | Implemented (`threshold: 0.05`) + explicit `Power Off` button | Drops offscreen GPU usage to zero cleanly. |
+| Model Format & Proprietary Gap | NukePC loads proprietary `/models/nukepc-build-v2.glb` (`2.94 MB`) + AMD/GeForce decals + 8-pass `EffectComposer` | `showcase-assembly.ts` + `Pc3DCanvas` | **Approximated via legitimate procedural Three.js hardware enclosure** (`build3DAssemblyPlan`) | Avoids copying proprietary NukePC GLB/brand logos and avoids heavy `GTAOPass`/`BokehPass` shader warnings documented in REA `3D_PERFORMANCE_ANALYSIS.md`. |
