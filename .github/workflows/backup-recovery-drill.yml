@@ -92,8 +92,10 @@ jobs:
             postgres:17 \
             bash -euo pipefail -c '
               psql -h 127.0.0.1 -p 55432 -U postgres -d restore_drill -v ON_ERROR_STOP=1 <<SQL
-                CREATE EXTENSION IF NOT EXISTS pgcrypto;
-                CREATE EXTENSION IF NOT EXISTS pg_trgm;
+                CREATE SCHEMA IF NOT EXISTS extensions;
+                CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+                CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;
+                ALTER DATABASE restore_drill SET search_path TO public, extensions;
                 CREATE ROLE authenticated NOINHERIT;
                 CREATE ROLE anon NOINHERIT;
                 CREATE ROLE service_role NOINHERIT BYPASSRLS;
@@ -104,6 +106,7 @@ jobs:
                 CREATE OR REPLACE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS \$\$ SELECT '\''{}'\''::jsonb \$\$;
                 CREATE SCHEMA IF NOT EXISTS storage;
                 CREATE TABLE IF NOT EXISTS storage.buckets (id text PRIMARY KEY, name text);
+                DROP SCHEMA IF EXISTS public CASCADE;
           SQL
 
               while IFS= read -r uid; do
