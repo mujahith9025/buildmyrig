@@ -1,4 +1,5 @@
-import { BuilderShopContext } from "@/components/customer/builder-shop-context";
+import { AlertTriangle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EnquiryAutofillPanel } from "@/components/customer/enquiry-autofill-panel";
 import { PcBuilderWorkspace } from "@/components/customer/pc-builder-workspace";
 import { getAuthenticatedContext } from "@/lib/auth/guards";
@@ -79,17 +80,21 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
           Answer quick build questions step by step, pick hardware by brand visuals and Top 3
-          compatibility matches, and export a branded PDF ready for shop WhatsApp.
+          compatibility matches, choose an approved local shop at the final step, and export a
+          branded PDF ready for WhatsApp.
         </p>
       </div>
 
-      <BuilderShopContext
-        selectedShop={selection.selectedShop}
-        requestedShopSlug={requestedShopSlug}
-        clearedReason={selection.clearedReason}
-        switchedFromSlug={selection.switchedFromSlug}
-        revalidation={selection.revalidation}
-      />
+      {selection.clearedReason === "SHOP_UNAVAILABLE" ? (
+        <Alert variant="warning">
+          <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+          <AlertTitle>Requested Shop Unavailable</AlertTitle>
+          <AlertDescription>
+            The previously requested shop is pending approval or unavailable. You can configure your
+            PC below and pick an approved shop at the final step.
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       <PcBuilderWorkspace
         initialWorkspace={workspace}
@@ -98,13 +103,9 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
         totalCatalogueCount={totalCatalogueCount}
         initialAutofill={initialAutofill}
         initialPurpose={initialPurpose}
-        defaultViewMode={params.mode === "workspace" ? "workspace" : "wizard"}
       />
 
-      <EnquiryAutofillPanel
-        initialAutofill={initialAutofill}
-        compact={params.mode !== "workspace"}
-      />
+      <EnquiryAutofillPanel initialAutofill={initialAutofill} compact />
     </div>
   );
 }

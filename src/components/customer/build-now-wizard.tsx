@@ -66,7 +66,7 @@ export interface WizardCustomerDetails {
   email: string;
   phone: string;
   location: string;
-  timeline: string;
+  timeline?: string | null;
 }
 
 interface BuildNowWizardProps {
@@ -86,7 +86,8 @@ interface BuildNowWizardProps {
   isCustomerAuthenticated: boolean;
   onSelectComponent: (component: PublicComponentDto, replaceComponentId?: string | null) => void;
   onRemoveComponent: (componentId: string) => void;
-  onSaveBuild?: () => Promise<void>;
+  onShopSlugChange?: (shopSlug: string) => void;
+  onSaveBuild?: (shopSlugOverride?: string) => Promise<void>;
   saving?: boolean;
 }
 
@@ -207,10 +208,10 @@ const WIZARD_STEPS: readonly WizardStepDef[] = [
   },
   {
     id: "summary",
-    shortLabel: "PDF & Send",
-    questionTitle: "Your Custom PC Report is Ready",
+    shortLabel: "Shop & PDF",
+    questionTitle: "Select Shop & Export Your PC Report",
     questionSubtitle:
-      "Download your branded PDF summary and send it directly to a shop on WhatsApp.",
+      "Choose an approved local shop below, download your branded PDF summary, and send it directly on WhatsApp.",
     kind: "summary",
   },
 ];
@@ -395,13 +396,6 @@ function getBeginnerHighlights(comp: PublicComponentDto): string[] {
   return Array.from(new Set(out.filter(Boolean))).slice(0, 2);
 }
 
-const TIMELINE_OPTIONS = [
-  "Ready to buy now",
-  "This week",
-  "Within 30 days",
-  "Just planning / comparing",
-] as const;
-
 export function BuildNowWizard({
   buildName,
   onBuildNameChange,
@@ -413,11 +407,11 @@ export function BuildNowWizard({
   evaluation,
   selectedShop,
   approvedShops,
-  totalCatalogueCount = null,
   initialAutofill,
   isCustomerAuthenticated,
   onSelectComponent,
   onRemoveComponent,
+  onShopSlugChange,
   onSaveBuild,
   saving = false,
 }: BuildNowWizardProps) {
@@ -427,13 +421,14 @@ export function BuildNowWizard({
     email: initialAutofill?.email ?? "",
     phone: initialAutofill?.phone ?? "",
     location: initialAutofill?.city ?? "",
-    timeline: TIMELINE_OPTIONS[0],
+    timeline: null,
   }));
   const [contactError, setContactError] = useState<string | null>(null);
   const [purposeError, setPurposeError] = useState<string | null>(null);
 
-  // Target shop override (uses pre-selected shop or lets user choose inside wizard)
+  // Target shop selected at final step (all approved shops carry the full master catalogue)
   const [chosenShopSlug, setChosenShopSlug] = useState<string>(selectedShop?.slug ?? "");
+  const [shopSelectionError, setShopSelectionError] = useState<string | null>(null);
 
   // Active category picker state inside component steps
   const wizardTopRef = useRef<HTMLElement | null>(null);
@@ -763,7 +758,7 @@ export function BuildNowWizard({
         email: customer.email.trim(),
         phone: customer.phone.trim(),
         location: customer.location.trim() || null,
-        timeline: customer.timeline,
+        timeline: null,
         notes: purposeNotes.trim() || null,
       },
       items: items.map((i) => ({
@@ -775,9 +770,28 @@ export function BuildNowWizard({
   );
   const currentPdfSignature = useMemo(() => JSON.stringify(currentPdfPayload), [currentPdfPayload]);
 
+  function handleSelectFinalShop(slug: string) {
+    setChosenShopSlug(slug);
+    setShopSelectionError(null);
+    onShopSlugChange?.(slug);
+    if (slug) {
+      void fetch("/api/v1/shop-selection", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shopSlug: slug }),
+      }).catch(() => undefined);
+    }
+  }
+
   async function buildPdfFile(): Promise<File | null> {
     if (items.length === 0) {
       toast.error("Add at least one component before exporting your PDF report.");
+      return null;
+    }
+    if (approvedShops.length > 0 && !activeShopOption) {
+      const msg = "Please select an approved local shop below before exporting your PDF report.";
+      setShopSelectionError(msg);
+      toast.error(msg);
       return null;
     }
     if (
@@ -869,7 +883,9 @@ export function BuildNowWizard({
     `Phone: ${customer.phone || "-"}`,
     `Email: ${customer.email || "-"}`,
     ...(customer.location ? [`City: ${customer.location}`] : []),
-    `Timeline: ${customer.timeline}`,
+    ...(activeShopOption
+      ? [`Selected Shop: ${activeShopOption.name} (${activeShopOption.city})`]
+      : []),
     "",
     `*Selected Components (${items.length})*`,
     ...items.map(
@@ -1187,179 +1203,70 @@ export function BuildNowWizard({
 
       {/* Main Step Body */}
       <div className="relative z-10 p-4 pb-6 sm:p-6">
-        {/* STEP 1: CUSTOMER DETAILS & SHOP */}
+        {/* STEP 1: CUSTOMER DETAILS ONLY */}
         {currentStep.kind === "contact" ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="wizard-full-name"
-                    className="text-xs font-medium text-frost-muted"
-                  >
-                    Full Name <span className="text-ember-bright">*</span>
-                  </label>
-                  <Input
-                    id="wizard-full-name"
-                    value={customer.fullName}
-                    onChange={(e) => setCustomer((c) => ({ ...c, fullName: e.target.value }))}
-                    placeholder="e.g. Aarav Sharma"
-                    className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="wizard-phone" className="text-xs font-medium text-frost-muted">
-                    Phone / WhatsApp Number <span className="text-ember-bright">*</span>
-                  </label>
-                  <Input
-                    id="wizard-phone"
-                    type="tel"
-                    value={customer.phone}
-                    onChange={(e) => setCustomer((c) => ({ ...c, phone: e.target.value }))}
-                    placeholder="e.g. +91 98765 43210"
-                    className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="wizard-email" className="text-xs font-medium text-frost-muted">
-                    Email ID <span className="text-ember-bright">*</span>
-                  </label>
-                  <Input
-                    id="wizard-email"
-                    type="email"
-                    value={customer.email}
-                    onChange={(e) => setCustomer((c) => ({ ...c, email: e.target.value }))}
-                    placeholder="e.g. name@example.com"
-                    className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="wizard-location" className="text-xs font-medium text-frost-muted">
-                    City / Location (Optional)
-                  </label>
-                  <Input
-                    id="wizard-location"
-                    value={customer.location}
-                    onChange={(e) => setCustomer((c) => ({ ...c, location: e.target.value }))}
-                    placeholder="e.g. Bengaluru, Chennai, Mumbai"
-                    className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
-                  />
-                </div>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label htmlFor="wizard-full-name" className="text-xs font-medium text-frost-muted">
+                  Full Name <span className="text-ember-bright">*</span>
+                </label>
+                <Input
+                  id="wizard-full-name"
+                  value={customer.fullName}
+                  onChange={(e) => setCustomer((c) => ({ ...c, fullName: e.target.value }))}
+                  placeholder="e.g. Aarav Sharma"
+                  className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
+                />
               </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-frost-muted">
-                  When are you planning to buy?
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {TIMELINE_OPTIONS.map((tl) => (
-                    <button
-                      key={tl}
-                      type="button"
-                      onClick={() => setCustomer((c) => ({ ...c, timeline: tl }))}
-                      className={cn(
-                        "min-h-10 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
-                        customer.timeline === tl
-                          ? "border-ember-bright bg-ember text-white"
-                          : "border-white/15 bg-obsidian-panel text-frost-muted hover:border-white/35 hover:text-frost",
-                      )}
-                    >
-                      {tl}
-                    </button>
-                  ))}
-                </div>
+              <div className="space-y-1.5">
+                <label htmlFor="wizard-phone" className="text-xs font-medium text-frost-muted">
+                  Phone / WhatsApp Number <span className="text-ember-bright">*</span>
+                </label>
+                <Input
+                  id="wizard-phone"
+                  type="tel"
+                  value={customer.phone}
+                  onChange={(e) => setCustomer((c) => ({ ...c, phone: e.target.value }))}
+                  placeholder="e.g. +91 98765 43210"
+                  className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
+                />
               </div>
-
-              {contactError ? (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-red-500/40 bg-red-500/15 px-3.5 py-2.5 text-xs font-medium text-red-200"
-                >
-                  {contactError}
-                </p>
-              ) : null}
+              <div className="space-y-1.5">
+                <label htmlFor="wizard-email" className="text-xs font-medium text-frost-muted">
+                  Email ID <span className="text-ember-bright">*</span>
+                </label>
+                <Input
+                  id="wizard-email"
+                  type="email"
+                  value={customer.email}
+                  onChange={(e) => setCustomer((c) => ({ ...c, email: e.target.value }))}
+                  placeholder="e.g. name@example.com"
+                  className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="wizard-location" className="text-xs font-medium text-frost-muted">
+                  City / Location (Optional)
+                </label>
+                <Input
+                  id="wizard-location"
+                  value={customer.location}
+                  onChange={(e) => setCustomer((c) => ({ ...c, location: e.target.value }))}
+                  placeholder="e.g. Bengaluru, Chennai, Mumbai"
+                  className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
+                />
+              </div>
             </div>
 
-            <div className="space-y-3 rounded-2xl border border-white/12 bg-obsidian-panel/80 p-4 lg:col-span-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-display text-sm font-semibold text-frost">
-                  <Store className="h-4 w-4 text-ember-bright" aria-hidden="true" />
-                  Approved Local Shop (Optional)
-                </span>
-                <Link
-                  href="/shops"
-                  className="text-xs font-medium text-ember-soft hover:text-ember-bright hover:underline"
-                >
-                  Explore Shops
-                </Link>
-              </div>
-              <p className="text-xs leading-relaxed text-frost-muted">
-                Choose a shop now to inspect local availability and send your final PDF
-                specification straight to their WhatsApp number—or configure first using the full{" "}
-                {totalCatalogueCount ? `${totalCatalogueCount.toLocaleString()}-part ` : ""}
-                Master Catalogue.
+            {contactError ? (
+              <p
+                role="alert"
+                className="rounded-xl border border-red-500/40 bg-red-500/15 px-3.5 py-2.5 text-xs font-medium text-red-200"
+              >
+                {contactError}
               </p>
-
-              {approvedShops.length > 0 ? (
-                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                  <button
-                    type="button"
-                    onClick={() => setChosenShopSlug("")}
-                    className={cn(
-                      "flex w-full items-center justify-between rounded-xl border p-3 text-left text-xs transition-colors",
-                      !chosenShopSlug
-                        ? "border-ember-bright bg-obsidian-surface text-frost"
-                        : "border-white/10 bg-obsidian text-frost-muted hover:border-white/30",
-                    )}
-                  >
-                    <div>
-                      <p className="font-semibold text-frost">Full Master Catalogue (All Brands)</p>
-                      <p className="text-[11px] text-frost-subtle">
-                        Pick parts freely, attach shop later
-                      </p>
-                    </div>
-                    {!chosenShopSlug ? <Check className="h-4 w-4 text-ember-bright" /> : null}
-                  </button>
-                  {approvedShops.map((shop) => (
-                    <button
-                      key={shop.id}
-                      type="button"
-                      onClick={() => setChosenShopSlug(shop.slug)}
-                      className={cn(
-                        "flex w-full items-center justify-between rounded-xl border p-3 text-left text-xs transition-colors",
-                        chosenShopSlug === shop.slug
-                          ? "border-ember-bright bg-obsidian-surface text-frost"
-                          : "border-white/10 bg-obsidian text-frost-muted hover:border-white/30",
-                      )}
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold text-frost">{shop.name}</p>
-                        <p className="truncate text-[11px] text-frost-subtle">
-                          {shop.city}, {shop.state}
-                          {shop.whatsappDisplay ? " · WhatsApp Ready" : ""}
-                        </p>
-                      </div>
-                      {chosenShopSlug === shop.slug ? (
-                        <Check className="h-4 w-4 shrink-0 text-ember-bright" />
-                      ) : null}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="rounded-xl border border-white/10 bg-obsidian/70 p-3 text-xs text-frost-muted">
-                  Configuring with the{" "}
-                  <span className="font-semibold text-frost">
-                    Master Catalogue (
-                    {totalCatalogueCount
-                      ? `${totalCatalogueCount.toLocaleString()} verified parts`
-                      : "verified parts"}
-                    )
-                  </span>
-                  . You can export your branded PDF report right away and send it once shops go
-                  live.
-                </div>
-              )}
-            </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -2395,34 +2302,93 @@ export function BuildNowWizard({
                   </p>
                 </div>
 
-                {/* Shop Selector inside Final Step */}
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="wizard-summary-shop"
-                    className="text-xs font-medium text-frost-muted"
-                  >
-                    Destination Shop
-                  </label>
-                  <select
-                    id="wizard-summary-shop"
-                    value={chosenShopSlug}
-                    onChange={(e) => setChosenShopSlug(e.target.value)}
-                    className="min-h-11 w-full rounded-xl border border-white/15 bg-obsidian px-3 text-xs text-frost"
-                  >
-                    <option value="">Master Specification (No specific shop selected)</option>
-                    {approvedShops.map((s) => (
-                      <option key={s.id} value={s.slug}>
-                        {s.name} ({s.city}) {s.whatsappDisplay ? `- WA: ${s.whatsappDisplay}` : ""}
-                      </option>
-                    ))}
-                  </select>
+                {/* Verified Approved Local Shop Selector inside Final Step (Required when shops exist) */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 font-display text-sm font-semibold text-frost">
+                      <Store className="h-4 w-4 text-ember-bright" aria-hidden="true" />
+                      Approved Local Shop <span className="text-ember-bright">*</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                      Verified Shops Only
+                    </span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-frost-muted">
+                    Select your preferred verified shop to attach your PDF specification and send on
+                    WhatsApp. All approved shops stock the complete Master Catalogue.
+                  </p>
+
+                  {approvedShops.length > 0 ? (
+                    <div
+                      role="radiogroup"
+                      aria-label="Select approved local shop"
+                      className="max-h-56 space-y-2 overflow-y-auto pr-1"
+                    >
+                      {approvedShops.map((shop) => {
+                        const isSelected = activeShopOption?.slug === shop.slug;
+                        return (
+                          <button
+                            key={shop.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            onClick={() => handleSelectFinalShop(shop.slug)}
+                            className={cn(
+                              "flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border p-3 text-left text-xs transition-colors",
+                              isSelected
+                                ? "border-ember-bright bg-obsidian text-frost shadow-xs"
+                                : "border-white/12 bg-obsidian-panel text-frost-muted hover:border-white/35 hover:text-frost",
+                            )}
+                          >
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="flex items-center gap-1.5">
+                                <p className="truncate font-semibold text-frost">{shop.name}</p>
+                                <span className="shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                                  Verified
+                                </span>
+                              </div>
+                              <p className="truncate text-[11px] text-frost-subtle">
+                                {shop.city}, {shop.state}
+                                {shop.whatsappDisplay ? " · WhatsApp Ready" : ""}
+                              </p>
+                            </div>
+                            {isSelected ? (
+                              <CheckCircle2
+                                className="h-4 w-4 shrink-0 text-ember-bright"
+                                aria-hidden="true"
+                              />
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                      No approved shops are active right now. Check back once partner shops are
+                      verified.
+                    </div>
+                  )}
+
+                  {shopSelectionError ? (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-red-500/40 bg-red-500/15 px-3 py-2 text-xs font-medium text-red-200"
+                    >
+                      {shopSelectionError}
+                    </p>
+                  ) : null}
                 </div>
 
                 {/* Action Buttons */}
                 <div className="space-y-2.5 pt-1">
                   <Button
                     type="button"
-                    disabled={pdfGenerating || items.length === 0}
+                    disabled={
+                      pdfGenerating ||
+                      items.length === 0 ||
+                      (approvedShops.length > 0 && !activeShopOption)
+                    }
                     onClick={handleDownloadPdf}
                     className="bmr-cta-glow min-h-12 w-full justify-between rounded-xl bg-ember px-4 text-sm font-semibold text-white hover:bg-ember-hover"
                   >
@@ -2438,7 +2404,11 @@ export function BuildNowWizard({
                   <Button
                     type="button"
                     variant="outline"
-                    disabled={pdfGenerating || items.length === 0}
+                    disabled={
+                      pdfGenerating ||
+                      items.length === 0 ||
+                      (approvedShops.length > 0 && !activeShopOption)
+                    }
                     onClick={handleNativeSharePdf}
                     className="min-h-11 w-full justify-center gap-2 rounded-xl border-white/20 bg-white/[0.06] text-xs font-semibold text-frost hover:bg-white/12"
                   >
@@ -2461,7 +2431,7 @@ export function BuildNowWizard({
                       <AlertTriangle className="mb-1 h-4 w-4 text-amber-300" aria-hidden="true" />
                       {activeShopOption
                         ? "This shop has not published a verified WhatsApp number yet."
-                        : "Select an approved shop with WhatsApp above (or copy the build message below after downloading your PDF)."}
+                        : "Select a verified local shop above to export your PDF and open WhatsApp chat."}
                     </div>
                   )}
 
@@ -2482,12 +2452,12 @@ export function BuildNowWizard({
                     </span>
                   </Button>
 
-                  {onSaveBuild && selectedShop && isCustomerAuthenticated ? (
+                  {onSaveBuild && activeShopOption && isCustomerAuthenticated ? (
                     <Button
                       type="button"
                       variant="outline"
                       disabled={saving || items.length === 0}
-                      onClick={() => void onSaveBuild()}
+                      onClick={() => void onSaveBuild(activeShopOption.slug)}
                       className="min-h-11 w-full justify-center gap-2 rounded-xl border-ember/50 bg-ember/10 text-xs font-semibold text-ember-soft hover:bg-ember/20"
                     >
                       <ShieldCheck className="h-4 w-4" aria-hidden="true" />

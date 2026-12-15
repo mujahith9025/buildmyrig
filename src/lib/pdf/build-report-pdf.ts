@@ -282,7 +282,9 @@ export async function generatePremiumBuildReportPdf(
     ["Phone", toPdfSafeText(input.customer.phone, 24)],
     ["Email", toPdfSafeText(input.customer.email, 38)],
     ["Location", toPdfSafeText(input.customer.location || "Not specified", 32)],
-    ["Timeline", toPdfSafeText(input.customer.timeline || "Ready to enquire", 32)],
+    ...(input.customer.timeline
+      ? ([["Timeline", toPdfSafeText(input.customer.timeline, 32)]] as Array<[string, string]>)
+      : []),
   ];
   let cy = y - 38;
   for (const [k, v] of custRows) {
