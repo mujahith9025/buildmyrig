@@ -128,7 +128,7 @@ export function buildShowcaseAssemblyPlan(): PcAssembly3DPlan {
         "showcase-cabinet",
         "cabinet",
         "Cabinet",
-        "Reference ATX Dual-Glass",
+        "ATX Dual-Glass Chassis",
         {
           supportedMoboFormFactors: ["ATX", "Micro-ATX", "Mini-ITX"],
           maxGpuLengthMm: 350,
@@ -143,7 +143,7 @@ export function buildShowcaseAssemblyPlan(): PcAssembly3DPlan {
         "showcase-mobo",
         "motherboard",
         "Motherboard",
-        "ATX Reference Board",
+        "ATX Workstation Board",
         { socket: "AM5", ramType: "DDR5", formFactor: "ATX", m2Slots: 3 },
         { socket: "AM5", ddrGeneration: "DDR5", formFactor: "ATX" },
       ),

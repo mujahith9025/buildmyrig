@@ -354,7 +354,7 @@ export function ShopReportsClient({ initialReport }: { initialReport: ShopAnalyt
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-surface-elevated">
                   <div
-                    className="h-full rounded-full bg-primary transition-all"
+                    className="h-full rounded-full bg-primary transition-[width]"
                     style={{ width: `${Math.round((row.count / maxStatusCount) * 100)}%` }}
                   />
                 </div>

@@ -363,7 +363,7 @@ export function PublicCatalogueClient({
                     setCategory("");
                     void runFilter({ page: 1, category: "" });
                   }}
-                  className={`flex min-h-9 w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+                  className={`flex min-h-11 w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                     category === ""
                       ? "border-primary bg-primary font-semibold text-on-primary"
                       : "border-transparent text-secondary-foreground hover:bg-surface-elevated hover:text-foreground"
@@ -379,7 +379,7 @@ export function PublicCatalogueClient({
                       setCategory(cat.slug);
                       void runFilter({ page: 1, category: cat.slug });
                     }}
-                    className={`flex min-h-9 w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+                    className={`flex min-h-11 w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                       category === cat.slug
                         ? "border-primary bg-primary font-semibold text-on-primary"
                         : "border-transparent text-secondary-foreground hover:bg-surface-elevated hover:text-foreground"
@@ -398,7 +398,7 @@ export function PublicCatalogueClient({
               aria-label="Filter by manufacturer"
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
-              placeholder="Manufacturer (AMD, ASUS...)"
+              placeholder="Manufacturer (AMD, ASUS…)"
             />
             <div className="grid grid-cols-2 gap-2">
               <Input
@@ -467,7 +467,7 @@ export function PublicCatalogueClient({
                   aria-label="Search component model, brand, chipset, or SKU"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="Search Ryzen 7, B650, RTX 4070, NVMe..."
+                  placeholder="Search Ryzen 7, B650, RTX 4070, NVMe…"
                   className="min-w-0 flex-1 rounded-xl"
                 />
                 <Button type="submit" loading={loading} aria-label="Apply catalogue filters">
@@ -717,7 +717,7 @@ export function PublicCatalogueClient({
                         <div className="absolute right-2.5 top-2.5 z-10">
                           {renderAvailabilityBadge(comp.shopAvailability)}
                         </div>
-                        {comp.primaryImageUrl ? (
+                        {comp.primaryImageUrl?.trim() ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={comp.primaryImageUrl}

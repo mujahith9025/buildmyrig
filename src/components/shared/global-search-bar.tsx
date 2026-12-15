@@ -29,7 +29,7 @@ const MAX_HISTORY = 5;
 export function GlobalSearchBar({
   targetPath,
   storageKey,
-  placeholder = "Search shops, hardware, builds...",
+  placeholder = "Search shops, hardware, builds…",
   buttonClassName,
   compactTrigger = false,
 }: GlobalSearchBarProps) {
@@ -208,7 +208,6 @@ export function GlobalSearchBar({
               ref={inputRef}
               id="global-search-modal-input"
               type="search"
-              autoFocus
               value={query}
               onChange={(e) => {
                 const next = e.target.value;

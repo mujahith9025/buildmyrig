@@ -14,7 +14,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,6 +75,8 @@ export function CompareWorkspaceClient({
   const [savedComparisons, setSavedComparisons] =
     useState<SavedComparisonDto[]>(initialSavedComparisons);
   const [saveTitle, setSaveTitle] = useState("");
+  const compResultsRef = useRef<HTMLDivElement | null>(null);
+  const buildResultsRef = useRef<HTMLDivElement | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -140,6 +142,9 @@ export function CompareWorkspaceClient({
         return;
       }
       setComponentReport(json.data);
+      window.requestAnimationFrame(() => {
+        compResultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     } finally {
       setLoading(false);
     }
@@ -183,6 +188,9 @@ export function CompareWorkspaceClient({
         return;
       }
       setBuildReport(json.data);
+      window.requestAnimationFrame(() => {
+        buildResultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     } finally {
       setLoading(false);
     }
@@ -400,7 +408,7 @@ export function CompareWorkspaceClient({
           </Card>
 
           {componentReport ? (
-            <div className="space-y-4">
+            <div ref={compResultsRef} className="scroll-mt-24 space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="primary">{componentReport.category.name}</Badge>
@@ -421,7 +429,7 @@ export function CompareWorkspaceClient({
                       aria-label="Title for saved comparison"
                       value={saveTitle}
                       onChange={(e) => setSaveTitle(e.target.value)}
-                      placeholder="Save comparison name..."
+                      placeholder="Save comparison name…"
                       className="h-10 sm:w-52"
                     />
                     <Button
@@ -624,7 +632,7 @@ export function CompareWorkspaceClient({
           )}
 
           {buildReport ? (
-            <div className="space-y-4">
+            <div ref={buildResultsRef} className="scroll-mt-24 space-y-4">
               <Alert variant="info">
                 <AlertTitle>Build Comparison Summary</AlertTitle>
                 <AlertDescription className="text-xs">

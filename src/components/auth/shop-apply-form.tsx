@@ -96,8 +96,8 @@ export function ShopApplyForm({
       <CardHeader>
         <h1 className="font-display text-2xl font-bold tracking-tight">Partner Shop Application</h1>
         <CardDescription>
-          Submit your shop profile for Super Admin review. Dashboard access unlocks only after
-          approval.
+          Submit your shop profile for BuildMyRig verification review. Dashboard access unlocks only
+          after approval.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

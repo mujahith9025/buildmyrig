@@ -115,9 +115,14 @@ export function GlobalSearchResultsClient({
     <div className="space-y-6">
       <div className="space-y-1.5 border-b border-border pb-5">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="primary">Role Scope: {data.role}</Badge>
+          {data.role === "SUPER_ADMIN" || data.role === "SHOP_OWNER" ? (
+            <Badge variant="primary">Role Scope: {data.role}</Badge>
+          ) : null}
           <span className="text-xs text-muted-foreground tabular-nums">
-            {data.pagination.totalCount} matches · {data.durationMs}ms
+            {data.pagination.totalCount} {data.pagination.totalCount === 1 ? "match" : "matches"}
+            {data.role === "SUPER_ADMIN" || data.role === "SHOP_OWNER"
+              ? ` · ${data.durationMs}ms`
+              : ""}
           </span>
         </div>
         <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{heading}</h1>
@@ -147,7 +152,7 @@ export function GlobalSearchResultsClient({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type brand, model, spec, shop, build, or enquiry ref..."
+                placeholder="Type brand, model, spec, shop, build, or enquiry ref…"
                 className="min-h-11 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm text-foreground"
               />
             </div>

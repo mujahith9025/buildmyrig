@@ -410,7 +410,7 @@ export function EnquiryDetailClient({
 
                 {sections.length > 0 ? (
                   <details className="mt-2.5 rounded-lg border border-border/70 bg-surface px-3 py-2">
-                    <summary className="flex min-h-8 cursor-pointer items-center justify-between font-medium text-foreground">
+                    <summary className="flex min-h-11 cursor-pointer items-center justify-between font-medium text-foreground">
                       <span>Technical Specifications</span>
                       <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     </summary>

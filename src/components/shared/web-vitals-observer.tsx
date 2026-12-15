@@ -8,10 +8,12 @@ import {
 } from "@/lib/validation/telemetry";
 
 const ALLOWED_SET = new Set<string>(ALLOWED_RUM_METRICS);
+const sentMetricKeys = new Set<string>();
+const MAX_SESSION_BEACONS = 18;
 
 /**
  * Privacy-preserving, zero-cookie Core Web Vitals reporter.
- * Dispatches anonymized LCP/INP/CLS/FCP/TTFB samples in production builds only.
+ * Dispatches deduplicated anonymized LCP/INP/CLS/FCP/TTFB samples in production builds only.
  */
 export function WebVitalsObserver() {
   useReportWebVitals((metric) => {
@@ -21,6 +23,12 @@ export function WebVitalsObserver() {
       return;
     }
     if (!ALLOWED_SET.has(metric.name)) return;
+    if (sentMetricKeys.size >= MAX_SESSION_BEACONS) return;
+
+    const pathname = sanitizeRoutePathname(window.location.pathname);
+    const dedupeKey = `${pathname}:${metric.name}`;
+    if (sentMetricKeys.has(dedupeKey)) return;
+    sentMetricKeys.add(dedupeKey);
 
     const payload = JSON.stringify({
       metricName: metric.name,
@@ -31,7 +39,7 @@ export function WebVitalsObserver() {
         metric.rating === "poor"
           ? metric.rating
           : "good",
-      pathname: sanitizeRoutePathname(window.location.pathname),
+      pathname,
       deviceClass: classifyDeviceClass(window.innerWidth),
     });
 

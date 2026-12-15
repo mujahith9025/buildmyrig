@@ -478,7 +478,7 @@ export function compareComponentsByCategory(
       const sorted = [...numericVals].sort((a, b) => (b.numericValue ?? 0) - (a.numericValue ?? 0));
       const top = sorted[0]!;
       const bottom = sorted[sorted.length - 1]!;
-      const diff = (top.numericValue ?? 0) - (bottom.numericValue ?? 0);
+      const diff = Number(((top.numericValue ?? 0) - (bottom.numericValue ?? 0)).toFixed(2));
       if (diff > 0) {
         const topComp = components.find((c) => c.id === top.componentId)!;
         const unitSuffix = field.unit ? ` ${field.unit}` : "";

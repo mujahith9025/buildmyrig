@@ -466,3 +466,20 @@ export async function listWizardApprovedShops(deps?: {
 
   return assertCustomerPricePrivacy(mapped);
 }
+
+export async function countApprovedMasterComponents(deps?: {
+  supabase?: SupabaseClient<Database> | null;
+}): Promise<number | null> {
+  if (!deps?.supabase && !isSupabaseConfigured()) return null;
+  const supabase = deps?.supabase ?? (await getSupabaseServerClient());
+  if (!supabase) return null;
+
+  const { count } = await supabase
+    .from("components")
+    .select("id", { count: "exact", head: true })
+    .eq("approval_status", "APPROVED")
+    .eq("is_active", true)
+    .is("deleted_at", null);
+
+  return typeof count === "number" && count > 0 ? count : null;
+}

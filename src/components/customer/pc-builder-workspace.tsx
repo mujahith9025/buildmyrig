@@ -64,6 +64,7 @@ interface PcBuilderWorkspaceProps {
   initialWorkspace: HydratedBuilderWorkspaceDto;
   isCustomerAuthenticated: boolean;
   approvedShops?: WizardApprovedShopOption[];
+  totalCatalogueCount?: number | null;
   initialAutofill?: CustomerEnquiryAutofillDto | null;
   initialPurpose?: PcBuildPurpose | null;
   defaultViewMode?: "wizard" | "workspace";
@@ -114,6 +115,7 @@ export function PcBuilderWorkspace({
   initialWorkspace,
   isCustomerAuthenticated,
   approvedShops = [],
+  totalCatalogueCount = null,
   initialAutofill = null,
   initialPurpose = null,
   defaultViewMode = "wizard",
@@ -625,7 +627,7 @@ export function PcBuilderWorkspace({
             role="tab"
             aria-selected={viewMode === "wizard"}
             onClick={() => setViewMode("wizard")}
-            className={`min-h-9 rounded-full px-4 text-xs font-semibold transition-colors ${
+            className={`min-h-11 rounded-full px-4 text-xs font-semibold transition-colors ${
               viewMode === "wizard"
                 ? "bg-primary text-on-primary shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -638,7 +640,7 @@ export function PcBuilderWorkspace({
             role="tab"
             aria-selected={viewMode === "workspace"}
             onClick={() => setViewMode("workspace")}
-            className={`min-h-9 rounded-full px-4 text-xs font-semibold transition-colors ${
+            className={`min-h-11 rounded-full px-4 text-xs font-semibold transition-colors ${
               viewMode === "workspace"
                 ? "bg-primary text-on-primary shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -672,6 +674,7 @@ export function PcBuilderWorkspace({
           evaluation={evaluation}
           selectedShop={selectedShop}
           approvedShops={approvedShops}
+          totalCatalogueCount={totalCatalogueCount}
           initialAutofill={initialAutofill}
           isCustomerAuthenticated={isCustomerAuthenticated}
           onSelectComponent={(comp, replaceId) => applyRecommendedComponent(comp, replaceId)}
@@ -744,7 +747,7 @@ export function PcBuilderWorkspace({
                     setDirty(true);
                   }}
                   onBlur={() => void syncDraftToServer(items, buildName)}
-                  placeholder="Enter a name for your PC build..."
+                  placeholder="Enter a name for your PC build…"
                   className="font-display text-lg font-semibold sm:max-w-lg"
                 />
               </div>
@@ -805,7 +808,7 @@ export function PcBuilderWorkspace({
                 setDirty(true);
               }}
               onBlur={() => void syncDraftToServer(items, buildName, purpose, purposeNotes)}
-              placeholder="Optional workload notes (e.g. 1440p 144Hz FPS, Blender Cycles, dual 4K display)..."
+              placeholder="Optional workload notes (e.g. 1440p 144Hz FPS, Blender Cycles, dual 4K display)…"
               className="text-sm sm:max-w-xl"
             />
           </div>

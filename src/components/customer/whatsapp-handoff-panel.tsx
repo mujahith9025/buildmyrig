@@ -289,7 +289,7 @@ export function WhatsAppHandoffPanel({
 
         {/* Collapsible Message Preview */}
         <details className="rounded-xl border border-border bg-surface-elevated p-3.5 text-xs">
-          <summary className="flex min-h-9 cursor-pointer items-center justify-between gap-2 font-medium text-foreground">
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 font-medium text-foreground">
             <span>
               Preview Prefilled Message ({handoff.charCount} chars
               {handoff.isCompact ? " · compact format" : ""})

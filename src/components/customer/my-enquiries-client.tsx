@@ -196,7 +196,7 @@ export function MyEnquiriesClient({
                   void fetchFiltered({ q: nextVal, page: 1 });
                 }, 250);
               }}
-              placeholder="Search reference (BMR-ENQ-...) or build..."
+              placeholder="Search reference (BMR-ENQ-…) or build…"
               className="min-h-11 pl-9 text-sm"
             />
           </div>

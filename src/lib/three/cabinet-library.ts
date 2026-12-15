@@ -182,7 +182,7 @@ export function resolveCabinetModelSpec(cabinet: PublicComponentDto | null): Cab
     archetypeId,
     componentId: cabinet?.id ?? null,
     brand: cabinet?.brand ?? "BuildMyRig Reference",
-    modelName: cabinet?.modelName ?? "Standard Mid-Tower Reference Chassis",
+    modelName: cabinet?.modelName ?? "Standard Mid-Tower Chassis",
     representationType: "PROCEDURAL_PARAMETRIC",
     isExactManufacturerModel: false,
     assetUrl: null,

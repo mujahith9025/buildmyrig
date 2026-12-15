@@ -82,6 +82,7 @@ interface BuildNowWizardProps {
   evaluation: BuilderCompatibilityEvaluation;
   selectedShop: PublicShopDetailDto | null;
   approvedShops: WizardApprovedShopOption[];
+  totalCatalogueCount?: number | null;
   initialAutofill: CustomerEnquiryAutofillDto | null;
   isCustomerAuthenticated: boolean;
   onSelectComponent: (component: PublicComponentDto, replaceComponentId?: string | null) => void;
@@ -251,10 +252,22 @@ const STORAGE_SIZE_OPTIONS: ReadonlyArray<{
   label: string;
   badge?: string;
   hint: string;
+  hddHint?: string;
   secondaryOnly?: boolean;
 }> = [
-  { tier: "256GB", label: "256 GB", hint: "Windows & basic apps (SSD)" },
-  { tier: "512GB", label: "512 GB", badge: "Popular", hint: "OS + daily apps & 4–6 games (SSD)" },
+  {
+    tier: "256GB",
+    label: "256 GB",
+    hint: "Windows & basic apps (SSD)",
+    hddHint: "HDDs start at 1 TB — switch to SSD above for 256 GB",
+  },
+  {
+    tier: "512GB",
+    label: "512 GB",
+    badge: "Popular",
+    hint: "OS + daily apps & 4–6 games (SSD)",
+    hddHint: "HDDs start at 1 TB — switch to SSD above for 512 GB",
+  },
   { tier: "1TB", label: "1 TB", hint: "Plenty of room for games & media" },
   { tier: "2TB", label: "2 TB", hint: "Large game library or 4K projects" },
   { tier: "4TB+", label: "4 TB+", hint: "Massive archive & backup space", secondaryOnly: true },
@@ -401,6 +414,7 @@ export function BuildNowWizard({
   evaluation,
   selectedShop,
   approvedShops,
+  totalCatalogueCount = null,
   initialAutofill,
   isCustomerAuthenticated,
   onSelectComponent,
@@ -448,6 +462,7 @@ export function BuildNowWizard({
   const [pdfGenerating, setPdfGenerating] = useState(false);
   const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
   const [lastPdfFile, setLastPdfFile] = useState<File | null>(null);
+  const [lastPdfSignature, setLastPdfSignature] = useState<string | null>(null);
   const [reportRef] = useState(
     () =>
       `BMR-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -737,6 +752,30 @@ export function BuildNowWizard({
     secondaryStorageItem,
   ]);
 
+  const currentPdfPayload = useMemo(
+    () => ({
+      buildName: buildName.trim() || "BuildMyRig Custom PC",
+      purpose,
+      purposeNotes: purposeNotes.trim() || null,
+      shopSlug: activeShopOption?.slug || null,
+      referenceCode: reportRef,
+      customer: {
+        fullName: customer.fullName.trim(),
+        email: customer.email.trim(),
+        phone: customer.phone.trim(),
+        location: customer.location.trim() || null,
+        timeline: customer.timeline,
+        notes: purposeNotes.trim() || null,
+      },
+      items: items.map((i) => ({
+        componentId: i.component.id,
+        quantity: i.quantity,
+      })),
+    }),
+    [activeShopOption?.slug, buildName, customer, items, purpose, purposeNotes, reportRef],
+  );
+  const currentPdfSignature = useMemo(() => JSON.stringify(currentPdfPayload), [currentPdfPayload]);
+
   async function buildPdfFile(): Promise<File | null> {
     if (items.length === 0) {
       toast.error("Add at least one component before exporting your PDF report.");
@@ -751,31 +790,16 @@ export function BuildNowWizard({
       goToStep(0);
       return null;
     }
+    if (lastPdfFile && lastPdfSignature === currentPdfSignature) {
+      return lastPdfFile;
+    }
 
     setPdfGenerating(true);
     try {
       const res = await fetch("/api/v1/builder/report-pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          buildName: buildName.trim() || "BuildMyRig Custom PC",
-          purpose,
-          purposeNotes: purposeNotes.trim() || null,
-          shopSlug: activeShopOption?.slug || null,
-          referenceCode: reportRef,
-          customer: {
-            fullName: customer.fullName.trim(),
-            email: customer.email.trim(),
-            phone: customer.phone.trim(),
-            location: customer.location.trim() || null,
-            timeline: customer.timeline,
-            notes: purposeNotes.trim() || null,
-          },
-          items: items.map((i) => ({
-            componentId: i.component.id,
-            quantity: i.quantity,
-          })),
-        }),
+        body: JSON.stringify(currentPdfPayload),
       });
 
       if (!res.ok) {
@@ -793,6 +817,7 @@ export function BuildNowWizard({
       const url = URL.createObjectURL(blob);
       setPdfBlobUrl(url);
       setLastPdfFile(file);
+      setLastPdfSignature(currentPdfSignature);
       return file;
     } catch {
       toast.error("Network error while generating your PDF report.");
@@ -817,7 +842,7 @@ export function BuildNowWizard({
   }
 
   async function handleNativeSharePdf() {
-    const file = lastPdfFile ?? (await buildPdfFile());
+    const file = await buildPdfFile();
     if (!file) return;
     if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
       try {
@@ -895,7 +920,7 @@ export function BuildNowWizard({
       <div
         key={comp.id}
         className={cn(
-          "group flex flex-col justify-between gap-2.5 rounded-2xl border p-3.5 transition-all duration-200 motion-reduce:transition-none",
+          "group flex flex-col justify-between gap-2.5 rounded-2xl border p-3.5 transition-[border-color,background-color,box-shadow] duration-200 motion-reduce:transition-none",
           isSelected
             ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d,0_14px_30px_-14px_rgba(255,106,61,0.55)]"
             : rankBadge?.highlight
@@ -1142,7 +1167,7 @@ export function BuildNowWizard({
                 type="button"
                 onClick={() => goToStep(idx)}
                 className={cn(
-                  "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                   isCurrent
                     ? "border-ember-bright bg-ember text-white"
                     : hasPart
@@ -1271,8 +1296,9 @@ export function BuildNowWizard({
               </div>
               <p className="text-xs leading-relaxed text-frost-muted">
                 Choose a shop now to inspect local availability and send your final PDF
-                specification straight to their WhatsApp number—or configure first using the full
-                2,176-part Master Catalogue.
+                specification straight to their WhatsApp number—or configure first using the full{" "}
+                {totalCatalogueCount ? `${totalCatalogueCount.toLocaleString()}-part ` : ""}
+                Master Catalogue.
               </p>
 
               {approvedShops.length > 0 ? (
@@ -1324,7 +1350,11 @@ export function BuildNowWizard({
                 <div className="rounded-xl border border-white/10 bg-obsidian/70 p-3 text-xs text-frost-muted">
                   Configuring with the{" "}
                   <span className="font-semibold text-frost">
-                    Master Catalogue (2,176 verified parts)
+                    Master Catalogue (
+                    {totalCatalogueCount
+                      ? `${totalCatalogueCount.toLocaleString()} verified parts`
+                      : "verified parts"}
+                    )
                   </span>
                   . You can export your branded PDF report right away and send it once shops go
                   live.
@@ -1496,7 +1526,7 @@ export function BuildNowWizard({
                           }}
                           aria-pressed={active}
                           className={cn(
-                            "group flex flex-col justify-between gap-3 rounded-2xl border p-4 text-left transition-all duration-200 motion-reduce:transition-none",
+                            "group flex flex-col justify-between gap-3 rounded-2xl border p-4 text-left transition-[transform,border-color,background-color,box-shadow] duration-200 motion-reduce:transition-none",
                             active
                               ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d,0_14px_30px_-14px_rgba(255,106,61,0.5)]"
                               : "border-white/12 bg-obsidian-panel/90 hover:-translate-y-0.5 hover:border-ember-bright/60 motion-reduce:hover:translate-y-0",
@@ -1604,7 +1634,7 @@ export function BuildNowWizard({
                               }}
                               aria-pressed={active}
                               className={cn(
-                                "flex flex-col justify-between gap-1.5 rounded-2xl border p-3.5 text-left transition-all",
+                                "flex flex-col justify-between gap-1.5 rounded-2xl border p-3.5 text-left transition-[border-color,background-color,box-shadow]",
                                 active
                                   ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d]"
                                   : "border-white/15 bg-obsidian text-frost hover:border-ember-bright/60",
@@ -1653,7 +1683,7 @@ export function BuildNowWizard({
                               size="sm"
                               variant="outline"
                               onClick={() => goToStep(stepIndex + 1)}
-                              className="min-h-9 rounded-full border-white/25 bg-obsidian text-xs text-frost hover:bg-white/12"
+                              className="min-h-11 rounded-full border-white/25 bg-obsidian text-xs text-frost hover:bg-white/12"
                             >
                               Skip Secondary Storage →
                             </Button>
@@ -1682,7 +1712,7 @@ export function BuildNowWizard({
                                 }}
                                 aria-pressed={active}
                                 className={cn(
-                                  "flex flex-col justify-between gap-1.5 rounded-2xl border p-3.5 text-left transition-all",
+                                  "flex flex-col justify-between gap-1.5 rounded-2xl border p-3.5 text-left transition-[border-color,background-color,box-shadow]",
                                   active
                                     ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d]"
                                     : "border-white/15 bg-obsidian text-frost hover:border-ember-bright/60",
@@ -1719,10 +1749,15 @@ export function BuildNowWizard({
                             {STORAGE_SIZE_OPTIONS.filter(
                               (opt) => !opt.secondaryOnly || isSecondaryStorageStep,
                             ).map((opt) => {
+                              const activeType = isPrimaryStorageStep
+                                ? primaryStorageType
+                                : secondaryStorageType;
                               const activeTier = isPrimaryStorageStep
                                 ? primaryStorageTier
                                 : secondaryStorageTier;
                               const active = activeTier === opt.tier;
+                              const displayHint =
+                                activeType === "hdd" && opt.hddHint ? opt.hddHint : opt.hint;
                               return (
                                 <button
                                   key={opt.tier}
@@ -1739,7 +1774,7 @@ export function BuildNowWizard({
                                   }}
                                   aria-pressed={active}
                                   className={cn(
-                                    "flex flex-col justify-between gap-1 rounded-2xl border p-3 text-left transition-all",
+                                    "flex flex-col justify-between gap-1 rounded-2xl border p-3 text-left transition-[border-color,background-color,box-shadow]",
                                     active
                                       ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d]"
                                       : "border-white/15 bg-obsidian text-frost hover:border-ember-bright/60",
@@ -1756,7 +1791,7 @@ export function BuildNowWizard({
                                     ) : null}
                                   </div>
                                   <p className="text-[11px] leading-snug text-frost-muted">
-                                    {opt.hint}
+                                    {displayHint}
                                   </p>
                                 </button>
                               );
@@ -1910,7 +1945,7 @@ export function BuildNowWizard({
                                   setSelectedBrandKey(null);
                                   setStepPage(1);
                                 }}
-                                className="min-h-9 rounded-full border-white/20 bg-white/[0.06] text-xs text-frost hover:bg-white/15"
+                                className="min-h-11 rounded-full border-white/20 bg-white/[0.06] text-xs text-frost hover:bg-white/15"
                               >
                                 All Brands ({brandList.length})
                               </Button>
@@ -1921,7 +1956,7 @@ export function BuildNowWizard({
                                 size="sm"
                                 variant="outline"
                                 onClick={() => setShowAllBrands((v) => !v)}
-                                className="min-h-9 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/12"
+                                className="min-h-11 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/12"
                               >
                                 {showAllBrands
                                   ? "Fewer Brands"
@@ -1952,7 +1987,7 @@ export function BuildNowWizard({
                                   type="button"
                                   size="sm"
                                   onClick={() => setSelectedRamTier("16GB")}
-                                  className="min-h-9 shrink-0 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
+                                  className="min-h-11 shrink-0 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
                                 >
                                   Switch to 16 GB (Recommended)
                                 </Button>
@@ -2059,7 +2094,7 @@ export function BuildNowWizard({
                                   setStepPage(1);
                                   if (e.target.value.trim()) setShowAllModels(true);
                                 }}
-                                placeholder="Search model name..."
+                                placeholder="Search model name…"
                                 aria-label="Search hardware model or specification"
                                 className="min-h-10 w-full rounded-full border border-white/15 bg-obsidian pl-8 pr-3 text-xs text-frost placeholder:text-frost-subtle focus-visible:border-ember-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-bright"
                               />
@@ -2392,9 +2427,7 @@ export function BuildNowWizard({
                     <span className="inline-flex items-center gap-2">
                       <Download className="h-4 w-4" aria-hidden="true" />
                       <span>
-                        {pdfGenerating
-                          ? "Generating Branded PDF..."
-                          : "Download Branded PDF Report"}
+                        {pdfGenerating ? "Generating Branded PDF…" : "Download Branded PDF Report"}
                       </span>
                     </span>
                     <span className="font-mono text-xs">.PDF</span>
@@ -2456,7 +2489,7 @@ export function BuildNowWizard({
                       className="min-h-11 w-full justify-center gap-2 rounded-xl border-ember/50 bg-ember/10 text-xs font-semibold text-ember-soft hover:bg-ember/20"
                     >
                       <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                      <span>{saving ? "Saving Build..." : "Save Build to My Account"}</span>
+                      <span>{saving ? "Saving Build…" : "Save Build to My Account"}</span>
                     </Button>
                   ) : null}
                 </div>
@@ -2529,7 +2562,7 @@ export function BuildNowWizard({
                 className="bmr-cta-glow min-h-11 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover sm:px-6 sm:text-sm"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                <span>{pdfGenerating ? "Building PDF..." : "Download PDF"}</span>
+                <span>{pdfGenerating ? "Building PDF…" : "Download PDF"}</span>
               </Button>
             )}
           </div>

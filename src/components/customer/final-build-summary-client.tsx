@@ -494,7 +494,7 @@ export function FinalBuildSummaryClient({ initialSummary }: FinalBuildSummaryCli
                         </div>
 
                         <details className="mt-3 rounded-lg border border-border/70 bg-surface px-3 py-2">
-                          <summary className="flex min-h-9 cursor-pointer items-center justify-between text-xs font-medium text-foreground">
+                          <summary className="flex min-h-11 cursor-pointer items-center justify-between text-xs font-medium text-foreground">
                             <span>View Technical Specifications</span>
                             <ChevronDown
                               className="h-4 w-4 text-muted-foreground"
@@ -668,7 +668,7 @@ export function FinalBuildSummaryClient({ initialSummary }: FinalBuildSummaryCli
               value={additionalNotes}
               onChange={(e) => setAdditionalNotes(e.target.value)}
               maxLength={600}
-              placeholder="Assembly preferences, delivery vs local pickup preference, OS install preference..."
+              placeholder="Assembly preferences, delivery vs local pickup preference, OS install preference…"
               className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm text-foreground"
             />
           </div>

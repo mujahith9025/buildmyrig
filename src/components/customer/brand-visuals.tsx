@@ -397,7 +397,7 @@ export function BrandSquareCard({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        "group relative flex aspect-square flex-col items-center justify-between overflow-hidden rounded-2xl border p-3 text-center transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-bright motion-reduce:transition-none",
+        "group relative flex aspect-square flex-col items-center justify-between overflow-hidden rounded-2xl border p-3 text-center transition-[transform,border-color,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-bright motion-reduce:transition-none",
         selected
           ? "border-ember-bright bg-obsidian-surface text-frost shadow-[0_0_0_1px_#ff6a3d,0_12px_28px_-12px_rgba(255,106,61,0.55)]"
           : "border-white/12 bg-obsidian-panel/90 text-frost hover:-translate-y-0.5 hover:border-ember-bright/60 hover:bg-obsidian-surface motion-reduce:hover:translate-y-0",
@@ -461,7 +461,8 @@ export function ComponentVisualMedia({
         ? "h-20 w-20 rounded-2xl"
         : "h-16 w-16 rounded-xl";
 
-  if (primaryImageUrl) {
+  const cleanImageUrl = primaryImageUrl?.trim();
+  if (cleanImageUrl) {
     return (
       <div
         className={cn(
@@ -470,7 +471,7 @@ export function ComponentVisualMedia({
         )}
       >
         <Image
-          src={primaryImageUrl}
+          src={cleanImageUrl}
           alt={`${brand} ${modelName}`}
           fill
           unoptimized

@@ -20,13 +20,13 @@ export function ComponentImageGallery({
   images: GalleryImage[];
   fallbackUrl: string | null;
 }) {
-  const validImages = images.filter((img) => Boolean(img.url));
-  const initialUrl = validImages[0]?.url ?? fallbackUrl;
+  const validImages = images.filter((img) => Boolean(img.url?.trim()));
+  const initialUrl = validImages[0]?.url ?? (fallbackUrl?.trim() || null);
   const [activeUrl, setActiveUrl] = useState<string | null>(initialUrl);
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
 
   const activeImage = validImages.find((img) => img.url === activeUrl) ?? validImages[0] ?? null;
-  const showImage = Boolean(activeUrl) && !failedUrls[activeUrl!];
+  const showImage = Boolean(activeUrl?.trim()) && !failedUrls[activeUrl!];
 
   return (
     <div className="space-y-3">

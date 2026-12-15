@@ -205,7 +205,7 @@ export function PublicShopsClient({
             Approved Computer Shops
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Every listed vendor is Super Admin verified and active. Explore public store profiles,
+            Every listed vendor is BuildMyRig verified and active. Explore public store profiles,
             check stocked hardware categories, and select a shop before configuring your custom PC.
           </p>
         </div>
@@ -364,7 +364,7 @@ export function PublicShopsClient({
                   aria-label="Search approved shops by name, city, or service area"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search shop name, location, or service..."
+                  placeholder="Search shop name, location, or service…"
                   className="min-w-0 flex-1 rounded-xl"
                 />
                 <Button type="submit" loading={searching} aria-label="Search shops">
@@ -611,7 +611,7 @@ export function PublicShopsClient({
                       {shop.contactPhone ? (
                         <a
                           href={`tel:${shop.contactPhone}`}
-                          className="inline-flex min-h-9 w-fit items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                          className="inline-flex min-h-11 w-fit items-center gap-1.5 text-xs font-medium text-primary hover:underline"
                         >
                           <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span className="font-mono">{shop.contactPhone}</span>

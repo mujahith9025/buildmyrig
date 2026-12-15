@@ -398,7 +398,7 @@ export function SavedBuildsClient({ initialBuilds }: { initialBuilds: SavedBuild
               maxLength={140}
               minLength={2}
               required
-              placeholder="Enter new configuration name..."
+              placeholder="Enter new configuration name…"
             />
             <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
               <Button

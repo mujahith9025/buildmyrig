@@ -78,7 +78,7 @@ export function ShopAvailableCatalogue({
             aria-label={`Search available components at ${shopName}`}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search processor, GPU, RAM..."
+            placeholder="Search processor, GPU, RAM…"
           />
           <select
             aria-label="Filter shop components by category"

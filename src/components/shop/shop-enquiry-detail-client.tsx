@@ -411,10 +411,10 @@ export function ShopEnquiryDetailClient({
               onChange={(e) => setStatusReason(e.target.value)}
               placeholder={
                 selectedStatus === "CANCELLED"
-                  ? "Cancellation reason required (min 5 chars)..."
-                  : "Optional transition note..."
+                  ? "Cancellation reason required (min 5 chars)…"
+                  : "Optional transition note…"
               }
-              className="mt-2 h-9 text-xs"
+              className="mt-2 min-h-11 text-xs"
             />
             {detail.permittedNextStatuses.length === 0 ? (
               <p className="mt-1.5 text-[11px] text-muted-foreground">
@@ -834,7 +834,7 @@ export function ShopEnquiryDetailClient({
                 </div>
 
                 <details className="mt-2.5 rounded-lg border border-border/70 bg-surface px-3 py-2">
-                  <summary className="flex min-h-8 cursor-pointer items-center justify-between font-medium text-foreground">
+                  <summary className="flex min-h-11 cursor-pointer items-center justify-between font-medium text-foreground">
                     <span>Technical Specifications</span>
                     <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   </summary>

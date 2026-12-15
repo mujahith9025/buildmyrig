@@ -123,7 +123,7 @@ export function NotificationsCenterClient({
               size="sm"
               variant="outline"
               onClick={() => void handleRefresh()}
-              className="min-h-9"
+              className="min-h-11"
             >
               Retry
             </Button>

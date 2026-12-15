@@ -85,7 +85,7 @@ export function HomeHero() {
                   id="home-component-search"
                   name="q"
                   type="search"
-                  placeholder="Search CPUs, GPUs, motherboards, or shops..."
+                  placeholder="Search CPUs, GPUs, motherboards, or shops…"
                   className="h-11 w-full min-w-0 rounded-md bg-transparent text-base text-frost placeholder:text-frost-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-bright sm:text-sm"
                 />
               </div>

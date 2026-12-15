@@ -342,7 +342,7 @@ export function ProfileManager({ initialProfile, initialAddresses }: ProfileMana
                 type="tel"
                 value={addrPhone}
                 onChange={(e) => setAddrPhone(e.target.value)}
-                placeholder="Phone (+91...)"
+                placeholder="Phone (+91…)"
               />
             </div>
             <Input

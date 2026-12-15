@@ -142,7 +142,7 @@ export function CustomerEnquiryReviewCard({
       });
       setFeedback({
         type: "success",
-        message: "Review submitted! It is now queued for Super Admin moderation.",
+        message: "Review submitted! It is now queued for moderation.",
       });
     } catch {
       setFeedback({ type: "error", message: "Network error while submitting review." });
@@ -326,7 +326,7 @@ export function CustomerEnquiryReviewCard({
                 rows={4}
                 value={reviewText}
                 onChange={(e) => setReviewText(e.target.value)}
-                placeholder="Share helpful details about communication, component guidance, and handover quality..."
+                placeholder="Share helpful details about communication, component guidance, and handover quality…"
                 className="w-full rounded-lg border border-border bg-card p-3 text-sm text-foreground"
               />
             </div>
@@ -400,7 +400,7 @@ export function CustomerEnquiryReviewCard({
                   rows={2}
                   value={reconsiderNote}
                   onChange={(e) => setReconsiderNote(e.target.value)}
-                  placeholder="Explain why this review complies with community guidelines..."
+                  placeholder="Explain why this review complies with community guidelines…"
                   className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-foreground"
                 />
                 <Button type="submit" size="sm" variant="outline" loading={submitting}>

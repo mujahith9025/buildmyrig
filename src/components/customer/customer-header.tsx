@@ -226,7 +226,7 @@ export function CustomerHeader() {
           <GlobalSearchBar
             targetPath="/search"
             storageKey="buildmyrig_recent_searches_customer"
-            placeholder="Search shops, components, builds..."
+            placeholder="Search shops, components, builds…"
             buttonClassName={GLASS_ICON_BTN}
             compactTrigger
           />

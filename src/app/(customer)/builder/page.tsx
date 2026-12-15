@@ -6,7 +6,10 @@ import { evaluateBuilderConfiguration } from "@/lib/builder/compatibility";
 import { PC_BUILD_PURPOSES, type PcBuildPurpose } from "@/lib/builder/selection-rules";
 import { uuidSchema } from "@/lib/validation/common";
 import { hydrateBuilderWorkspace } from "@/services/builder.service";
-import { listWizardApprovedShops } from "@/services/builder-wizard.service";
+import {
+  countApprovedMasterComponents,
+  listWizardApprovedShops,
+} from "@/services/builder-wizard.service";
 import {
   getCustomerEnquiryAutofill,
   type CustomerEnquiryAutofillDto,
@@ -41,7 +44,7 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
     authContext = null;
   }
 
-  const [selection, workspace, approvedShops] = await Promise.all([
+  const [selection, workspace, approvedShops, totalCatalogueCount] = await Promise.all([
     getPersistedShopSelection({ requestedShopSlug }).catch(() => ({
       configured: false,
       selectedShop: null,
@@ -65,6 +68,7 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
       evaluation: evaluateBuilderConfiguration([], null),
     })),
     listWizardApprovedShops().catch(() => []),
+    countApprovedMasterComponents().catch(() => null),
   ]);
 
   return (
@@ -91,6 +95,7 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
         initialWorkspace={workspace}
         isCustomerAuthenticated={authContext?.role === "CUSTOMER"}
         approvedShops={approvedShops}
+        totalCatalogueCount={totalCatalogueCount}
         initialAutofill={initialAutofill}
         initialPurpose={initialPurpose}
         defaultViewMode={params.mode === "workspace" ? "workspace" : "wizard"}

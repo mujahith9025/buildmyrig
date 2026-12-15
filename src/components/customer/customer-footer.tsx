@@ -32,7 +32,7 @@ const LEGAL_LINKS: readonly FooterLinkItem[] = [
 
 export function CustomerFooter() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-obsidian pb-36 pt-14 text-frost min-[1100px]:pb-12">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-obsidian pb-40 pt-14 text-frost sm:pb-14">
       <div
         aria-hidden="true"
         className="nk-halftone-fade pointer-events-none absolute inset-y-0 right-0 w-72 opacity-40"
