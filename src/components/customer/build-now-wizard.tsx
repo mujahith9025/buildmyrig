@@ -828,7 +828,7 @@ export function BuildNowWizard({
                         : "border-white/10 bg-transparent text-frost-subtle hover:border-white/25 hover:text-frost",
                 )}
               >
-                <span className="font-mono text-[10px] opacity-80">{idx + 1}.</span>
+                <span className="font-mono text-[10px]">{idx + 1}.</span>
                 <span>{st.shortLabel}</span>
                 {hasPart && !isCurrent ? <Check className="h-3 w-3" aria-hidden="true" /> : null}
               </button>
@@ -1553,7 +1553,7 @@ export function BuildNowWizard({
                           : "Download Branded PDF Report"}
                       </span>
                     </span>
-                    <span className="font-mono text-xs opacity-90">.PDF</span>
+                    <span className="font-mono text-xs">.PDF</span>
                   </Button>
 
                   <Button
