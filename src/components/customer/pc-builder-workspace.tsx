@@ -681,6 +681,29 @@ export function PcBuilderWorkspace({
         />
       ) : null}
 
+      {viewMode === "wizard" ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-6">
+          <div>
+            <h2 className="font-display text-base font-bold text-foreground sm:text-lg">
+              Build Diagnostics, PSU Verification &amp; 3D Tools
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Synced live with your Guided Build Now progress above.
+            </p>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setViewMode("workspace")}
+            className="min-h-10 rounded-full"
+          >
+            <span>Open 18-Slot Workspace Grid</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Button>
+        </div>
+      ) : null}
+
       {/* A. Builder Command Header */}
       <Card className="rounded-2xl border-border-strong bg-surface shadow-xs">
         <CardHeader className="space-y-4">
@@ -1067,30 +1090,32 @@ export function PcBuilderWorkspace({
         </aside>
       </div>
 
-      {/* Sticky Mobile Bottom Action Bar — positioned cleanly above the Phase 3 MobileBuildDock */}
-      <div className="fixed inset-x-3 bottom-[98px] z-30 rounded-2xl border border-border bg-surface/95 px-4 py-2.5 shadow-lg backdrop-blur-md sm:bottom-4 md:hidden">
-        <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-foreground">
-              Core {evaluation.progress.completedCoreSteps}/{evaluation.progress.totalCoreSteps}{" "}
-              &middot; {compatBanner.label}
-            </p>
-            <p className="text-[11px] text-muted-foreground">
-              Rec. PSU: {evaluation.recommendedPsuWatts}W+
-            </p>
+      {/* Sticky Mobile Bottom Action Bar (Classic Workspace mode only; Wizard has its own Sticky Command Dock) */}
+      {viewMode === "workspace" ? (
+        <div className="fixed inset-x-3 bottom-[98px] z-30 rounded-2xl border border-border bg-surface/95 px-4 py-2.5 shadow-lg backdrop-blur-md sm:bottom-4 md:hidden">
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-foreground">
+                Core {evaluation.progress.completedCoreSteps}/{evaluation.progress.totalCoreSteps}{" "}
+                &middot; {compatBanner.label}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Rec. PSU: {evaluation.recommendedPsuWatts}W+
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              loading={saving}
+              onClick={() => void handleSaveBuildToAccount()}
+              className="min-h-11 shrink-0"
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              <span>Save Build</span>
+            </Button>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            loading={saving}
-            onClick={() => void handleSaveBuildToAccount()}
-            className="min-h-11 shrink-0"
-          >
-            <Save className="h-4 w-4" aria-hidden="true" />
-            <span>Save Build</span>
-          </Button>
         </div>
-      </div>
+      ) : null}
 
       {/* Component Picker Bottom Sheet */}
       <Sheet open={pickerOpen} onOpenChange={setPickerOpen}>

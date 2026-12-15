@@ -8,6 +8,8 @@ import {
   Box,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Code2,
   Copy,
   Cpu,
@@ -15,6 +17,7 @@ import {
   FileText,
   Film,
   Gamepad2,
+  Grid3X3,
   Laptop,
   Layers,
   MapPin,
@@ -30,7 +33,7 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BrandSquareCard, ComponentVisualMedia } from "@/components/customer/brand-visuals";
 import { Badge } from "@/components/ui/badge";
@@ -309,11 +312,15 @@ export function BuildNowWizard({
   const [chosenShopSlug, setChosenShopSlug] = useState<string>(selectedShop?.slug ?? "");
 
   // Active category picker state inside component steps
+  const wizardTopRef = useRef<HTMLElement | null>(null);
   const [activePeripheralSlug, setActivePeripheralSlug] = useState<string>("monitor");
   const [selectedBrandKey, setSelectedBrandKey] = useState<string | null>(null);
   const [stepSearch, setStepSearch] = useState("");
   const [compatibleOnly, setCompatibleOnly] = useState(true);
   const [stepPage, setStepPage] = useState(1);
+  const [showAllModels, setShowAllModels] = useState(false);
+  const [showAllBrands, setShowAllBrands] = useState(false);
+  const [mobileRigOpen, setMobileRigOpen] = useState(false);
   const [stepLoading, setStepLoading] = useState(false);
   const [stepError, setStepError] = useState<string | null>(null);
   const [stepData, setStepData] = useState<WizardStepPicksResponseDto | null>(null);
@@ -355,12 +362,23 @@ export function BuildNowWizard({
 
   const selectedIdsSignature = items.map((i) => `${i.component.id}:${i.quantity}`).join(",");
 
+  function scrollWizardToTop() {
+    if (typeof window === "undefined") return;
+    window.requestAnimationFrame(() => {
+      wizardTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   function goToStep(nextIndex: number) {
     const clamped = Math.max(0, Math.min(WIZARD_STEPS.length - 1, nextIndex));
     setStepIndex(clamped);
     setSelectedBrandKey(null);
     setStepSearch("");
     setStepPage(1);
+    setShowAllModels(false);
+    setShowAllBrands(false);
+    setMobileRigOpen(false);
+    scrollWizardToTop();
   }
 
   function selectPeripheralTab(slug: string) {
@@ -368,6 +386,8 @@ export function BuildNowWizard({
     setSelectedBrandKey(null);
     setStepSearch("");
     setStepPage(1);
+    setShowAllModels(false);
+    setShowAllBrands(false);
   }
 
   // Fetch brands, Top 3 picks, and paginated items for the active hardware step
@@ -438,14 +458,17 @@ export function BuildNowWizard({
     if (currentStep.kind === "contact") {
       if (customer.fullName.trim().length < 2) {
         setContactError("Please enter your full name (at least 2 characters).");
+        scrollWizardToTop();
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) {
         setContactError("Please enter a valid email address.");
+        scrollWizardToTop();
         return;
       }
       if (!/^[+\d\s()-]{7,24}$/.test(customer.phone.trim())) {
         setContactError("Please enter a valid phone number.");
+        scrollWizardToTop();
         return;
       }
       setContactError(null);
@@ -453,10 +476,20 @@ export function BuildNowWizard({
 
     if (currentStep.kind === "purpose" && !purpose) {
       setPurposeError("Please select your primary PC purpose to personalize recommendations.");
+      scrollWizardToTop();
       return;
     }
     setPurposeError(null);
     goToStep(stepIndex + 1);
+  }
+
+  function handleSelectAndAdvance(comp: PublicComponentDto) {
+    onSelectComponent(comp);
+    const profile = getBrandVisualProfile(comp.brand);
+    toast.success(`${profile.displayName} ${comp.modelName} selected.`);
+    if (currentStep.kind !== "peripherals" && stepIndex < WIZARD_STEPS.length - 1) {
+      goToStep(stepIndex + 1);
+    }
   }
 
   function handleBack() {
@@ -713,8 +746,8 @@ export function BuildNowWizard({
           ) : null}
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3">
-          <span className="text-[11px] text-frost-subtle">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+          <span className="text-[11px] text-frost-muted">
             {entry.availabilityStatus === "AVAILABLE"
               ? "In Selected Shop Stock"
               : entry.availabilityStatus === "LIMITED"
@@ -722,52 +755,104 @@ export function BuildNowWizard({
                 : "Master Catalogue"}
           </span>
 
-          {isSelected ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => onRemoveComponent(comp.id)}
-              className="min-h-10 rounded-full border-ember-bright bg-ember/20 text-frost hover:bg-ember/30"
-            >
-              <Check className="h-3.5 w-3.5 text-ember-bright" aria-hidden="true" />
-              <span>Selected</span>
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                onSelectComponent(comp);
-                toast.success(`${profile.displayName} ${comp.modelName} added to your build.`);
-              }}
-              className="bmr-cta-glow min-h-10 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
-            >
-              <span>Choose Part</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {isSelected ? (
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onRemoveComponent(comp.id)}
+                  className="min-h-10 rounded-full border-ember-bright bg-ember/20 text-frost hover:bg-ember/30"
+                >
+                  <Check className="h-3.5 w-3.5 text-ember-bright" aria-hidden="true" />
+                  <span>Selected</span>
+                </Button>
+                {currentStep.kind !== "peripherals" && stepIndex < WIZARD_STEPS.length - 1 ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => goToStep(stepIndex + 1)}
+                    className="bmr-cta-glow min-h-10 rounded-full bg-ember px-3.5 text-xs font-semibold text-white hover:bg-ember-hover"
+                  >
+                    <span>Next Step</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
+                ) : null}
+              </>
+            ) : currentStep.kind === "peripherals" ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  onSelectComponent(comp);
+                  toast.success(`${profile.displayName} ${comp.modelName} added to your build.`);
+                }}
+                className="bmr-cta-glow min-h-10 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
+              >
+                <span>Add Add-on</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    onSelectComponent(comp);
+                    toast.success(`${profile.displayName} ${comp.modelName} selected.`);
+                  }}
+                  className="min-h-10 rounded-full border-white/25 bg-obsidian-panel px-3 text-xs font-medium text-frost hover:bg-white/12"
+                >
+                  <span>Select</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => handleSelectAndAdvance(comp)}
+                  className="bmr-cta-glow min-h-10 rounded-full bg-ember px-3.5 text-xs font-semibold text-white hover:bg-ember-hover"
+                >
+                  <span>Select &amp; Next</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     );
   }
 
+  const rigChecklistSlots = WIZARD_STEPS.map((st, idx) => ({
+    step: st,
+    idx,
+    picked: st.categorySlug
+      ? items.filter((i) => i.component.category.slug === st.categorySlug)
+      : st.kind === "peripherals"
+        ? items.filter((i) => PERIPHERAL_TABS.some((t) => t.slug === i.component.category.slug))
+        : [],
+  })).filter((entry) => entry.step.kind === "category" || entry.step.kind === "peripherals");
+
+  const nextStepShortLabel =
+    stepIndex < WIZARD_STEPS.length - 1 ? WIZARD_STEPS[stepIndex + 1]!.shortLabel : null;
+
   return (
     <section
+      ref={wizardTopRef}
       aria-label="Guided Build Now Configurator"
-      className="relative overflow-hidden rounded-3xl border border-white/12 bg-obsidian text-frost shadow-2xl"
+      className="scroll-mt-20 relative rounded-3xl border border-white/12 bg-obsidian text-frost shadow-2xl"
     >
       <div
         aria-hidden="true"
-        className="nk-halftone-fade pointer-events-none absolute inset-0 opacity-45"
-      />
-      <div
-        aria-hidden="true"
-        className="bmr-hero-glow-top pointer-events-none absolute -top-24 right-[-10%] h-[360px] w-[360px] rounded-full blur-2xl"
-      />
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
+      >
+        <div className="nk-halftone-fade absolute inset-0 opacity-45" />
+        <div className="bmr-hero-glow-top absolute -top-24 right-[-10%] h-[360px] w-[360px] rounded-full blur-2xl" />
+      </div>
 
       {/* Top Studio Progress Header (NukePC Enquiry Cadence) */}
-      <div className="relative z-10 border-b border-white/10 bg-obsidian-black/75 px-4 py-4 sm:px-6 sm:py-5">
+      <div className="relative z-10 rounded-t-3xl border-b border-white/10 bg-obsidian-black/75 px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-ember-soft">
@@ -838,7 +923,7 @@ export function BuildNowWizard({
       </div>
 
       {/* Main Step Body */}
-      <div className="relative z-10 p-4 sm:p-6">
+      <div className="relative z-10 p-4 pb-6 sm:p-6">
         {/* STEP 1: CUSTOMER DETAILS & SHOP */}
         {currentStep.kind === "contact" ? (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -1010,390 +1095,630 @@ export function BuildNowWizard({
           </div>
         ) : null}
 
-        {/* STEP 2: PC PURPOSE (NUKEPC STYLE CARDS) */}
-        {currentStep.kind === "purpose" ? (
-          <div className="space-y-5">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {PC_BUILD_PURPOSES.map((pKey, idx) => {
-                const meta = PURPOSE_META[pKey];
-                const Icon = meta.icon;
-                const active = purpose === pKey;
-                return (
-                  <button
-                    key={pKey}
-                    type="button"
-                    onClick={() => {
-                      onPurposeChange(pKey);
-                      setPurposeError(null);
-                    }}
-                    aria-pressed={active}
-                    className={cn(
-                      "group flex flex-col justify-between gap-3 rounded-2xl border p-4 text-left transition-all duration-200 motion-reduce:transition-none",
-                      active
-                        ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d,0_14px_30px_-14px_rgba(255,106,61,0.5)]"
-                        : "border-white/12 bg-obsidian-panel/90 hover:-translate-y-0.5 hover:border-ember-bright/60 motion-reduce:hover:translate-y-0",
-                    )}
-                  >
-                    <div className="flex w-full items-center justify-between">
-                      <span className="font-mono text-xs text-ember-soft">0{idx + 1}</span>
-                      <span
+        {/* SPLIT-SCREEN RIG STUDIO FOR STEPS 2–11 (PURPOSE + ALL HARDWARE CATEGORIES) */}
+        {currentStep.kind !== "contact" && currentStep.kind !== "summary" ? (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Mobile Compact Collapsible Rig Checklist */}
+            <div className="lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileRigOpen((v) => !v)}
+                aria-expanded={mobileRigOpen}
+                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl border border-white/15 bg-obsidian-panel px-4 py-2.5 text-left text-xs font-semibold text-frost"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Layers className="h-4 w-4 text-ember-bright" aria-hidden="true" />
+                  <span>
+                    Your Custom Rig ({items.length} parts · {evaluation.recommendedPsuWatts}W PSU)
+                  </span>
+                </span>
+                {mobileRigOpen ? (
+                  <ChevronUp className="h-4 w-4 shrink-0 text-frost-muted" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 shrink-0 text-frost-muted" aria-hidden="true" />
+                )}
+              </button>
+
+              {mobileRigOpen ? (
+                <div className="mt-2 space-y-1.5 rounded-2xl border border-white/12 bg-obsidian-panel/90 p-3">
+                  {rigChecklistSlots.map((slot) => {
+                    const isActive = slot.idx === stepIndex;
+                    const first = slot.picked[0]?.component;
+                    return (
+                      <button
+                        key={slot.step.id}
+                        type="button"
+                        onClick={() => goToStep(slot.idx)}
                         className={cn(
-                          "flex h-9 w-9 items-center justify-center rounded-xl border",
-                          active
-                            ? "border-ember-bright bg-ember text-white"
-                            : "border-white/15 bg-white/[0.05] text-ember-bright",
+                          "flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-left text-xs",
+                          isActive
+                            ? "border-ember-bright bg-ember/20 text-frost"
+                            : first
+                              ? "border-emerald-500/30 bg-emerald-500/10 text-frost"
+                              : "border-white/10 bg-obsidian text-frost-muted",
                         )}
                       >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="font-display text-base font-semibold text-frost">
-                        {PC_BUILD_PURPOSE_LABELS[pKey]}
-                      </p>
-                      <p className="text-[11px] font-medium text-ember-soft">{meta.badge}</p>
-                      <p className="text-xs leading-relaxed text-frost-muted">{meta.detail}</p>
-                    </div>
-                  </button>
-                );
-              })}
+                        <span className="font-semibold">{slot.step.shortLabel}</span>
+                        <span className="truncate text-[11px] text-frost-muted">
+                          {first
+                            ? `${getBrandVisualProfile(first.brand).displayName} ${first.modelName}`
+                            : slot.step.optional
+                              ? "Optional"
+                              : "Select"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label htmlFor="wizard-build-name" className="text-xs font-medium text-frost-muted">
-                  Custom Build Name
-                </label>
-                <Input
-                  id="wizard-build-name"
-                  value={buildName}
-                  onChange={(e) => onBuildNameChange(e.target.value)}
-                  placeholder="e.g. Studio Ryzen 4K Editing Rig"
-                  className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="wizard-purpose-notes"
-                  className="text-xs font-medium text-frost-muted"
-                >
-                  Apps, Games or Special Requirements (Optional)
-                </label>
-                <Input
-                  id="wizard-purpose-notes"
-                  value={purposeNotes}
-                  onChange={(e) => onPurposeNotesChange(e.target.value)}
-                  placeholder="e.g. Valorant 240Hz, Blender Cycles, DaVinci Resolve, White Cabinet"
-                  className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
-                />
-              </div>
-            </div>
-
-            {purposeError ? (
-              <p
-                role="alert"
-                className="rounded-xl border border-red-500/40 bg-red-500/15 px-3.5 py-2.5 text-xs font-medium text-red-200"
-              >
-                {purposeError}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-
-        {/* STEPS 3-11: BRAND SQUARE VISUALS + TOP 3 COMPATIBILITY RECOMMENDATIONS */}
-        {(currentStep.kind === "category" || currentStep.kind === "peripherals") &&
-        activeCategorySlug ? (
-          <div className="space-y-6">
-            {/* Peripheral Category Switcher Tabs */}
-            {currentStep.kind === "peripherals" ? (
-              <div className="flex flex-wrap gap-1.5 border-b border-white/10 pb-4">
-                {PERIPHERAL_TABS.map((tab) => {
-                  const hasPicked = items.some((i) => i.component.category.slug === tab.slug);
-                  return (
-                    <button
-                      key={tab.slug}
-                      type="button"
-                      onClick={() => selectPeripheralTab(tab.slug)}
-                      className={cn(
-                        "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
-                        activePeripheralSlug === tab.slug
-                          ? "border-ember-bright bg-ember text-white"
-                          : hasPicked
-                            ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                            : "border-white/15 bg-obsidian-panel text-frost-muted hover:border-white/35 hover:text-frost",
-                      )}
-                    >
-                      <span>{tab.label}</span>
-                      {hasPicked ? <Check className="h-3 w-3" aria-hidden="true" /> : null}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
-
-            {/* Active Selection Banner for this Step */}
-            {activeStepSelectedItems.length > 0 ? (
-              <div className="flex flex-col gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
-                  <ComponentVisualMedia
-                    brand={activeStepSelectedItems[0]!.component.brand}
-                    categorySlug={activeStepSelectedItems[0]!.component.category.slug}
-                    modelName={activeStepSelectedItems[0]!.component.modelName}
-                    primaryImageUrl={activeStepSelectedItems[0]!.component.primaryImageUrl}
-                    size="sm"
-                  />
+            {/* Desktop Left Sticky Rig Rail */}
+            <aside className="hidden lg:sticky lg:top-20 lg:col-span-4 lg:flex lg:flex-col lg:gap-3 lg:self-start">
+              <div className="rounded-2xl border border-white/12 bg-obsidian-panel/95 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
                   <div>
-                    <p className="text-xs font-semibold text-emerald-300">
-                      Selected for {activeStepSelectedItems[0]!.component.category.name}
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-ember-soft">
+                      Live Rig Checklist
                     </p>
                     <p className="font-display text-sm font-semibold text-frost">
-                      {activeStepSelectedItems[0]!.component.brand}{" "}
-                      {activeStepSelectedItems[0]!.component.modelName}
+                      {buildName || "BuildMyRig Custom PC"}
                     </p>
                   </div>
+                  <Badge
+                    variant={
+                      evaluation.overallOutcome === "COMPATIBLE"
+                        ? "success"
+                        : evaluation.overallOutcome === "INCOMPATIBLE"
+                          ? "error"
+                          : "warning"
+                    }
+                  >
+                    {evaluation.recommendedPsuWatts}W PSU
+                  </Badge>
                 </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={validateStepAndAdvance}
-                  className="bmr-cta-glow min-h-10 shrink-0 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
-                >
-                  <span>Next Step</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-              </div>
-            ) : null}
 
-            {/* 1. SQUARE BRAND LOGO CARDS */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-ember-soft">
-                    {currentStep.requireBrandFirst
-                      ? "1. Choose Processor Brand"
-                      : "Filter by Brand Logo (Optional)"}
-                  </h3>
-                  <p className="text-xs text-frost-muted">
-                    {selectedBrandKey
-                      ? `Showing parts from ${getBrandVisualProfile(selectedBrandKey).displayName}. Tap again or select 'All Brands' to compare everyone.`
-                      : "Every brand shows compatible model counts with dedicated hardware emblems."}
-                  </p>
+                <div className="space-y-1.5">
+                  {rigChecklistSlots.map((slot) => {
+                    const isActive = slot.idx === stepIndex;
+                    const first = slot.picked[0]?.component;
+                    const extraCount = slot.picked.length > 1 ? slot.picked.length - 1 : 0;
+                    return (
+                      <button
+                        key={slot.step.id}
+                        type="button"
+                        onClick={() => goToStep(slot.idx)}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors",
+                          isActive
+                            ? "border-ember-bright bg-obsidian-surface text-frost shadow-[0_0_0_1px_#ff6a3d]"
+                            : first
+                              ? "border-emerald-500/30 bg-emerald-500/10 text-frost hover:border-emerald-400/60"
+                              : "border-white/10 bg-obsidian text-frost-muted hover:border-white/25 hover:text-frost",
+                        )}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[11px] font-semibold text-frost">
+                            {slot.step.shortLabel}
+                            {extraCount > 0 ? ` (+${extraCount})` : ""}
+                          </p>
+                          <p className="truncate text-[11px] text-frost-muted">
+                            {first
+                              ? `${getBrandVisualProfile(first.brand).displayName} ${first.modelName}`
+                              : slot.step.optional
+                                ? "Optional · Skippable"
+                                : "Pending selection"}
+                          </p>
+                        </div>
+                        {first ? (
+                          <CheckCircle2
+                            className="h-4 w-4 shrink-0 text-emerald-400"
+                            aria-hidden="true"
+                          />
+                        ) : isActive ? (
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-ember-bright" />
+                        ) : null}
+                      </button>
+                    );
+                  })}
                 </div>
-                {selectedBrandKey ? (
+
+                {items.length > 0 ? (
                   <Button
                     type="button"
                     size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setSelectedBrandKey(null);
-                      setStepPage(1);
-                    }}
-                    className="min-h-9 rounded-full border-white/20 bg-white/[0.06] text-xs text-frost hover:bg-white/15"
+                    onClick={() => goToStep(WIZARD_STEPS.length - 1)}
+                    className="min-h-10 w-full justify-between rounded-xl bg-white/[0.08] px-3.5 text-xs font-semibold text-frost hover:bg-white/15"
                   >
-                    Show All Brands ({brandList.length})
+                    <span>Jump to PDF &amp; WhatsApp</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-ember-bright" aria-hidden="true" />
                   </Button>
                 ) : null}
               </div>
+            </aside>
 
-              {stepLoading && brandList.length === 0 ? (
-                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 lg:grid-cols-8">
-                  {Array.from({ length: 6 }).map((_, idx) => (
-                    <div
-                      key={idx}
-                      className="aspect-square animate-pulse rounded-2xl border border-white/10 bg-obsidian-panel"
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-                  {brandList.slice(0, currentStep.requireBrandFirst ? 8 : 16).map((br) => (
-                    <BrandSquareCard
-                      key={br.brandKey}
-                      brand={br.brandLabel}
-                      totalCount={br.totalCount}
-                      compatibleCount={br.compatibleCount}
-                      stockedCount={br.stockedCount}
-                      selected={selectedBrandKey === br.brandKey}
-                      onClick={() => {
-                        setSelectedBrandKey((prev) => (prev === br.brandKey ? null : br.brandKey));
-                        setStepPage(1);
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <span className="nk-rule" aria-hidden="true" />
-
-            {/* 2. TOP 3 SMART RECOMMENDATIONS + SEARCHABLE BRAND PICKS */}
-            {showBrandGateOnStep ? (
-              <div className="rounded-2xl border border-dashed border-ember/50 bg-obsidian-panel/70 p-6 text-center">
-                <Cpu className="mx-auto h-8 w-8 text-ember-bright" aria-hidden="true" />
-                <h3 className="mt-2 font-display text-base font-semibold text-frost">
-                  Select AMD or Intel Above to Unlock Processors
-                </h3>
-                <p className="mx-auto mt-1 max-w-md text-xs text-frost-muted">
-                  Click one of the processor brand square tiles above to view only that brand&apos;s
-                  CPUs along with our Top 3 recommendations for{" "}
-                  <span className="font-semibold text-ember-soft">
-                    {purpose ? PC_BUILD_PURPOSE_LABELS[purpose] : "your build"}
-                  </span>
-                  .
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {stepError ? (
-                  <p
-                    role="alert"
-                    className="rounded-xl border border-red-500/40 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-200"
-                  >
-                    {stepError}
-                  </p>
-                ) : null}
-
-                {/* TOP 3 BEST RECOMMENDATIONS */}
-                {topRecs.length > 0 ? (
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-ember text-white">
-                          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                        </span>
-                        <h3 className="font-display text-base font-semibold text-frost">
-                          Best 3 Recommended{" "}
-                          {selectedBrandKey
-                            ? `${getBrandVisualProfile(selectedBrandKey).displayName} `
-                            : ""}
-                          Choices
-                        </h3>
-                      </div>
-                      <span className="text-xs text-frost-muted">
-                        Compatibility-verified &amp; ranked for{" "}
-                        {purpose ? PC_BUILD_PURPOSE_LABELS[purpose] : "Balanced Build"}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                      {topRecs.map((entry, idx) =>
-                        renderCandidateCard(entry, {
-                          label:
-                            idx === 0
-                              ? "#1 Best Choice"
-                              : idx === 1
-                                ? "#2 Strong Match"
-                                : "#3 Top Alternative",
-                          highlight: idx === 0,
-                        }),
-                      )}
-                    </div>
-                  </div>
-                ) : null}
-
-                {/* ALL MATCHING MODELS IN THIS STEP / BRAND */}
-                <div className="space-y-3">
-                  <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                    <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-frost-muted">
-                      Browse All{" "}
-                      {selectedBrandKey
-                        ? `${getBrandVisualProfile(selectedBrandKey).displayName} `
-                        : ""}
-                      Models ({stepData?.pagination.total ?? listItems.length})
-                    </h3>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="relative min-w-[200px] flex-1 sm:flex-initial">
-                        <Search
-                          className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-frost-subtle"
-                          aria-hidden="true"
-                        />
-                        <input
-                          type="search"
-                          value={stepSearch}
-                          onChange={(e) => {
-                            setStepSearch(e.target.value);
-                            setStepPage(1);
+            {/* Right Focused Active Step Stage */}
+            <div className="min-w-0 space-y-5 lg:col-span-8">
+              {/* STEP 2: PC PURPOSE (NUKEPC STYLE CARDS) */}
+              {currentStep.kind === "purpose" ? (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {PC_BUILD_PURPOSES.map((pKey, idx) => {
+                      const meta = PURPOSE_META[pKey];
+                      const Icon = meta.icon;
+                      const active = purpose === pKey;
+                      return (
+                        <button
+                          key={pKey}
+                          type="button"
+                          onClick={() => {
+                            onPurposeChange(pKey);
+                            setPurposeError(null);
                           }}
-                          placeholder="Search model, chipset, spec..."
-                          className="min-h-10 w-full rounded-full border border-white/15 bg-obsidian-panel pl-8 pr-3 text-xs text-frost placeholder:text-frost-subtle focus:border-ember-bright focus:outline-none"
-                        />
-                      </div>
+                          aria-pressed={active}
+                          className={cn(
+                            "group flex flex-col justify-between gap-3 rounded-2xl border p-4 text-left transition-all duration-200 motion-reduce:transition-none",
+                            active
+                              ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d,0_14px_30px_-14px_rgba(255,106,61,0.5)]"
+                              : "border-white/12 bg-obsidian-panel/90 hover:-translate-y-0.5 hover:border-ember-bright/60 motion-reduce:hover:translate-y-0",
+                          )}
+                        >
+                          <div className="flex w-full items-center justify-between">
+                            <span className="font-mono text-xs text-ember-soft">0{idx + 1}</span>
+                            <span
+                              className={cn(
+                                "flex h-9 w-9 items-center justify-center rounded-xl border",
+                                active
+                                  ? "border-ember-bright bg-ember text-white"
+                                  : "border-white/15 bg-white/[0.05] text-ember-bright",
+                              )}
+                            >
+                              <Icon className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                          </div>
+                          <div className="space-y-1">
+                            <p className="font-display text-base font-semibold text-frost">
+                              {PC_BUILD_PURPOSE_LABELS[pKey]}
+                            </p>
+                            <p className="text-[11px] font-medium text-ember-soft">{meta.badge}</p>
+                            <p className="text-xs leading-relaxed text-frost-muted">
+                              {meta.detail}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCompatibleOnly((v) => !v);
-                          setStepPage(1);
-                        }}
-                        aria-pressed={compatibleOnly}
-                        className={cn(
-                          "min-h-10 rounded-full border px-3 text-xs font-medium transition-colors",
-                          compatibleOnly
-                            ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                            : "border-white/15 bg-obsidian-panel text-frost-muted",
-                        )}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="wizard-build-name"
+                        className="text-xs font-medium text-frost-muted"
                       >
-                        {compatibleOnly ? "Compatible Only ✓" : "Showing All Parts"}
-                      </button>
+                        Custom Build Name
+                      </label>
+                      <Input
+                        id="wizard-build-name"
+                        value={buildName}
+                        onChange={(e) => onBuildNameChange(e.target.value)}
+                        placeholder="e.g. Studio Ryzen 4K Editing Rig"
+                        className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="wizard-purpose-notes"
+                        className="text-xs font-medium text-frost-muted"
+                      >
+                        Apps, Games or Special Requirements (Optional)
+                      </label>
+                      <Input
+                        id="wizard-purpose-notes"
+                        value={purposeNotes}
+                        onChange={(e) => onPurposeNotesChange(e.target.value)}
+                        placeholder="e.g. Valorant 240Hz, Blender Cycles, DaVinci Resolve"
+                        className="border-white/15 bg-obsidian-panel text-frost placeholder:text-frost-subtle"
+                      />
                     </div>
                   </div>
 
-                  {stepLoading ? (
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                      {Array.from({ length: 6 }).map((_, idx) => (
-                        <div
-                          key={idx}
-                          className="h-48 animate-pulse rounded-2xl border border-white/10 bg-obsidian-panel"
-                        />
-                      ))}
-                    </div>
-                  ) : listItems.length === 0 ? (
-                    <div className="rounded-2xl border border-white/12 bg-obsidian-panel/70 p-6 text-center">
-                      <p className="text-sm font-medium text-frost">
-                        No models matched your current filter in this category.
-                      </p>
-                      <p className="mt-1 text-xs text-frost-muted">
-                        Try clearing your brand filter or toggling &quot;Showing All Parts&quot; to
-                        inspect non-matching sockets/clearances.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                      {listItems.map((entry) => renderCandidateCard(entry))}
-                    </div>
-                  )}
+                  {purposeError ? (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-red-500/40 bg-red-500/15 px-3.5 py-2.5 text-xs font-medium text-red-200"
+                    >
+                      {purposeError}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
 
-                  {stepData && stepData.pagination.totalPages > 1 ? (
-                    <div className="flex items-center justify-between pt-2">
+              {/* STEPS 3-11: BRAND SQUARE VISUALS + TOP 3 COMPATIBILITY RECOMMENDATIONS + ON-DEMAND FULL CATALOG */}
+              {(currentStep.kind === "category" || currentStep.kind === "peripherals") &&
+              activeCategorySlug ? (
+                <div className="space-y-5">
+                  {/* Peripheral Category Switcher Tabs */}
+                  {currentStep.kind === "peripherals" ? (
+                    <div className="flex flex-wrap gap-1.5 border-b border-white/10 pb-4">
+                      {PERIPHERAL_TABS.map((tab) => {
+                        const hasPicked = items.some((i) => i.component.category.slug === tab.slug);
+                        return (
+                          <button
+                            key={tab.slug}
+                            type="button"
+                            onClick={() => selectPeripheralTab(tab.slug)}
+                            className={cn(
+                              "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                              activePeripheralSlug === tab.slug
+                                ? "border-ember-bright bg-ember text-white"
+                                : hasPicked
+                                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                                  : "border-white/15 bg-obsidian-panel text-frost-muted hover:border-white/35 hover:text-frost",
+                            )}
+                          >
+                            <span>{tab.label}</span>
+                            {hasPicked ? <Check className="h-3 w-3" aria-hidden="true" /> : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+
+                  {/* Active Selection Banner for this Step */}
+                  {activeStepSelectedItems.length > 0 ? (
+                    <div className="flex flex-col gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <ComponentVisualMedia
+                          brand={activeStepSelectedItems[0]!.component.brand}
+                          categorySlug={activeStepSelectedItems[0]!.component.category.slug}
+                          modelName={activeStepSelectedItems[0]!.component.modelName}
+                          primaryImageUrl={activeStepSelectedItems[0]!.component.primaryImageUrl}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-emerald-300">
+                            Selected for {activeStepSelectedItems[0]!.component.category.name}
+                          </p>
+                          <p className="truncate font-display text-sm font-semibold text-frost">
+                            {activeStepSelectedItems[0]!.component.brand}{" "}
+                            {activeStepSelectedItems[0]!.component.modelName}
+                          </p>
+                        </div>
+                      </div>
                       <Button
                         type="button"
                         size="sm"
-                        variant="outline"
-                        disabled={stepPage <= 1 || stepLoading}
-                        onClick={() => setStepPage((p) => Math.max(1, p - 1))}
-                        className="min-h-10 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/10"
+                        onClick={validateStepAndAdvance}
+                        className="bmr-cta-glow min-h-10 shrink-0 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
                       >
-                        Previous
-                      </Button>
-                      <span className="font-mono text-xs text-frost-muted tabular-nums">
-                        Page {stepData.pagination.page} of {stepData.pagination.totalPages}
-                      </span>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={stepPage >= stepData.pagination.totalPages || stepLoading}
-                        onClick={() => setStepPage((p) => p + 1)}
-                        className="min-h-10 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/10"
-                      >
-                        Next
+                        <span>Continue to {nextStepShortLabel ?? "Summary"}</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Button>
                     </div>
                   ) : null}
+
+                  {/* 1. SQUARE BRAND LOGO CARDS */}
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-ember-soft">
+                          {currentStep.requireBrandFirst
+                            ? "1. Choose Processor Brand"
+                            : "1. Filter by Brand Logo (Optional)"}
+                        </h3>
+                        <p className="text-xs text-frost-muted">
+                          {selectedBrandKey
+                            ? `Showing ${getBrandVisualProfile(selectedBrandKey).displayName} models. Tap again to compare all brands.`
+                            : "Tap any brand square to filter compatible choices instantly."}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {selectedBrandKey ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSelectedBrandKey(null);
+                              setStepPage(1);
+                            }}
+                            className="min-h-9 rounded-full border-white/20 bg-white/[0.06] text-xs text-frost hover:bg-white/15"
+                          >
+                            All Brands ({brandList.length})
+                          </Button>
+                        ) : null}
+                        {brandList.length > 8 && !currentStep.requireBrandFirst ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setShowAllBrands((v) => !v)}
+                            className="min-h-9 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/12"
+                          >
+                            {showAllBrands
+                              ? "Fewer Brands"
+                              : `Show All Brands (${brandList.length})`}
+                          </Button>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {stepLoading && brandList.length === 0 ? (
+                      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+                        {Array.from({ length: 6 }).map((_, idx) => (
+                          <div
+                            key={idx}
+                            className="aspect-square animate-pulse rounded-2xl border border-white/10 bg-obsidian-panel"
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
+                        {brandList
+                          .slice(0, currentStep.requireBrandFirst || showAllBrands ? 24 : 8)
+                          .map((br) => (
+                            <BrandSquareCard
+                              key={br.brandKey}
+                              brand={br.brandLabel}
+                              totalCount={br.totalCount}
+                              compatibleCount={br.compatibleCount}
+                              stockedCount={br.stockedCount}
+                              selected={selectedBrandKey === br.brandKey}
+                              onClick={() => {
+                                setSelectedBrandKey((prev) =>
+                                  prev === br.brandKey ? null : br.brandKey,
+                                );
+                                setStepPage(1);
+                              }}
+                            />
+                          ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <span className="nk-rule" aria-hidden="true" />
+
+                  {/* 2. SIMPLE VIEW BY DEFAULT (BEST 3 PICKS) + ON-DEMAND FULL CATALOG */}
+                  {showBrandGateOnStep ? (
+                    <div className="rounded-2xl border border-dashed border-ember/50 bg-obsidian-panel/70 p-6 text-center">
+                      <Cpu className="mx-auto h-8 w-8 text-ember-bright" aria-hidden="true" />
+                      <h3 className="mt-2 font-display text-base font-semibold text-frost">
+                        Select AMD or Intel Above to Unlock Processors
+                      </h3>
+                      <p className="mx-auto mt-1 max-w-md text-xs text-frost-muted">
+                        Click one of the processor brand square tiles above to view only that
+                        brand&apos;s CPUs along with our Top 3 recommendations for{" "}
+                        <span className="font-semibold text-ember-soft">
+                          {purpose ? PC_BUILD_PURPOSE_LABELS[purpose] : "your build"}
+                        </span>
+                        .
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {stepError ? (
+                        <p
+                          role="alert"
+                          className="rounded-xl border border-red-500/40 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-200"
+                        >
+                          {stepError}
+                        </p>
+                      ) : null}
+
+                      {/* Clean Switch: Best 3 Recommended vs Browse All Models + Search */}
+                      <div className="flex flex-col gap-3 rounded-2xl border border-white/12 bg-obsidian-panel/80 p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="inline-flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowAllModels(false);
+                              setStepSearch("");
+                            }}
+                            className={cn(
+                              "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors",
+                              !showAllModels && !stepSearch.trim()
+                                ? "border-ember-bright bg-ember text-white"
+                                : "border-white/15 bg-obsidian text-frost-muted hover:text-frost",
+                            )}
+                          >
+                            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Best 3 Picks</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setShowAllModels(true)}
+                            className={cn(
+                              "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors",
+                              showAllModels || stepSearch.trim().length > 0
+                                ? "border-ember-bright bg-ember text-white"
+                                : "border-white/15 bg-obsidian text-frost-muted hover:text-frost",
+                            )}
+                          >
+                            <Grid3X3 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>
+                              All Models ({stepData?.pagination.total ?? listItems.length})
+                            </span>
+                          </button>
+                        </div>
+
+                        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+                          <Search
+                            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-frost-subtle"
+                            aria-hidden="true"
+                          />
+                          <input
+                            type="search"
+                            value={stepSearch}
+                            onChange={(e) => {
+                              setStepSearch(e.target.value);
+                              setStepPage(1);
+                              if (e.target.value.trim()) setShowAllModels(true);
+                            }}
+                            placeholder="Quick search model or spec..."
+                            aria-label="Quick search hardware model or specification"
+                            className="min-h-10 w-full rounded-full border border-white/15 bg-obsidian pl-8 pr-3 text-xs text-frost placeholder:text-frost-subtle focus:border-ember-bright focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      {!showAllModels && !stepSearch.trim() ? (
+                        <>
+                          {/* BEST 3 SIMPLE VIEW */}
+                          {topRecs.length > 0 ? (
+                            <div className="space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h3 className="font-display text-base font-semibold text-frost">
+                                  2. Best 3{" "}
+                                  {selectedBrandKey
+                                    ? `${getBrandVisualProfile(selectedBrandKey).displayName} `
+                                    : ""}
+                                  Choices for{" "}
+                                  {purpose ? PC_BUILD_PURPOSE_LABELS[purpose] : "Your Rig"}
+                                </h3>
+                                <span className="text-xs text-frost-muted">
+                                  Click &quot;Select &amp; Next&quot; to jump straight ahead
+                                </span>
+                              </div>
+
+                              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                {topRecs.map((entry, idx) =>
+                                  renderCandidateCard(entry, {
+                                    label:
+                                      idx === 0
+                                        ? "#1 Best Choice"
+                                        : idx === 1
+                                          ? "#2 Strong Match"
+                                          : "#3 Top Alternative",
+                                    highlight: idx === 0,
+                                  }),
+                                )}
+                              </div>
+                            </div>
+                          ) : null}
+
+                          {/* Single Clean Trigger for Full Catalogue */}
+                          {stepData && stepData.pagination.total > topRecs.length ? (
+                            <div className="flex flex-col gap-2 rounded-2xl border border-white/12 bg-obsidian-panel/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                              <div>
+                                <p className="text-sm font-semibold text-frost">
+                                  Want to explore every option?
+                                </p>
+                                <p className="text-xs text-frost-muted">
+                                  View all {stepData.pagination.total} compatible models with full
+                                  specifications and non-strict override toggle.
+                                </p>
+                              </div>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setShowAllModels(true)}
+                                className="min-h-11 shrink-0 rounded-full border-white/25 bg-obsidian-surface px-5 text-xs font-semibold text-frost hover:bg-white/12"
+                              >
+                                <Grid3X3 className="h-4 w-4 text-ember-bright" aria-hidden="true" />
+                                <span>Browse All {stepData.pagination.total} Models</span>
+                              </Button>
+                            </div>
+                          ) : null}
+                        </>
+                      ) : (
+                        /* ALL MATCHING MODELS VIEW */
+                        <div className="space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-frost-muted">
+                              All{" "}
+                              {selectedBrandKey
+                                ? `${getBrandVisualProfile(selectedBrandKey).displayName} `
+                                : ""}
+                              Models ({stepData?.pagination.total ?? listItems.length})
+                            </h3>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCompatibleOnly((v) => !v);
+                                  setStepPage(1);
+                                }}
+                                aria-pressed={compatibleOnly}
+                                className={cn(
+                                  "min-h-10 rounded-full border px-3 text-xs font-medium transition-colors",
+                                  compatibleOnly
+                                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                                    : "border-white/15 bg-obsidian-panel text-frost-muted",
+                                )}
+                              >
+                                {compatibleOnly ? "Compatible Only ✓" : "Showing All Parts"}
+                              </button>
+                            </div>
+                          </div>
+
+                          {stepLoading ? (
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                              {Array.from({ length: 4 }).map((_, idx) => (
+                                <div
+                                  key={idx}
+                                  className="h-44 animate-pulse rounded-2xl border border-white/10 bg-obsidian-panel"
+                                />
+                              ))}
+                            </div>
+                          ) : listItems.length === 0 ? (
+                            <div className="rounded-2xl border border-white/12 bg-obsidian-panel/70 p-6 text-center">
+                              <p className="text-sm font-medium text-frost">
+                                No models matched your current filter in this category.
+                              </p>
+                              <p className="mt-1 text-xs text-frost-muted">
+                                Try clearing your search/brand filter or toggling &quot;Showing All
+                                Parts&quot; to inspect non-matching sockets/clearances.
+                              </p>
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                              {listItems.map((entry) => renderCandidateCard(entry))}
+                            </div>
+                          )}
+
+                          {stepData && stepData.pagination.totalPages > 1 ? (
+                            <div className="flex items-center justify-between pt-2">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={stepPage <= 1 || stepLoading}
+                                onClick={() => {
+                                  setStepPage((p) => Math.max(1, p - 1));
+                                  scrollWizardToTop();
+                                }}
+                                className="min-h-10 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/10"
+                              >
+                                Prev Page
+                              </Button>
+                              <span className="font-mono text-xs text-frost-muted tabular-nums">
+                                Page {stepData.pagination.page} of {stepData.pagination.totalPages}
+                              </span>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={stepPage >= stepData.pagination.totalPages || stepLoading}
+                                onClick={() => {
+                                  setStepPage((p) => p + 1);
+                                  scrollWizardToTop();
+                                }}
+                                className="min-h-10 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/10"
+                              >
+                                Next Page
+                              </Button>
+                            </div>
+                          ) : null}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              ) : null}
+            </div>
           </div>
         ) : null}
 
@@ -1622,48 +1947,73 @@ export function BuildNowWizard({
         ) : null}
       </div>
 
-      {/* Sticky Footer Controls */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-obsidian-black/80 px-4 py-4 sm:px-6">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={stepIndex === 0}
-          onClick={handleBack}
-          className="min-h-11 rounded-full border-white/20 bg-obsidian-panel px-5 text-xs font-semibold text-frost hover:bg-white/10"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back</span>
-        </Button>
+      {/* Fixed/Sticky Viewport-Pinned Bottom Command Dock (clears Mobile Bottom Nav cleanly) */}
+      <div className="sticky bottom-[92px] z-30 mx-2 mb-3 rounded-2xl border border-ember/45 bg-[#0b0b0b]/95 px-3 py-2.5 text-frost shadow-[0_18px_40px_-12px_rgba(0,0,0,0.85)] backdrop-blur-md sm:bottom-4 sm:mx-5 sm:mb-5 sm:px-5 sm:py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={stepIndex === 0}
+            onClick={handleBack}
+            className="min-h-11 rounded-full border-white/25 bg-obsidian-panel px-4 text-xs font-semibold text-frost hover:bg-white/12 sm:px-5"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Back</span>
+          </Button>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {currentStep.optional && stepIndex < WIZARD_STEPS.length - 1 ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => goToStep(stepIndex + 1)}
-              className="min-h-11 rounded-full border-white/20 bg-transparent px-4 text-xs font-medium text-frost-muted hover:text-frost"
-            >
-              <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Skip Optional</span>
-            </Button>
-          ) : null}
+          <div className="hidden min-w-0 flex-1 flex-col items-center text-center md:flex">
+            <p className="truncate text-xs font-semibold text-frost">
+              Step {stepIndex + 1}/{WIZARD_STEPS.length}: {currentStep.shortLabel}
+              {activeStepSelectedItems.length > 0
+                ? ` · ${activeStepSelectedItems[0]!.component.brand} ${activeStepSelectedItems[0]!.component.modelName}`
+                : ""}
+            </p>
+            <p className="font-mono text-[11px] text-frost-muted tabular-nums">
+              {items.length} parts · {evaluation.recommendedPsuWatts}W PSU Rec
+            </p>
+          </div>
 
-          {stepIndex < WIZARD_STEPS.length - 1 ? (
-            <Button
-              type="button"
-              onClick={validateStepAndAdvance}
-              className="bmr-cta-glow min-h-11 rounded-full bg-ember px-6 text-xs font-semibold text-white hover:bg-ember-hover sm:text-sm"
-            >
-              <span>
-                {currentStep.kind === "contact"
-                  ? "Next: Select Purpose"
-                  : currentStep.kind === "purpose"
-                    ? "Next: Choose Processor"
-                    : `Continue to ${WIZARD_STEPS[stepIndex + 1]!.shortLabel}`}
-              </span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {currentStep.optional && stepIndex < WIZARD_STEPS.length - 1 ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => goToStep(stepIndex + 1)}
+                className="min-h-11 rounded-full border-white/25 bg-obsidian-panel px-3.5 text-xs font-medium text-frost hover:bg-white/12 sm:px-4"
+              >
+                <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Skip</span>
+              </Button>
+            ) : null}
+
+            {stepIndex < WIZARD_STEPS.length - 1 ? (
+              <Button
+                type="button"
+                onClick={validateStepAndAdvance}
+                className="bmr-cta-glow min-h-11 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover sm:px-6 sm:text-sm"
+              >
+                <span className="sm:hidden">Next: {nextStepShortLabel}</span>
+                <span className="hidden sm:inline">
+                  {currentStep.kind === "contact"
+                    ? "Next: Select Purpose"
+                    : currentStep.kind === "purpose"
+                      ? "Next: Choose Processor"
+                      : `Next: ${nextStepShortLabel}`}
+                </span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                disabled={pdfGenerating || items.length === 0}
+                onClick={handleDownloadPdf}
+                className="bmr-cta-glow min-h-11 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover sm:px-6 sm:text-sm"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>{pdfGenerating ? "Building PDF..." : "Download PDF"}</span>
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </section>
