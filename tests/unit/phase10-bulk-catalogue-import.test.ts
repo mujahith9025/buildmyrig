@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 import type { AuthenticatedContext } from "@/lib/auth/roles";
 import { assertNoCommercialFields, SEEDED_CATEGORY_SLUGS } from "@/lib/validation/catalogue";
 import {
+  BULK_IMPORT_MAX_BATCH_SIZE,
   bulkImportPayloadSchema,
+  chunkBulkImportItems,
+  parseBulkImportInput,
   validateBulkComponentEntry,
 } from "@/lib/validation/catalogue-bulk";
 import { findForbiddenCommercialKeys } from "@/lib/validation/price-guard";
@@ -118,30 +121,50 @@ describe("Phase 10 Bulk Curated Hardware Catalogue Import", () => {
     ) as { items: unknown[] };
 
     expect(findForbiddenCommercialKeys(rawJson)).toEqual([]);
-    const parsed = bulkImportPayloadSchema.parse({ onDuplicate: "SKIP", items: rawJson.items });
+    expect(rawJson.items.length).toBeGreaterThanOrEqual(1500);
 
-    expect(parsed.items.length).toBeGreaterThanOrEqual(200);
-
+    const batches = chunkBulkImportItems(rawJson.items, BULK_IMPORT_MAX_BATCH_SIZE);
     const seenSlugs = new Set<string>();
     const seenSkus = new Set<string>();
     const seenCategories = new Set<string>();
 
-    for (const item of parsed.items) {
-      expect(seenSlugs.has(item.slug)).toBe(false);
-      expect(seenSkus.has(item.skuCode)).toBe(false);
-      seenSlugs.add(item.slug);
-      seenSkus.add(item.skuCode);
-      seenCategories.add(item.categorySlug);
+    for (const batch of batches) {
+      const parsed = bulkImportPayloadSchema.parse({ onDuplicate: "SKIP", items: batch });
+      for (const item of parsed.items) {
+        expect(seenSlugs.has(item.slug)).toBe(false);
+        expect(seenSkus.has(item.skuCode)).toBe(false);
+        seenSlugs.add(item.slug);
+        seenSkus.add(item.skuCode);
+        seenCategories.add(item.categorySlug);
 
-      const outcome = validateBulkComponentEntry(item);
-      expect(outcome.ready, `${item.slug} missing: ${outcome.missingAttributes.join(",")}`).toBe(
-        true,
-      );
+        const outcome = validateBulkComponentEntry(item);
+        expect(outcome.ready, `${item.slug} missing: ${outcome.missingAttributes.join(",")}`).toBe(
+          true,
+        );
+      }
     }
 
     for (const slug of SEEDED_CATEGORY_SLUGS) {
       expect(seenCategories.has(slug), `Missing seeded category ${slug}`).toBe(true);
     }
+  });
+
+  it("parses JSON and CSV bulk payloads cleanly and enforces chunk batching", () => {
+    const csv = [
+      "categorySlug,slug,skuCode,brand,modelName,socket,ddrGeneration,tdpWatts,hasIgpu,specs.cores,specs.threads,specs.supportedRamTypes",
+      "processor,amd-ryzen-5-7600,CPU-TEST-7600,AMD,Ryzen 5 7600,AM5,DDR5,65,true,6,12,DDR5",
+    ].join("\n");
+    const parsedCsv = parseBulkImportInput(csv);
+    expect(parsedCsv.format).toBe("csv");
+    expect(parsedCsv.items).toHaveLength(1);
+    const validated = bulkImportPayloadSchema.parse({
+      onDuplicate: "SKIP",
+      items: parsedCsv.items,
+    });
+    expect(validateBulkComponentEntry(validated.items[0]!).ready).toBe(true);
+
+    const chunked = chunkBulkImportItems(new Array(600).fill(validated.items[0]), 250);
+    expect(chunked.map((c) => c.length)).toEqual([250, 250, 100]);
   });
 
   it("rejects any commercial pricing keys in bulk import payloads", () => {

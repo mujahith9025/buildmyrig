@@ -10,6 +10,11 @@ import {
   resolvePublicBucketObjectUrl,
   validateImageUploadPayload,
 } from "@/lib/storage/image-validation";
+import {
+  applyComponentOrFilter,
+  applyNumericGteFilter,
+  fetchCandidateRows,
+} from "@/lib/supabase/search-query";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { STORAGE_BUCKETS } from "@/lib/supabase/storage";
@@ -26,6 +31,10 @@ import {
   type BulkImportPayloadInput,
 } from "@/lib/validation/catalogue-bulk";
 import { assertCustomerPricePrivacy } from "@/lib/validation/price-guard";
+import {
+  buildPostgrestComponentSearchOr,
+  matchesComponentSearchTokens,
+} from "@/lib/validation/search";
 import type {
   ComponentApprovalStatus,
   ComponentCategoryRow,
@@ -191,30 +200,69 @@ export async function listComponentsForAdmin(
   }
   if (filter.brand?.trim()) query = query.ilike("brand", `%${filter.brand.trim()}%`);
 
-  const from = (page - 1) * pageSize;
-  const to = from + pageSize - 1;
-  const { data: rows, count, error } = await query.range(from, to);
-
-  if (error) {
-    throw new AppError("INTERNAL_ERROR", "Unable to query master components.", 500);
+  const qTrimmed = filter.q?.trim() ?? "";
+  const requiresPostFilter = Boolean(qTrimmed || filter.incompleteOnly);
+  if (qTrimmed) {
+    query = applyComponentOrFilter(query, buildPostgrestComponentSearchOr(qTrimmed));
   }
 
-  const components = rows ?? [];
-  const [catRes, imgRes] = await Promise.all([
-    admin.from("component_categories").select("id, slug, name"),
-    components.length > 0
-      ? admin
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  let components: ComponentRow[] = [];
+  let sqlCount: number | null = null;
+  if (requiresPostFilter) {
+    const fetched = await fetchCandidateRows<ComponentRow>(query, 5000);
+    if (fetched.error) {
+      throw new AppError("INTERNAL_ERROR", "Unable to query master components.", 500);
+    }
+    components = fetched.data;
+  } else {
+    const { data: rows, count, error } = await query.range(from, to);
+    if (error) {
+      throw new AppError("INTERNAL_ERROR", "Unable to query master components.", 500);
+    }
+    components = rows ?? [];
+    sqlCount = count ?? null;
+  }
+
+  const { data: catRows } = await admin.from("component_categories").select("id, slug, name");
+  const catMap = new Map<string, Pick<ComponentCategoryRow, "id" | "slug" | "name">>();
+  for (const cat of catRows ?? []) catMap.set(cat.id, cat);
+
+  if (requiresPostFilter) {
+    if (qTrimmed) {
+      components = components.filter((c) => {
+        const cat = catMap.get(c.category_id);
+        const hay = `${c.brand} ${c.model_name} ${c.sku_code} ${c.slug} ${c.short_spec_summary ?? ""} ${cat?.name ?? ""} ${cat?.slug ?? ""}`;
+        return matchesComponentSearchTokens(hay, qTrimmed);
+      });
+    }
+    if (filter.incompleteOnly) {
+      components = components.filter(
+        (c) =>
+          !assessCompatibilityReadiness(
+            catMap.get(c.category_id)?.slug ?? "",
+            toCoreFields(c),
+            c.specs ?? {},
+          ).ready,
+      );
+    }
+  }
+
+  const total = requiresPostFilter ? components.length : (sqlCount ?? components.length);
+  const pagedComponents = requiresPostFilter ? components.slice(from, to + 1) : components;
+
+  const imgRes =
+    pagedComponents.length > 0
+      ? await admin
           .from("component_images")
           .select(COMPONENT_IMAGE_SELECT_COLUMNS)
           .in(
             "component_id",
-            components.map((c) => c.id),
+            pagedComponents.map((c) => c.id),
           )
-      : Promise.resolve({ data: [] as ComponentImageRow[], error: null }),
-  ]);
-
-  const catMap = new Map<string, Pick<ComponentCategoryRow, "id" | "slug" | "name">>();
-  for (const cat of catRes.data ?? []) catMap.set(cat.id, cat);
+      : { data: [] as ComponentImageRow[], error: null };
 
   const imgMap = new Map<string, ComponentImageRow[]>();
   for (const img of imgRes.data ?? []) {
@@ -223,8 +271,7 @@ export async function listComponentsForAdmin(
     imgMap.set(img.component_id, list);
   }
 
-  const qLower = filter.q?.trim().toLowerCase();
-  let enriched: AdminComponentView[] = components.map((comp) => {
+  const enriched: AdminComponentView[] = pagedComponents.map((comp) => {
     const category = catMap.get(comp.category_id) ?? null;
     const readiness = assessCompatibilityReadiness(
       category?.slug ?? "",
@@ -239,16 +286,6 @@ export async function listComponentsForAdmin(
     };
   });
 
-  if (qLower) {
-    enriched = enriched.filter((c) =>
-      `${c.brand} ${c.model_name} ${c.sku_code} ${c.slug}`.toLowerCase().includes(qLower),
-    );
-  }
-  if (filter.incompleteOnly) {
-    enriched = enriched.filter((c) => !c.compatibilityReadiness.ready);
-  }
-
-  const total = count ?? enriched.length;
   return {
     configured: true,
     items: enriched,
@@ -762,13 +799,33 @@ async function resolveShopAvailabilityContext(
     return { shop, byComponentId };
   }
 
-  const { data: stockRows } = await supabase
-    .from("shop_components")
-    .select("component_id, availability_status, is_enabled, approval_status")
-    .eq("shop_id", shop.id)
-    .in("component_id", componentIds);
+  const stockRows: Array<{
+    component_id: string;
+    availability_status: ShopItemAvailability;
+    is_enabled: boolean;
+    approval_status: string;
+  }> = [];
 
-  const rowMap = new Map((stockRows ?? []).map((r) => [r.component_id, r]));
+  for (let i = 0; i < componentIds.length; i += 100) {
+    const idChunk = componentIds.slice(i, i + 100);
+    const { data: chunkRows } = await supabase
+      .from("shop_components")
+      .select("component_id, availability_status, is_enabled, approval_status")
+      .eq("shop_id", shop.id)
+      .in("component_id", idChunk);
+    if (chunkRows) {
+      stockRows.push(
+        ...(chunkRows as Array<{
+          component_id: string;
+          availability_status: ShopItemAvailability;
+          is_enabled: boolean;
+          approval_status: string;
+        }>),
+      );
+    }
+  }
+
+  const rowMap = new Map(stockRows.map((r) => [r.component_id, r]));
   for (const componentId of componentIds) {
     const rec = rowMap.get(componentId);
     let status: ShopItemAvailability | "NOT_STOCKED" = "NOT_STOCKED";
@@ -897,29 +954,152 @@ export async function listPublicCatalogueComponents(
   if (filter.socket?.trim()) query = query.eq("socket", filter.socket.trim());
   if (filter.ddr?.trim()) query = query.eq("ddr_generation", filter.ddr.trim());
   if (filter.formFactor?.trim()) query = query.eq("form_factor", filter.formFactor.trim());
+  query = applyNumericGteFilter(query, "wattage_rating", filter.minWattage);
+
+  const qTrimmed = filter.q?.trim() ?? "";
+  const chipsetLower = filter.chipset?.trim().toLowerCase();
+  const ifaceLower = filter.storageInterface?.trim().toLowerCase();
+  const minCap = filter.minCapacityGb;
+  const minWattage = filter.minWattage;
+  const minVramGb = filter.minVramGb;
+  const coolerType = filter.coolerType && filter.coolerType !== "ALL" ? filter.coolerType : null;
+
+  const hasPostSqlFilter = Boolean(
+    qTrimmed ||
+    chipsetLower ||
+    ifaceLower ||
+    minCap !== undefined ||
+    minWattage !== undefined ||
+    minVramGb !== undefined ||
+    coolerType ||
+    filter.availability === "AVAILABLE_ONLY",
+  );
+
+  if (qTrimmed) {
+    const matchedCatIds = catList
+      .filter((c) => {
+        const qToks = qTrimmed.toLowerCase().split(/\s+/).filter(Boolean);
+        const catText = `${c.name} ${c.slug}`.toLowerCase();
+        return qToks.some((t) => t.length >= 2 && catText.includes(t));
+      })
+      .map((c) => c.id);
+    query = applyComponentOrFilter(query, buildPostgrestComponentSearchOr(qTrimmed, matchedCatIds));
+  }
 
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
-  const { data: rows, count, error } = await query.range(from, to);
 
-  if (error || !rows) {
-    return {
-      configured: true,
-      items: [],
-      shopContext: null,
-      pagination: { page, pageSize, total: 0, totalPages: 1 },
-    };
+  let candidateRows: PublicComponentSourceRow[] = [];
+  let sqlCount: number | null = null;
+
+  if (hasPostSqlFilter) {
+    const fetched = await fetchCandidateRows<PublicComponentSourceRow>(query, 5000);
+    if (fetched.error) {
+      return {
+        configured: true,
+        items: [],
+        shopContext: null,
+        pagination: { page, pageSize, total: 0, totalPages: 1 },
+      };
+    }
+    candidateRows = fetched.data;
+  } else {
+    const { data: rows, count, error } = await query.range(from, to);
+    if (error || !rows) {
+      return {
+        configured: true,
+        items: [],
+        shopContext: null,
+        pagination: { page, pageSize, total: 0, totalPages: 1 },
+      };
+    }
+    candidateRows = rows as PublicComponentSourceRow[];
+    sqlCount = count ?? null;
   }
 
-  const rowIds = rows.map((r) => r.id);
+  const specFilteredRows = candidateRows.filter((row) => {
+    const cat = catById.get(row.category_id);
+    if (!cat) return false;
+    const specs = row.specs ?? {};
+    if (qTrimmed) {
+      const specsText = Object.entries(specs)
+        .map(([k, v]) => `${k} ${Array.isArray(v) ? v.join(" ") : String(v ?? "")}`)
+        .join(" ");
+      const hay = `${row.brand} ${row.model_name} ${row.sku_code} ${row.short_spec_summary ?? ""} ${row.socket ?? ""} ${row.ddr_generation ?? ""} ${row.form_factor ?? ""} ${cat.name} ${cat.slug} ${specsText}`;
+      if (!matchesComponentSearchTokens(hay, qTrimmed)) return false;
+    }
+    if (chipsetLower) {
+      if (
+        !String(specs.chipset ?? "")
+          .toLowerCase()
+          .includes(chipsetLower)
+      ) {
+        return false;
+      }
+    }
+    if (ifaceLower) {
+      if (
+        !String(specs.interface ?? "")
+          .toLowerCase()
+          .includes(ifaceLower)
+      ) {
+        return false;
+      }
+    }
+    if (minCap !== undefined) {
+      const cap =
+        typeof specs.totalCapacityGb === "number"
+          ? specs.totalCapacityGb
+          : typeof specs.capacityGb === "number"
+            ? specs.capacityGb
+            : 0;
+      if (cap < minCap) return false;
+    }
+    if (minWattage !== undefined) {
+      if ((row.wattage_rating ?? 0) < minWattage) return false;
+    }
+    if (minVramGb !== undefined) {
+      const vram = typeof specs.vramGb === "number" ? specs.vramGb : 0;
+      if (vram < minVramGb) return false;
+    }
+    if (coolerType) {
+      if (specs.coolerType !== coolerType) return false;
+    }
+    return true;
+  });
+
+  let finalFilteredRows = specFilteredRows;
+  let preResolvedShop: Awaited<ReturnType<typeof resolveShopAvailabilityContext>> | null = null;
+
+  if (filter.availability === "AVAILABLE_ONLY" && filter.shop?.trim()) {
+    preResolvedShop = await resolveShopAvailabilityContext(
+      supabase,
+      filter.shop,
+      specFilteredRows.map((r) => r.id),
+    );
+    if (preResolvedShop.shop) {
+      finalFilteredRows = specFilteredRows.filter(
+        (row) => preResolvedShop!.byComponentId.get(row.id)?.selectable === true,
+      );
+    }
+  }
+
+  const total = hasPostSqlFilter
+    ? finalFilteredRows.length
+    : (sqlCount ?? finalFilteredRows.length);
+  const pagedRows = hasPostSqlFilter ? finalFilteredRows.slice(from, to + 1) : finalFilteredRows;
+  const pagedIds = pagedRows.map((r) => r.id);
+
   const [{ data: imgRows }, shopResolution] = await Promise.all([
-    rowIds.length > 0
+    pagedIds.length > 0
       ? supabase
           .from("component_images")
           .select(COMPONENT_IMAGE_SELECT_COLUMNS)
-          .in("component_id", rowIds)
+          .in("component_id", pagedIds)
       : Promise.resolve({ data: [] as ComponentImageRow[] }),
-    resolveShopAvailabilityContext(supabase, filter.shop, rowIds),
+    preResolvedShop
+      ? Promise.resolve(preResolvedShop)
+      : resolveShopAvailabilityContext(supabase, filter.shop, pagedIds),
   ]);
 
   const imgMap = new Map<string, ComponentImageRow[]>();
@@ -929,74 +1109,15 @@ export async function listPublicCatalogueComponents(
     imgMap.set(img.component_id, list);
   }
 
-  const qLower = filter.q?.trim().toLowerCase();
-  const chipsetLower = filter.chipset?.trim().toLowerCase();
-  const ifaceLower = filter.storageInterface?.trim().toLowerCase();
-  const minCap = filter.minCapacityGb;
-  const minWattage = filter.minWattage;
-  const minVramGb = filter.minVramGb;
-  const coolerType = filter.coolerType && filter.coolerType !== "ALL" ? filter.coolerType : null;
+  const items: PublicComponentDto[] = pagedRows.map((row) =>
+    mapPublicDto(
+      row,
+      catById.get(row.category_id)!,
+      mapImages(imgMap.get(row.id) ?? []),
+      shopResolution.shop ? (shopResolution.byComponentId.get(row.id) ?? null) : undefined,
+    ),
+  );
 
-  const items: PublicComponentDto[] = rows
-    .filter((row) => {
-      if (!catById.has(row.category_id)) return false;
-      const specs = row.specs ?? {};
-      if (qLower) {
-        const hay =
-          `${row.brand} ${row.model_name} ${row.sku_code} ${row.short_spec_summary ?? ""} ${row.socket ?? ""} ${row.ddr_generation ?? ""} ${String(specs.chipset ?? "")}`.toLowerCase();
-        if (!hay.includes(qLower)) return false;
-      }
-      if (chipsetLower) {
-        if (
-          !String(specs.chipset ?? "")
-            .toLowerCase()
-            .includes(chipsetLower)
-        )
-          return false;
-      }
-      if (ifaceLower) {
-        if (
-          !String(specs.interface ?? "")
-            .toLowerCase()
-            .includes(ifaceLower)
-        )
-          return false;
-      }
-      if (minCap !== undefined) {
-        const cap =
-          typeof specs.totalCapacityGb === "number"
-            ? specs.totalCapacityGb
-            : typeof specs.capacityGb === "number"
-              ? specs.capacityGb
-              : 0;
-        if (cap < minCap) return false;
-      }
-      if (minWattage !== undefined) {
-        if ((row.wattage_rating ?? 0) < minWattage) return false;
-      }
-      if (minVramGb !== undefined) {
-        const vram = typeof specs.vramGb === "number" ? specs.vramGb : 0;
-        if (vram < minVramGb) return false;
-      }
-      if (coolerType) {
-        if (specs.coolerType !== coolerType) return false;
-      }
-      if (filter.availability === "AVAILABLE_ONLY" && shopResolution.shop) {
-        const avail = shopResolution.byComponentId.get(row.id);
-        if (!avail?.selectable) return false;
-      }
-      return true;
-    })
-    .map((row) =>
-      mapPublicDto(
-        row,
-        catById.get(row.category_id)!,
-        mapImages(imgMap.get(row.id) ?? []),
-        shopResolution.shop ? (shopResolution.byComponentId.get(row.id) ?? null) : undefined,
-      ),
-    );
-
-  const total = count ?? items.length;
   return {
     configured: true,
     items: assertCustomerPricePrivacy(items),

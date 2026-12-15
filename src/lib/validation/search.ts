@@ -112,3 +112,62 @@ export const POPULAR_SEARCH_SUGGESTIONS: readonly string[] = [
 export function assertNoSearchPriceLeak<T>(payload: T): T {
   return assertCustomerPricePrivacy(payload);
 }
+
+function sanitizeSearchTokens(query: string): string[] {
+  const raw = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((tok) => tok.replace(/[^a-z0-9.+_-]/g, ""))
+    .filter(Boolean);
+  const longTokens = raw.filter((tok) => tok.length >= 2);
+  const chosen = longTokens.length > 0 ? longTokens : raw;
+  return Array.from(new Set(chosen)).slice(0, 4);
+}
+
+/**
+ * Builds a PostgREST `.or(...)` filter across indexed/searchable component columns
+ * so PostgreSQL filters before `.range()` / `.limit()` without rejecting specs/category tokens.
+ */
+export function buildPostgrestComponentSearchOr(
+  query: string,
+  matchingCategoryIds: string[] = [],
+): string | null {
+  const tokens = sanitizeSearchTokens(query);
+  if (tokens.length === 0 && matchingCategoryIds.length === 0) {
+    return null;
+  }
+
+  const clauses: string[] = [];
+  for (const tok of tokens) {
+    clauses.push(
+      `brand.ilike.%${tok}%`,
+      `model_name.ilike.%${tok}%`,
+      `sku_code.ilike.%${tok}%`,
+      `short_spec_summary.ilike.%${tok}%`,
+      `socket.ilike.%${tok}%`,
+      `ddr_generation.ilike.%${tok}%`,
+      `form_factor.ilike.%${tok}%`,
+      `slug.ilike.%${tok}%`,
+    );
+  }
+  for (const categoryId of matchingCategoryIds.slice(0, 4)) {
+    clauses.push(`category_id.eq.${categoryId}`);
+  }
+  return clauses.join(",");
+}
+
+function normalizeUnitSpacing(text: string): string {
+  return text.toLowerCase().replace(/(\d+)\s+(w|gb|tb|mhz|mm|hz)\b/g, "$1$2");
+}
+
+/**
+ * Multi-token match tolerant of unit spacing ("750 W" vs "750W", "32 GB" vs "32GB").
+ */
+export function matchesComponentSearchTokens(haystack: string, query: string): boolean {
+  const trimmed = query.trim();
+  if (!trimmed) return true;
+  const normalizedTarget = `${haystack.toLowerCase()} ${normalizeUnitSpacing(haystack)}`;
+  const tokens = normalizeUnitSpacing(trimmed).split(/\s+/).filter(Boolean);
+  return tokens.every((tok) => normalizedTarget.includes(tok));
+}

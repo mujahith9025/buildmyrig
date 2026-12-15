@@ -17,6 +17,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  BULK_IMPORT_RECOMMENDED_CHUNK_SIZE,
+  chunkBulkImportItems,
+  parseBulkImportInput,
+} from "@/lib/validation/catalogue-bulk";
 import type { AdminComponentView, PaginatedResult } from "@/services/catalogue.service";
 import type { CategoryDto } from "@/services/category.service";
 import type { ComponentApprovalStatus } from "@/types/database.types";
@@ -64,6 +69,11 @@ export function AdminComponentsClient({
   const [bulkJson, setBulkJson] = useState("");
   const [bulkMode, setBulkMode] = useState<"SKIP" | "UPDATE">("SKIP");
   const [bulkImporting, setBulkImporting] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState<{
+    currentBatch: number;
+    totalBatches: number;
+    totalItems: number;
+  } | null>(null);
 
   async function fetchPage(
     nextPage = 1,
@@ -162,59 +172,75 @@ export function AdminComponentsClient({
       const text = await file.text();
       setBulkJson(text);
     } catch {
-      toast.error("Could not read selected JSON file.");
+      toast.error("Could not read selected JSON or CSV file.");
     }
   }
 
   async function handleBulkImport(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    let rawParsed: unknown;
+    let parsed: { format: "json" | "csv"; items: Array<Record<string, unknown>> };
     try {
-      rawParsed = JSON.parse(bulkJson);
-    } catch {
-      toast.error("Invalid JSON payload.");
+      parsed = parseBulkImportInput(bulkJson);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Invalid JSON or CSV payload.");
       return;
     }
 
-    const items = Array.isArray(rawParsed)
-      ? rawParsed
-      : rawParsed &&
-          typeof rawParsed === "object" &&
-          Array.isArray((rawParsed as { items?: unknown }).items)
-        ? (rawParsed as { items: unknown[] }).items
-        : null;
-
-    if (!items || items.length === 0) {
-      toast.error("Provide a JSON array or object with non-empty 'items' array.");
-      return;
-    }
-
+    const batches = chunkBulkImportItems(parsed.items, BULK_IMPORT_RECOMMENDED_CHUNK_SIZE);
     setBulkImporting(true);
+    setBulkProgress({
+      currentBatch: 0,
+      totalBatches: batches.length,
+      totalItems: parsed.items.length,
+    });
+
+    let totalCreated = 0;
+    let totalUpdated = 0;
+    let totalSkipped = 0;
+    let totalFailed = 0;
+
     try {
-      const res = await fetch("/api/v1/admin/components/import", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ onDuplicate: bulkMode, items }),
-      });
-      const json = (await res.json()) as {
-        ok: boolean;
-        data?: {
-          createdCount: number;
-          updatedCount: number;
-          skippedCount: number;
-          failedCount: number;
+      for (let i = 0; i < batches.length; i += 1) {
+        setBulkProgress({
+          currentBatch: i + 1,
+          totalBatches: batches.length,
+          totalItems: parsed.items.length,
+        });
+
+        const res = await fetch("/api/v1/admin/components/import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ onDuplicate: bulkMode, items: batches[i] }),
+        });
+        const json = (await res.json()) as {
+          ok: boolean;
+          data?: {
+            createdCount: number;
+            updatedCount: number;
+            skippedCount: number;
+            failedCount: number;
+          };
+          error?: { message: string };
         };
-        error?: { message: string };
-      };
-      if (!res.ok || !json.ok || !json.data) {
-        toast.error(json.error?.message ?? "Bulk import failed.");
-        return;
+        if (!res.ok || !json.ok || !json.data) {
+          toast.error(
+            `Batch ${i + 1}/${batches.length} failed: ${json.error?.message ?? "Bulk import error."}`,
+          );
+          return;
+        }
+
+        totalCreated += json.data.createdCount;
+        totalUpdated += json.data.updatedCount;
+        totalSkipped += json.data.skippedCount;
+        totalFailed += json.data.failedCount;
       }
+
       toast.success(
-        `Imported ${json.data.createdCount} created, ${json.data.updatedCount} updated, ${json.data.skippedCount} skipped` +
-          (json.data.failedCount > 0 ? ` (${json.data.failedCount} failed)` : "."),
+        `Processed ${parsed.items.length} ${parsed.format.toUpperCase()} items across ${batches.length} batch(es): ` +
+          `${totalCreated} created, ${totalUpdated} updated, ${totalSkipped} skipped` +
+          (totalFailed > 0 ? ` (${totalFailed} failed).` : "."),
       );
-      if (json.data.failedCount === 0) {
+      if (totalFailed === 0) {
         setBulkOpen(false);
         setBulkJson("");
       }
@@ -223,6 +249,7 @@ export function AdminComponentsClient({
       toast.error("Network error during bulk import.");
     } finally {
       setBulkImporting(false);
+      setBulkProgress(null);
     }
   }
 
@@ -244,26 +271,26 @@ export function AdminComponentsClient({
             <DialogTrigger asChild>
               <Button variant="outline">
                 <Upload className="h-4 w-4" aria-hidden="true" />
-                <span>Bulk Import JSON</span>
+                <span>Bulk Import JSON / CSV</span>
               </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[90dvh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Bulk Import Curated Components</DialogTitle>
                 <DialogDescription>
-                  Upload or paste a curated JSON feed (max 400 items, zero price fields allowed).
-                  Every entry is validated against category compatibility schemas.
+                  Upload or paste a JSON or CSV feed (auto-batched in 250-item chunks, zero price
+                  fields allowed). Every entry is validated against category compatibility schemas.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleBulkImport} className="mt-3 space-y-3">
                 <div className="space-y-1.5">
                   <label htmlFor="bulk-file" className="block text-sm font-medium">
-                    Choose JSON File (optional)
+                    Choose JSON or CSV File (optional)
                   </label>
                   <input
                     id="bulk-file"
                     type="file"
-                    accept="application/json,.json"
+                    accept="application/json,.json,text/csv,.csv"
                     onChange={handleBulkFileChange}
                     className="block w-full text-sm text-muted-foreground file:mr-3 file:min-h-11 file:rounded-lg file:border file:border-border file:bg-surface-elevated file:px-3 file:text-sm file:font-medium"
                   />
@@ -284,7 +311,7 @@ export function AdminComponentsClient({
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="bulk-json" className="block text-sm font-medium">
-                    JSON Payload
+                    JSON or CSV Payload
                   </label>
                   <textarea
                     id="bulk-json"
@@ -292,12 +319,20 @@ export function AdminComponentsClient({
                     required
                     value={bulkJson}
                     onChange={(e) => setBulkJson(e.target.value)}
-                    placeholder='{"items":[{"categorySlug":"processor","brand":"AMD","modelName":"Ryzen 5 7600",...}]}'
+                    placeholder='JSON {"items":[...]} OR CSV headers: categorySlug,slug,skuCode,brand,modelName,socket,specs'
                     className="w-full rounded-lg border border-border bg-surface p-3 font-mono text-xs"
                   />
                 </div>
+                {bulkProgress ? (
+                  <p className="text-xs font-medium text-muted-foreground tabular-nums">
+                    Uploading batch {bulkProgress.currentBatch} of {bulkProgress.totalBatches} (
+                    {bulkProgress.totalItems} items)...
+                  </p>
+                ) : null}
                 <Button type="submit" className="w-full" disabled={bulkImporting}>
-                  {bulkImporting ? "Importing..." : "Validate & Import Components"}
+                  {bulkImporting && bulkProgress
+                    ? `Importing batch ${bulkProgress.currentBatch}/${bulkProgress.totalBatches}...`
+                    : "Validate & Import Components"}
                 </Button>
               </form>
             </DialogContent>

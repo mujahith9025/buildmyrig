@@ -10,15 +10,18 @@ import {
   withPublicCache,
 } from "@/lib/cache/public-cache";
 import { isSupabaseConfigured } from "@/lib/env";
+import { applyComponentOrFilter, fetchCandidateRows } from "@/lib/supabase/search-query";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import {
   POPULAR_SEARCH_SUGGESTIONS,
   assertNoSearchPriceLeak,
+  buildPostgrestComponentSearchOr,
   computeSearchRelevanceScore,
   getPermittedSearchScopes,
   globalSearchQuerySchema,
   isSearchScopePermitted,
+  matchesComponentSearchTokens,
   type EffectiveSearchRole,
   type SearchScope,
   type SearchSortMode,
@@ -266,16 +269,57 @@ async function executeRoleScopedSearch(
       .select(
         "id, category_id, slug, sku_code, brand, model_name, short_spec_summary, socket, ddr_generation, form_factor, specs, approval_status, is_active, updated_at",
       )
-      .is("deleted_at", null)
-      .limit(SCOPE_LIMIT * 2);
+      .is("deleted_at", null);
 
     if (role !== "SUPER_ADMIN") {
       compQuery = compQuery.eq("approval_status", "APPROVED").eq("is_active", true);
     }
 
-    const { data: compRows } = await compQuery;
+    if (query.category) {
+      const catMatches = Array.from(categoryById.values()).filter((c) => c.slug === query.category);
+      if (catMatches[0]) {
+        compQuery = compQuery.eq("category_id", catMatches[0].id);
+      }
+    }
+
+    let compRows: Array<{
+      id: string;
+      category_id: string;
+      slug: string;
+      sku_code: string;
+      brand: string;
+      model_name: string;
+      short_spec_summary: string | null;
+      socket: string | null;
+      ddr_generation: string | null;
+      form_factor: string | null;
+      specs: Record<string, unknown> | null;
+      approval_status: string;
+      is_active: boolean;
+      updated_at: string | null;
+    }> = [];
+
+    if (q) {
+      const qToks = q.toLowerCase().split(/\s+/).filter(Boolean);
+      const matchedCatIds = Array.from(categoryById.values())
+        .filter((c) => {
+          const catText = `${c.name} ${c.slug}`.toLowerCase();
+          return qToks.some((tok) => tok.length >= 2 && catText.includes(tok));
+        })
+        .map((c) => c.id);
+      compQuery = applyComponentOrFilter(
+        compQuery,
+        buildPostgrestComponentSearchOr(q, matchedCatIds),
+      );
+      const fetched = await fetchCandidateRows<(typeof compRows)[number]>(compQuery, 3000);
+      compRows = fetched.data;
+    } else {
+      const { data } = await compQuery.limit(SCOPE_LIMIT * 2);
+      compRows = (data ?? []) as typeof compRows;
+    }
+
     const compHits: GlobalSearchItemDto[] = [];
-    for (const comp of compRows ?? []) {
+    for (const comp of compRows) {
       if (role !== "SUPER_ADMIN" && (comp.approval_status !== "APPROVED" || !comp.is_active)) {
         continue;
       }
@@ -285,8 +329,8 @@ async function executeRoleScopedSearch(
       }
 
       const specText = flattenSpecsText(comp.specs);
-      const hay = `${comp.brand} ${comp.model_name} ${comp.sku_code} ${comp.short_spec_summary ?? ""} ${comp.socket ?? ""} ${comp.ddr_generation ?? ""} ${comp.form_factor ?? ""} ${cat?.name ?? ""} ${specText}`;
-      if (!q || includesNormalized(hay, q)) {
+      const hay = `${comp.brand} ${comp.model_name} ${comp.sku_code} ${comp.short_spec_summary ?? ""} ${comp.socket ?? ""} ${comp.ddr_generation ?? ""} ${comp.form_factor ?? ""} ${cat?.name ?? ""} ${cat?.slug ?? ""} ${specText}`;
+      if (!q || matchesComponentSearchTokens(hay, q)) {
         const displayTitle = `${comp.brand} ${comp.model_name}`;
         compHits.push({
           id: comp.id,
@@ -309,6 +353,7 @@ async function executeRoleScopedSearch(
                 comp.ddr_generation,
                 comp.form_factor,
                 cat?.name,
+                cat?.slug,
                 specText,
               ])
             : 45,

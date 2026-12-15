@@ -476,4 +476,64 @@ describe("BuildMyRig Phase 34 Global Search, Caching, SEO & PWA Readiness", () =
     expect(pwaManifest.start_url).toBe("/");
     expect(pwaManifest.icons?.some((i) => i.src === "/icon-192.svg")).toBe(true);
   });
+
+  it("finds components past the 80-row boundary and matches multi-token queries with category/unit spacing", async () => {
+    const state = seedSearchState();
+    state.component_categories.push({
+      id: "cccc1111-1111-4111-8111-111111111103",
+      slug: "psu",
+      name: "Power Supply",
+      description: "ATX PSUs",
+      is_active: true,
+      display_order: 7,
+      updated_at: "2026-12-12T10:00:00Z",
+    });
+
+    // Insert 90 filler components ahead of the target GPU/PSU
+    for (let i = 0; i < 90; i += 1) {
+      state.components.push({
+        id: `dddd2222-1111-4111-8111-${String(i).padStart(12, "0")}`,
+        category_id: CAT_CPU_ID,
+        slug: `filler-cpu-${i}`,
+        sku_code: `FIL-${i}`,
+        brand: "Filler",
+        model_name: `Model ${i}`,
+        short_spec_summary: "6 Cores",
+        socket: "AM5",
+        ddr_generation: "DDR5",
+        form_factor: null,
+        specs: { cores: 6 },
+        approval_status: "APPROVED",
+        is_active: true,
+        deleted_at: null,
+        updated_at: "2026-12-12T10:00:00Z",
+      });
+    }
+
+    state.components.push({
+      id: "dddd3333-1111-4111-8111-111111111101",
+      category_id: "cccc1111-1111-4111-8111-111111111103",
+      slug: "corsair-rm750e-gold",
+      sku_code: "PSU-RM750E",
+      brand: "Corsair",
+      model_name: "RM750e (2023)",
+      short_spec_summary: "750 W, ATX, Fully Modular",
+      socket: null,
+      ddr_generation: null,
+      form_factor: "ATX",
+      specs: { efficiencyRating: "80+ Gold" },
+      approval_status: "APPROVED",
+      is_active: true,
+      deleted_at: null,
+      updated_at: "2026-12-12T10:00:00Z",
+    });
+
+    const adminClient = createPhase34Supabase(state);
+    const psuRes = await searchPlatform(
+      null,
+      { q: "750W Gold PSU", scope: "ALL" },
+      { adminClient },
+    );
+    expect(psuRes.items.some((i) => i.title === "Corsair RM750e (2023)")).toBe(true);
+  });
 });

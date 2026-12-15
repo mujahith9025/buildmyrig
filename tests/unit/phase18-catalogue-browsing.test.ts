@@ -416,4 +416,19 @@ describe("Phase 18 Component Browsing, Category Specs, Search Filters & Shop Ava
       validateAndAttachComponentToBuild({ componentId: COMP_CPU_ID }, { supabase }),
     ).rejects.toMatchObject({ status: 400, code: "BAD_REQUEST" });
   });
+
+  it("finds matching components beyond page-1 bounds without slicing SQL results prematurely", async () => {
+    const state = seedCatalogueState();
+    const supabase = createCatalogueSupabase(state);
+
+    // pageSize=1 normally returns only 1st sorted brand ("AMD"); query for "Corsair" (3rd/4th row) must still hit on page 1
+    const res = await listPublicCatalogueComponents(
+      publicCatalogueQuerySchema.parse({ q: "Corsair 850W", page: 1, pageSize: 1 }),
+      { supabase },
+    );
+    expect(res.items).toHaveLength(1);
+    expect(res.items[0]?.slug).toBe("corsair-rm850x");
+    expect(res.pagination.total).toBe(1);
+    expect(res.pagination.totalPages).toBe(1);
+  });
 });
