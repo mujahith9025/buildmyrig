@@ -4,7 +4,9 @@ import {
   type RuleOutcome,
 } from "@/lib/compatibility";
 import type { PcBuildPurpose } from "@/lib/builder/selection-rules";
+import { getBrandVisualProfile, normalizeBrandKey } from "@/lib/catalogue/brand-registry";
 import { assertCustomerPricePrivacy } from "@/lib/validation/price-guard";
+import { matchesComponentSearchTokens } from "@/lib/validation/search";
 import type { PublicComponentDto } from "@/services/catalogue.service";
 import type { ShopItemAvailability } from "@/types/database.types";
 
@@ -595,5 +597,317 @@ export function evaluateSmartRecommendations(params: {
     recommendations,
     ruleLimitationsNotice:
       "Recommendations are computed deterministically from catalogue specifications, checked compatibility rules, and current shop stock. Always review compatibility before ordering; no shop prices or synthetic benchmarks are used.",
+  });
+}
+
+export interface WizardStepBrandOption {
+  brandKey: string;
+  brandLabel: string;
+  tagline: string;
+  accentHex: string;
+  tier: "FLAGSHIP" | "STANDARD";
+  totalCount: number;
+  compatibleCount: number;
+  stockedCount: number;
+}
+
+export interface WizardStepCandidateItem {
+  component: PublicComponentDto;
+  compatibilityOutcome: RuleOutcome;
+  compatibilityNote: string;
+  availabilityStatus: ShopItemAvailability | "NOT_STOCKED";
+  selectableAtShop: boolean;
+  whyRecommended: string[];
+  score: number;
+}
+
+export interface WizardStepPicksEvaluation {
+  categorySlug: string;
+  brands: WizardStepBrandOption[];
+  topRecommendations: WizardStepCandidateItem[];
+  items: WizardStepCandidateItem[];
+  totalFilteredCount: number;
+}
+
+function scoreStepCandidate(params: {
+  candidate: PublicComponentDto;
+  categorySlug: string;
+  purpose: PcBuildPurpose | null;
+  outcome: RuleOutcome;
+  availability: ShopItemAvailability | "NOT_STOCKED";
+  recommendedPsuWatts: number;
+}): { score: number; reasons: string[] } {
+  const { candidate, categorySlug, purpose, outcome, availability, recommendedPsuWatts } = params;
+  const reasons: string[] = [];
+  let score = outcome === "COMPATIBLE" ? 300 : outcome === "NEEDS_REVIEW" ? 180 : -500;
+
+  if (outcome === "COMPATIBLE") {
+    reasons.push("Compatibility Verified");
+  } else if (outcome === "NEEDS_REVIEW") {
+    reasons.push("Verify Clearances");
+  }
+
+  const availRank = getAvailabilityRank(availability);
+  score += availRank * 2;
+  if (availability === "AVAILABLE") reasons.push("In Shop Stock");
+  else if (availability === "LIMITED") reasons.push("Limited Stock");
+
+  const specs = candidate.specs ?? {};
+  const isHeavyCreator = purpose === "VIDEO_EDITING" || purpose === "RENDERING_3D";
+  const isGamingOrStream = purpose === "GAMING" || purpose === "STREAMING";
+  const isOffice = purpose === "OFFICE_PRODUCTIVITY" || purpose === "GENERAL_USE";
+
+  if (categorySlug === "processor") {
+    const cores = Number(specs.cores ?? 4);
+    const boost = Number(specs.boostClockGhz ?? 4.0);
+    if (candidate.socket === "AM5" || candidate.socket === "LGA1851") score += 28;
+    if (isHeavyCreator || purpose === "PROGRAMMING_DEV") {
+      score += cores * 4;
+      if (cores >= 12) reasons.push(`${cores}-Core Compute`);
+    } else if (isGamingOrStream) {
+      if (/X3D/i.test(candidate.modelName)) {
+        score += 45;
+        reasons.push("3D V-Cache Gaming");
+      }
+      score += Math.round(boost * 8) + Math.min(cores, 12) * 2;
+    } else if (isOffice) {
+      if (candidate.hasIgpu) {
+        score += 40;
+        reasons.push("Integrated Graphics");
+      }
+      if ((candidate.tdpWatts ?? 100) <= 65) score += 25;
+    } else {
+      score += cores * 2 + Math.round(boost * 5);
+    }
+  } else if (categorySlug === "motherboard") {
+    const m2 = Number(specs.m2SlotCount ?? 1);
+    if (candidate.ddrGeneration === "DDR5") score += 24;
+    score += m2 * 6;
+    if (candidate.socket) reasons.push(`${candidate.socket} Platform`);
+    if (isHeavyCreator && m2 >= 3) reasons.push(`${m2}x M.2 Slots`);
+  } else if (categorySlug === "ram") {
+    const totalGb = Number(specs.totalCapacityGb ?? 16);
+    const freq = Number(specs.frequencyMhz ?? 3200);
+    const targetGb = isHeavyCreator
+      ? 64
+      : isGamingOrStream || purpose === "PROGRAMMING_DEV"
+        ? 32
+        : 16;
+    score += Math.max(0, 60 - Math.abs(totalGb - targetGb));
+    score += Math.min(35, Math.round(freq / 200));
+    if (totalGb >= targetGb) reasons.push(`${totalGb}GB Dual-Kit`);
+  } else if (categorySlug === "gpu") {
+    const vram = Number(specs.vramGb ?? 8);
+    if (isHeavyCreator || isGamingOrStream) {
+      score += vram * 3;
+      if (/RTX 50|RTX 40/i.test(String(specs.chipset ?? ""))) score += 25;
+      if (vram >= 12) reasons.push(`${vram}GB VRAM`);
+    } else {
+      score += Math.min(vram, 12) * 2;
+    }
+  } else if (categorySlug === "ssd") {
+    const cap = Number(specs.capacityGb ?? 500);
+    const iface = String(specs.interface ?? "");
+    const target = isHeavyCreator || isGamingOrStream ? 2000 : 1000;
+    score += Math.max(0, 50 - Math.round(Math.abs(cap - target) / 100));
+    if (iface.includes("4.0")) score += 20;
+    if (iface.includes("5.0")) score += 25;
+    if (iface.includes("PCIe")) reasons.push("NVMe High-Speed");
+  } else if (categorySlug === "psu") {
+    const watts = candidate.wattageRating ?? 0;
+    const minNeeded = Math.max(550, recommendedPsuWatts);
+    if (watts >= minNeeded) {
+      const margin = watts - minNeeded;
+      score += 45 - Math.min(25, Math.round(margin / 25));
+      reasons.push(`${watts}W Headroom`);
+    } else {
+      score -= 100;
+    }
+    if (/Gold|Platinum|Titanium/i.test(String(specs.efficiencyRating ?? ""))) {
+      score += 20;
+      reasons.push(String(specs.efficiencyRating));
+    }
+  } else if (categorySlug === "cabinet") {
+    const maxGpu = Number(specs.maxGpuLengthMm ?? 320);
+    if (maxGpu >= 360) score += 20;
+    reasons.push(`Up to ${maxGpu}mm GPU`);
+  } else if (categorySlug === "cpu-cooler") {
+    if (isHeavyCreator && specs.coolerType === "AIO") {
+      score += 25;
+      reasons.push(`${String(specs.radiatorSizeMm ?? 240)}mm Liquid Cooling`);
+    } else if (specs.coolerType === "AIR") {
+      score += 15;
+      reasons.push("Quiet Air Tower");
+    }
+  } else if (categorySlug === "monitor") {
+    const hz = Number(specs.refreshRateHz ?? 60);
+    if (isGamingOrStream && hz >= 144) {
+      score += 35;
+      reasons.push(`${hz}Hz Smooth Refresh`);
+    } else if (isHeavyCreator && /3840|2560/.test(String(specs.resolution ?? ""))) {
+      score += 30;
+      reasons.push(`${String(specs.resolution)} Studio`);
+    }
+  }
+
+  return { score, reasons: Array.from(new Set(reasons)).slice(0, 3) };
+}
+
+/**
+ * Evaluates a guided wizard category step: aggregates square brand visual counts,
+ * ranks Top 3 purpose- and compatibility-matched recommendations, and returns filtered step options.
+ */
+export function evaluateStepBrandAndTopPicks(params: {
+  categorySlug: string;
+  candidates: PublicComponentDto[];
+  selectedItems: BuilderSelectedSlotItem[];
+  purpose?: PcBuildPurpose | null;
+  selectedBrand?: string | null;
+  searchQuery?: string;
+  compatibleOnly?: boolean;
+  limitTop?: number;
+}): WizardStepPicksEvaluation {
+  const {
+    categorySlug,
+    candidates,
+    selectedItems,
+    purpose = null,
+    selectedBrand = null,
+    searchQuery = "",
+    compatibleOnly = true,
+    limitTop = 3,
+  } = params;
+
+  const baseOtherItems = selectedItems.filter((i) => i.component.category.slug !== categorySlug);
+  const baseEval = evaluateHardwareCompatibility(baseOtherItems, purpose);
+  const recommendedPsuWatts = baseEval.recommendedPsuWatts || 550;
+
+  const brandAggMap = new Map<string, WizardStepBrandOption>();
+  const evaluatedAll: WizardStepCandidateItem[] = [];
+
+  for (const candidate of candidates) {
+    if (candidate.category.slug !== categorySlug) continue;
+    const availabilityStatus: ShopItemAvailability | "NOT_STOCKED" =
+      candidate.shopAvailability?.status ?? "NOT_STOCKED";
+    if (availabilityStatus === "DISCONTINUED") continue;
+
+    const simulated = [...baseOtherItems, { component: candidate, quantity: 1 }];
+    const evalReport = evaluateHardwareCompatibility(simulated, purpose);
+    const candidateFindings = evalReport.findings.filter((f) =>
+      f.componentsInvolved.some((inv) => inv.id === candidate.id),
+    );
+    const conflict = candidateFindings.find((f) => f.status === "INCOMPATIBLE");
+    const review = candidateFindings.find((f) => f.status === "NEEDS_REVIEW");
+
+    const outcome: RuleOutcome = conflict ? "INCOMPATIBLE" : review ? "NEEDS_REVIEW" : "COMPATIBLE";
+    const compatibilityNote = conflict
+      ? conflict.explanation
+      : review
+        ? review.explanation
+        : "Compatible with your selected components.";
+
+    const profile = getBrandVisualProfile(candidate.brand);
+    const brandEntry = brandAggMap.get(profile.key) ?? {
+      brandKey: profile.key,
+      brandLabel: profile.displayName,
+      tagline: profile.tagline,
+      accentHex: profile.accentHex,
+      tier: profile.tier,
+      totalCount: 0,
+      compatibleCount: 0,
+      stockedCount: 0,
+    };
+
+    brandEntry.totalCount += 1;
+    if (outcome !== "INCOMPATIBLE") brandEntry.compatibleCount += 1;
+    if (isSelectableAvailability(availabilityStatus)) brandEntry.stockedCount += 1;
+    brandAggMap.set(profile.key, brandEntry);
+
+    const { score, reasons } = scoreStepCandidate({
+      candidate,
+      categorySlug,
+      purpose,
+      outcome,
+      availability: availabilityStatus,
+      recommendedPsuWatts,
+    });
+
+    evaluatedAll.push({
+      component: candidate,
+      compatibilityOutcome: outcome,
+      compatibilityNote,
+      availabilityStatus,
+      selectableAtShop: isSelectableAvailability(availabilityStatus),
+      whyRecommended: reasons,
+      score,
+    });
+  }
+
+  const brands = Array.from(brandAggMap.values()).sort((a, b) => {
+    if ((b.stockedCount > 0 ? 1 : 0) !== (a.stockedCount > 0 ? 1 : 0)) {
+      return (b.stockedCount > 0 ? 1 : 0) - (a.stockedCount > 0 ? 1 : 0);
+    }
+    if ((b.compatibleCount > 0 ? 1 : 0) !== (a.compatibleCount > 0 ? 1 : 0)) {
+      return (b.compatibleCount > 0 ? 1 : 0) - (a.compatibleCount > 0 ? 1 : 0);
+    }
+    if (a.tier !== b.tier) return a.tier === "FLAGSHIP" ? -1 : 1;
+    if (b.compatibleCount !== a.compatibleCount) return b.compatibleCount - a.compatibleCount;
+    return a.brandLabel.localeCompare(b.brandLabel);
+  });
+
+  const normalizedBrandFilter = selectedBrand ? normalizeBrandKey(selectedBrand) : null;
+  const scopedCandidates = evaluatedAll.filter((entry) => {
+    if (
+      normalizedBrandFilter &&
+      normalizeBrandKey(entry.component.brand) !== normalizedBrandFilter
+    ) {
+      return false;
+    }
+    if (searchQuery.trim()) {
+      const specsStr = Object.values(entry.component.specs ?? {})
+        .map((v) => (Array.isArray(v) ? v.join(" ") : String(v ?? "")))
+        .join(" ");
+      const hay = `${entry.component.brand} ${entry.component.modelName} ${entry.component.skuCode} ${entry.component.shortSpecSummary ?? ""} ${entry.component.socket ?? ""} ${entry.component.ddrGeneration ?? ""} ${entry.component.formFactor ?? ""} ${specsStr}`;
+      if (!matchesComponentSearchTokens(hay, searchQuery)) return false;
+    }
+    if (compatibleOnly && entry.compatibilityOutcome === "INCOMPATIBLE") {
+      return false;
+    }
+    return true;
+  });
+
+  scopedCandidates.sort(
+    (a, b) => b.score - a.score || a.component.modelName.localeCompare(b.component.modelName),
+  );
+
+  // Build Top 3 recommendations (never incompatible; prefer brand diversity when browsing all brands)
+  const validForTop = scopedCandidates.filter((c) => c.compatibilityOutcome !== "INCOMPATIBLE");
+  const topRecommendations: WizardStepCandidateItem[] = [];
+  if (!normalizedBrandFilter) {
+    const usedBrands = new Set<string>();
+    for (const item of validForTop) {
+      if (topRecommendations.length >= limitTop) break;
+      const bKey = normalizeBrandKey(item.component.brand);
+      if (!usedBrands.has(bKey)) {
+        usedBrands.add(bKey);
+        topRecommendations.push(item);
+      }
+    }
+    for (const item of validForTop) {
+      if (topRecommendations.length >= limitTop) break;
+      if (!topRecommendations.some((t) => t.component.id === item.component.id)) {
+        topRecommendations.push(item);
+      }
+    }
+  } else {
+    topRecommendations.push(...validForTop.slice(0, limitTop));
+  }
+
+  return assertCustomerPricePrivacy({
+    categorySlug,
+    brands,
+    topRecommendations,
+    items: scopedCandidates,
+    totalFilteredCount: scopedCandidates.length,
   });
 }

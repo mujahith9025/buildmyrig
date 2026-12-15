@@ -3,8 +3,10 @@ import { EnquiryAutofillPanel } from "@/components/customer/enquiry-autofill-pan
 import { PcBuilderWorkspace } from "@/components/customer/pc-builder-workspace";
 import { getAuthenticatedContext } from "@/lib/auth/guards";
 import { evaluateBuilderConfiguration } from "@/lib/builder/compatibility";
+import { PC_BUILD_PURPOSES, type PcBuildPurpose } from "@/lib/builder/selection-rules";
 import { uuidSchema } from "@/lib/validation/common";
 import { hydrateBuilderWorkspace } from "@/services/builder.service";
+import { listWizardApprovedShops } from "@/services/builder-wizard.service";
 import {
   getCustomerEnquiryAutofill,
   type CustomerEnquiryAutofillDto,
@@ -14,7 +16,7 @@ import { getPersistedShopSelection } from "@/services/shop-selection.service";
 export const dynamic = "force-dynamic";
 
 interface BuilderPageProps {
-  searchParams: Promise<{ shop?: string; buildId?: string }>;
+  searchParams: Promise<{ shop?: string; buildId?: string; purpose?: string; mode?: string }>;
 }
 
 export default async function BuilderPage({ searchParams }: BuilderPageProps) {
@@ -22,6 +24,11 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
   const requestedShopSlug = params.shop?.trim() || null;
   const parsedBuildId = params.buildId ? uuidSchema.safeParse(params.buildId) : null;
   const buildId = parsedBuildId?.success ? parsedBuildId.data : null;
+  const rawPurpose = params.purpose?.trim().toUpperCase() || null;
+  const initialPurpose: PcBuildPurpose | null =
+    rawPurpose && (PC_BUILD_PURPOSES as readonly string[]).includes(rawPurpose)
+      ? (rawPurpose as PcBuildPurpose)
+      : null;
 
   let authContext = null;
   let initialAutofill: CustomerEnquiryAutofillDto | null = null;
@@ -34,7 +41,7 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
     authContext = null;
   }
 
-  const [selection, workspace] = await Promise.all([
+  const [selection, workspace, approvedShops] = await Promise.all([
     getPersistedShopSelection({ requestedShopSlug }).catch(() => ({
       configured: false,
       selectedShop: null,
@@ -57,6 +64,7 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
       unavailableRemoved: [],
       evaluation: evaluateBuilderConfiguration([], null),
     })),
+    listWizardApprovedShops().catch(() => []),
   ]);
 
   return (
@@ -66,8 +74,8 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
           Custom PC Builder Workspace
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-          Select hardware category by category against your chosen shop&apos;s live availability,
-          verify compatibility &amp; PSU headroom, and save configurations to your account.
+          Answer quick build questions step by step, pick hardware by brand visuals and Top 3
+          compatibility matches, and export a branded PDF ready for shop WhatsApp.
         </p>
       </div>
 
@@ -82,6 +90,10 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
       <PcBuilderWorkspace
         initialWorkspace={workspace}
         isCustomerAuthenticated={authContext?.role === "CUSTOMER"}
+        approvedShops={approvedShops}
+        initialAutofill={initialAutofill}
+        initialPurpose={initialPurpose}
+        defaultViewMode={params.mode === "workspace" ? "workspace" : "wizard"}
       />
 
       <EnquiryAutofillPanel initialAutofill={initialAutofill} />

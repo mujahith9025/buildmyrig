@@ -52,13 +52,21 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { CompatibilityReportPanel } from "@/components/customer/compatibility-report-panel";
 import { BuilderRecommendationsPanel } from "@/components/customer/builder-recommendations-panel";
+import { BuildNowWizard } from "@/components/customer/build-now-wizard";
+import { ComponentVisualMedia } from "@/components/customer/brand-visuals";
 import type { HydratedBuilderWorkspaceDto } from "@/services/builder.service";
+import type { WizardApprovedShopOption } from "@/services/builder-wizard.service";
 import type { PublicComponentDto } from "@/services/catalogue.service";
 import type { CategoryDto } from "@/services/category.service";
+import type { CustomerEnquiryAutofillDto } from "@/services/profile.service";
 
 interface PcBuilderWorkspaceProps {
   initialWorkspace: HydratedBuilderWorkspaceDto;
   isCustomerAuthenticated: boolean;
+  approvedShops?: WizardApprovedShopOption[];
+  initialAutofill?: CustomerEnquiryAutofillDto | null;
+  initialPurpose?: PcBuildPurpose | null;
+  defaultViewMode?: "wizard" | "workspace";
 }
 
 function renderCompatibilityBanner(state: BuilderVisualState) {
@@ -105,13 +113,20 @@ function renderCompatibilityBanner(state: BuilderVisualState) {
 export function PcBuilderWorkspace({
   initialWorkspace,
   isCustomerAuthenticated,
+  approvedShops = [],
+  initialAutofill = null,
+  initialPurpose = null,
+  defaultViewMode = "wizard",
 }: PcBuilderWorkspaceProps) {
   const router = useRouter();
+  const [viewMode, setViewMode] = useState<"wizard" | "workspace">(defaultViewMode);
   const [buildId, setBuildId] = useState<string | null>(initialWorkspace.buildId);
   const [buildName, setBuildName] = useState(initialWorkspace.buildName);
   const [buildStatus, setBuildStatus] = useState(initialWorkspace.buildStatus);
   const [buildVersion, setBuildVersion] = useState(initialWorkspace.version ?? 1);
-  const [purpose, setPurpose] = useState<PcBuildPurpose | null>(initialWorkspace.purpose);
+  const [purpose, setPurpose] = useState<PcBuildPurpose | null>(
+    initialWorkspace.purpose ?? initialPurpose ?? null,
+  );
   const [purposeNotes, setPurposeNotes] = useState(initialWorkspace.purposeNotes ?? "");
   const [items, setItems] = useState<BuilderSelectedSlotItem[]>(initialWorkspace.items);
   const [dirty, setDirty] = useState(false);
@@ -595,6 +610,77 @@ export function PcBuilderWorkspace({
 
   return (
     <div className="space-y-6 pb-20 md:pb-0">
+      {/* Mode Switcher: Guided Build Now Wizard vs Classic Full Slot Workspace */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-2 sm:px-4">
+        <p className="text-xs font-medium text-muted-foreground">
+          Choose how to configure your PC:
+        </p>
+        <div
+          role="tablist"
+          aria-label="Builder interaction mode"
+          className="inline-flex rounded-full border border-border bg-surface-elevated p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === "wizard"}
+            onClick={() => setViewMode("wizard")}
+            className={`min-h-9 rounded-full px-4 text-xs font-semibold transition-colors ${
+              viewMode === "wizard"
+                ? "bg-primary text-on-primary shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Guided Build Now Wizard
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === "workspace"}
+            onClick={() => setViewMode("workspace")}
+            className={`min-h-9 rounded-full px-4 text-xs font-semibold transition-colors ${
+              viewMode === "workspace"
+                ? "bg-primary text-on-primary shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Full Slot Workspace
+          </button>
+        </div>
+      </div>
+
+      {viewMode === "wizard" ? (
+        <BuildNowWizard
+          buildName={buildName}
+          onBuildNameChange={(next) => {
+            setBuildName(next);
+            setDirty(true);
+          }}
+          purpose={purpose}
+          onPurposeChange={(next) => {
+            setPurpose(next);
+            setDirty(true);
+            void syncDraftToServer(items, buildName, next, purposeNotes);
+          }}
+          purposeNotes={purposeNotes}
+          onPurposeNotesChange={(next) => {
+            setPurposeNotes(next);
+            setDirty(true);
+          }}
+          items={items}
+          categories={initialWorkspace.categories}
+          evaluation={evaluation}
+          selectedShop={selectedShop}
+          approvedShops={approvedShops}
+          initialAutofill={initialAutofill}
+          isCustomerAuthenticated={isCustomerAuthenticated}
+          onSelectComponent={(comp) => applyRecommendedComponent(comp)}
+          onRemoveComponent={handleRemoveComponent}
+          onSaveBuild={handleSaveBuildToAccount}
+          saving={saving}
+        />
+      ) : null}
+
       {/* A. Builder Command Header */}
       <Card className="rounded-2xl border-border-strong bg-surface shadow-xs">
         <CardHeader className="space-y-4">
@@ -790,39 +876,43 @@ export function PcBuilderWorkspace({
       {/* Main Responsive Split: Left Component Slots / Right Overview */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-4 lg:col-span-8">
-          <h2 className="font-display text-lg font-bold">Core PC Components</h2>
-          {coreCategories.length === 0 ? (
-            <Card>
-              <CardContent className="p-6 text-sm text-muted-foreground">
-                No active hardware categories loaded yet. Link Supabase and run Phase 15 through 19
-                migrations to populate component slots.
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-3">{coreCategories.map(renderCategorySlot)}</div>
-          )}
+          {viewMode === "workspace" ? (
+            <>
+              <h2 className="font-display text-lg font-bold">Core PC Components</h2>
+              {coreCategories.length === 0 ? (
+                <Card>
+                  <CardContent className="p-6 text-sm text-muted-foreground">
+                    No active hardware categories loaded yet. Link Supabase and run Phase 15 through
+                    19 migrations to populate component slots.
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-3">{coreCategories.map(renderCategorySlot)}</div>
+              )}
 
-          {optionalCategories.length > 0 ? (
-            <div className="space-y-3 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOptionalExpanded((v) => !v)}
-                className="flex h-auto min-h-11 w-full justify-between py-2.5 text-left whitespace-normal"
-              >
-                <span className="min-w-0 pr-2">
-                  Optional Hardware &amp; Peripherals ({optionalCategories.length} categories)
-                </span>
-                {optionalExpanded ? (
-                  <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-                )}
-              </Button>
-              {optionalExpanded ? (
-                <div className="space-y-3">{optionalCategories.map(renderCategorySlot)}</div>
+              {optionalCategories.length > 0 ? (
+                <div className="space-y-3 pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setOptionalExpanded((v) => !v)}
+                    className="flex h-auto min-h-11 w-full justify-between py-2.5 text-left whitespace-normal"
+                  >
+                    <span className="min-w-0 pr-2">
+                      Optional Hardware &amp; Peripherals ({optionalCategories.length} categories)
+                    </span>
+                    {optionalExpanded ? (
+                      <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                  </Button>
+                  {optionalExpanded ? (
+                    <div className="space-y-3">{optionalCategories.map(renderCategorySlot)}</div>
+                  ) : null}
+                </div>
               ) : null}
-            </div>
+            </>
           ) : null}
 
           {/* Detailed Phase 21 Compatibility Verification & PSU Calculator */}
@@ -1087,25 +1177,13 @@ export function PcBuilderWorkspace({
                     className="flex flex-col gap-3 rounded-xl border border-border bg-surface-elevated p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex min-w-0 items-start gap-3">
-                      {comp.primaryImageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={comp.primaryImageUrl}
-                          alt={`${comp.brand} ${comp.modelName}`}
-                          width={48}
-                          height={48}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-12 w-12 shrink-0 rounded-lg border border-border object-cover"
-                        />
-                      ) : (
-                        <div
-                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground"
-                          aria-hidden="true"
-                        >
-                          <Cpu className="h-5 w-5" />
-                        </div>
-                      )}
+                      <ComponentVisualMedia
+                        brand={comp.brand}
+                        categorySlug={comp.category.slug}
+                        modelName={comp.modelName}
+                        primaryImageUrl={comp.primaryImageUrl}
+                        size="sm"
+                      />
                       <div className="min-w-0 space-y-1">
                         <p className="truncate text-sm font-semibold">
                           {comp.brand} {comp.modelName}
