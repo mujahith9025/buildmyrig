@@ -194,24 +194,27 @@ export function BuilderShopContext({
         </Card>
       ) : (
         <Card className="border-dashed">
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Store className="h-5 w-5 text-primary" aria-hidden="true" />
-              <CardTitle>Select an Approved Shop Before Building</CardTitle>
+          <CardHeader className="pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Store className="h-5 w-5 text-primary" aria-hidden="true" />
+                <CardTitle className="text-base">
+                  Select an Approved Shop Before Building an Enquiry (Optional)
+                </CardTitle>
+              </div>
+              <Button variant="outline" size="sm" asChild className="min-h-10 shrink-0">
+                <Link href="/shops">
+                  <span>Discover Approved Shops</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
             <CardDescription>
-              BuildMyRig pairs your custom PC configuration with one approved vendor so part
-              availability and WhatsApp enquiries stay accurate.
+              Configure your complete PC &amp; export a branded PDF right away using the Master
+              Catalogue, or pick an approved local shop whenever ready for store stock and WhatsApp
+              submission.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Button asChild className="min-h-11">
-              <Link href="/shops">
-                <span>Discover Approved Shops</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </CardContent>
         </Card>
       )}
     </div>

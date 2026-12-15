@@ -203,18 +203,19 @@ test.describe("Phase 3: Navigation Shell, Desktop Floating Pill, Mobile Dock & T
     await expect(page).toHaveURL(/\/shops$/);
     await expect(dialog).toBeHidden();
 
-    // Test + BUILD NOW from mobile bottom dock routes to /builder cleanly
+    // Test active state in mobile dock on /shops, then + BUILD NOW routing to /builder without stacked bottom docks
     await page.setViewportSize({ width: 390, height: 844 });
-    const dockBuildNow = page
-      .locator("nav[aria-label='Bottom customer navigation']")
-      .getByRole("link", { name: /Build Now/i });
+    const mobileDock = page.locator("nav[aria-label='Bottom customer navigation']");
+    await expect(mobileDock.getByRole("link", { name: "Shops" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const dockBuildNow = mobileDock.getByRole("link", { name: /Build Now/i });
     await dockBuildNow.click();
     await expect(page).toHaveURL(/\/builder$/);
-    await expect(
-      page
-        .locator("nav[aria-label='Bottom customer navigation']")
-        .getByRole("link", { name: /Build Now/i }),
-    ).toHaveAttribute("aria-current", "page");
+    await expect(mobileDock).toBeHidden();
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(page.locator("header a[href='/builder']")).toHaveAttribute("aria-current", "page");
 
     // Verify sticky header scroll behavior preserves visibility without horizontal overflow
     await page.setViewportSize({ width: 1280, height: 800 });

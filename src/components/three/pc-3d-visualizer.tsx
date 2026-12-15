@@ -88,18 +88,65 @@ function getServerDeviceSnapshot() {
   return SSR_DEVICE_SNAPSHOT;
 }
 
+interface Wizard3DPreviewSnapshot {
+  buildName?: string;
+  purpose?: PcBuildPurpose | null;
+  items?: BuilderSelectedSlotItem[];
+}
+
+let cachedRawWizardPreview: string | null = null;
+let cachedParsedWizardPreview: Wizard3DPreviewSnapshot | null = null;
+
+function getClientWizardPreviewSnapshot(): Wizard3DPreviewSnapshot | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem("buildmyrig_wizard_3d_preview");
+    if (raw === cachedRawWizardPreview) {
+      return cachedParsedWizardPreview;
+    }
+    cachedRawWizardPreview = raw;
+    if (!raw) {
+      cachedParsedWizardPreview = null;
+      return null;
+    }
+    const parsed = JSON.parse(raw) as Wizard3DPreviewSnapshot;
+    cachedParsedWizardPreview =
+      Array.isArray(parsed.items) && parsed.items.length > 0 ? parsed : null;
+    return cachedParsedWizardPreview;
+  } catch {
+    return null;
+  }
+}
+
+function getServerWizardPreviewSnapshot(): Wizard3DPreviewSnapshot | null {
+  return null;
+}
+
 export function Pc3DVisualizer({
   buildId,
-  buildName,
-  purpose,
-  items,
+  buildName: initialBuildName,
+  purpose: initialPurpose,
+  items: initialItems,
   shopName,
   savedBuildOptions = [],
 }: Pc3DVisualizerProps) {
-  const [viewMode, setViewMode] = useState<ThreeViewMode>("OPEN_SIDE");
-  const [selectedComponentId, setSelectedComponentId] = useState<string | null>(
-    items[0]?.component.id ?? null,
+  const wizardDraft = useSyncExternalStore(
+    subscribeNoop,
+    getClientWizardPreviewSnapshot,
+    getServerWizardPreviewSnapshot,
   );
+  const useWizardDraft =
+    !buildId && initialItems.length === 0 && Boolean(wizardDraft?.items?.length);
+  const items = useWizardDraft ? wizardDraft!.items! : initialItems;
+  const buildName =
+    useWizardDraft && wizardDraft?.buildName?.trim()
+      ? wizardDraft.buildName.trim()
+      : initialBuildName;
+  const purpose = useWizardDraft && wizardDraft?.purpose ? wizardDraft.purpose : initialPurpose;
+
+  const [viewMode, setViewMode] = useState<ThreeViewMode>("OPEN_SIDE");
+  const [userSelectedComponentId, setSelectedComponentId] = useState<string | null>(null);
+  const selectedComponentId = userSelectedComponentId ?? items[0]?.component.id ?? null;
   const [force2DFallback, setForce2DFallback] = useState(false);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);

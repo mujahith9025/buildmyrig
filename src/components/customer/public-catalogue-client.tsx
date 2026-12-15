@@ -758,8 +758,13 @@ export function PublicCatalogueClient({
                           {comp.shortSpecSummary}
                         </p>
                       ) : null}
-                      <div className="flex flex-col gap-2 sm:flex-row">
-                        <Button variant="outline" size="sm" asChild className="min-h-11 flex-1">
+                      <div className="flex flex-wrap items-stretch gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          asChild
+                          className="min-h-11 min-w-[120px] flex-1"
+                        >
                           <Link href={`/components/${comp.slug}`}>View Details</Link>
                         </Button>
                         <SelectComponentButton

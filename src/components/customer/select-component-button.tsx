@@ -46,7 +46,7 @@ export function SelectComponentButton({
         variant="outline"
         size="sm"
         asChild
-        className={fullWidth ? "min-h-11 w-full" : "min-h-11 flex-1"}
+        className={fullWidth ? "min-h-11 w-full" : "min-h-11 min-w-[136px] flex-1"}
       >
         <Link href="/shops">
           <Store className="h-3.5 w-3.5" aria-hidden="true" />
@@ -64,7 +64,7 @@ export function SelectComponentButton({
         size="sm"
         disabled
         aria-disabled="true"
-        className={fullWidth ? "min-h-11 w-full" : "min-h-11 flex-1"}
+        className={fullWidth ? "min-h-11 w-full" : "min-h-11 min-w-[136px] flex-1"}
       >
         {getUnavailableLabel(shopAvailability.status)}
       </Button>
@@ -102,7 +102,7 @@ export function SelectComponentButton({
         size="sm"
         variant="secondary"
         asChild
-        className={fullWidth ? "min-h-11 w-full" : "min-h-11 flex-1"}
+        className={fullWidth ? "min-h-11 w-full" : "min-h-11 min-w-[136px] flex-1"}
       >
         <Link href={`/builder?shop=${activeShopSlug}`}>
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function SelectComponentButton({
   }
 
   return (
-    <div className={fullWidth ? "w-full space-y-1.5" : "flex-1 space-y-1.5"}>
+    <div className={fullWidth ? "w-full space-y-1.5" : "min-w-[136px] flex-1 space-y-1.5"}>
       <Button
         type="button"
         size="sm"

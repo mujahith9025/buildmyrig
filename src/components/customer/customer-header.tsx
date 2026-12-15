@@ -26,7 +26,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const GLASS_ICON_BTN =
-  "border-[rgb(250_247_245/0.22)] bg-[rgb(250_247_245/0.07)] text-[#faf7f5] hover:bg-[rgb(250_247_245/0.16)] hover:text-[#faf7f5] hover:border-[rgb(250_247_245/0.38)] rounded-full";
+  "border-[#d8d4d0] bg-white/85 text-[#0b0b0b] hover:bg-[#e7e3e0] hover:text-[#0b0b0b] hover:border-[#9d9a97] dark:border-[rgb(250_247_245/0.22)] dark:bg-[rgb(250_247_245/0.07)] dark:text-[#faf7f5] dark:hover:bg-[rgb(250_247_245/0.16)] dark:hover:text-[#faf7f5] dark:hover:border-[rgb(250_247_245/0.38)] rounded-full";
 
 export function CustomerHeader() {
   const pathname = usePathname();
@@ -49,8 +49,8 @@ export function CustomerHeader() {
       className={cn(
         "sticky top-0 z-40 w-full border-b transition-[background-color,box-shadow,border-color] duration-200",
         scrolled
-          ? "border-[rgb(250_247_245/0.16)] bg-[rgb(11_11_11/0.94)] shadow-[var(--shadow-nav)] backdrop-blur-md"
-          : "border-[rgb(250_247_245/0.1)] bg-[#0b0b0b]/95 backdrop-blur-sm",
+          ? "border-[#d8d4d0] bg-[rgb(250_247_245/0.94)] shadow-[var(--shadow-nav)] backdrop-blur-md dark:border-[rgb(250_247_245/0.16)] dark:bg-[rgb(11_11_11/0.94)]"
+          : "border-[#e7e3e0] bg-[#faf7f5]/95 backdrop-blur-sm dark:border-[rgb(250_247_245/0.1)] dark:bg-[#0b0b0b]/95",
       )}
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 min-[1100px]:h-[72px] min-[1280px]:px-8">
@@ -63,7 +63,7 @@ export function CustomerHeader() {
                 variant="ghost"
                 size="icon"
                 className={cn(
-                  "min-h-11 min-w-11 shrink-0 rounded-full border border-[rgb(250_247_245/0.2)] bg-[rgb(250_247_245/0.07)] text-[#faf7f5] hover:bg-[rgb(250_247_245/0.16)] hover:text-[#faf7f5] min-[1100px]:hidden",
+                  "min-h-11 min-w-11 shrink-0 rounded-full border border-[#d8d4d0] bg-white/85 text-[#0b0b0b] hover:bg-[#e7e3e0] hover:text-[#0b0b0b] dark:border-[rgb(250_247_245/0.2)] dark:bg-[rgb(250_247_245/0.07)] dark:text-[#faf7f5] dark:hover:bg-[rgb(250_247_245/0.16)] dark:hover:text-[#faf7f5] min-[1100px]:hidden",
                 )}
                 aria-label="Open navigation menu"
                 aria-expanded={drawerOpen}
@@ -193,13 +193,13 @@ export function CustomerHeader() {
             </SheetContent>
           </Sheet>
 
-          <BrandMark href="/" logoVariant="svg-dark" responsiveCompact />
+          <BrandMark href="/" logoVariant="svg-adaptive" responsiveCompact />
         </div>
 
-        {/* Center Zone: Floating Dark Glass Pill Navbar (>=1100px) */}
+        {/* Center Zone: Floating Glass Pill Navbar (>=1100px) */}
         <nav
           aria-label="Primary customer navigation"
-          className="hidden min-[1100px]:flex items-center gap-0.5 rounded-full border border-[rgb(250_247_245/0.16)] bg-[rgb(250_247_245/0.07)] p-1 backdrop-blur-md shadow-[var(--shadow-nav)]"
+          className="hidden min-[1100px]:flex items-center gap-0.5 rounded-full border border-[#d8d4d0] bg-[#f1eeec]/90 p-1 backdrop-blur-md shadow-[var(--shadow-nav)] dark:border-[rgb(250_247_245/0.16)] dark:bg-[rgb(250_247_245/0.07)]"
         >
           {CUSTOMER_DESKTOP_NAV_LINKS.map((item) => {
             const active = isNavItemActive(pathname, item.href, item.exact);
@@ -211,8 +211,8 @@ export function CustomerHeader() {
                 className={cn(
                   "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-medium transition-colors duration-150 min-[1280px]:px-3.5 min-[1280px]:text-sm",
                   active
-                    ? "bg-[#faf7f5] font-semibold text-[#0b0b0b] shadow-xs"
-                    : "text-[rgb(250_247_245/0.86)] hover:bg-[rgb(250_247_245/0.1)] hover:text-[#faf7f5]",
+                    ? "bg-[#0b0b0b] font-semibold text-[#faf7f5] shadow-xs dark:bg-[#faf7f5] dark:text-[#0b0b0b]"
+                    : "text-[#3c3c3c] hover:bg-black/[0.06] hover:text-[#0b0b0b] dark:text-[rgb(250_247_245/0.86)] dark:hover:bg-[rgb(250_247_245/0.1)] dark:hover:text-[#faf7f5]",
                 )}
               >
                 {item.label}
@@ -240,8 +240,8 @@ export function CustomerHeader() {
             className={cn(
               "hidden sm:inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition-[background-color,box-shadow] duration-150 min-[1280px]:px-4 min-[1280px]:text-sm",
               builderActive
-                ? "bg-[#faf7f5] text-[#0b0b0b] shadow-xs"
-                : "bg-[#ff6a3d] text-[#0b0b0b] shadow-[var(--shadow-brand-glow)] hover:bg-[#ff825c]",
+                ? "bg-[#0b0b0b] text-[#faf7f5] shadow-xs dark:bg-[#faf7f5] dark:text-[#0b0b0b]"
+                : "bg-[#bf3710] text-white shadow-xs hover:bg-[#a52d0c] dark:bg-[#ff6a3d] dark:text-[#0b0b0b] dark:shadow-[var(--shadow-brand-glow)] dark:hover:bg-[#ff825c]",
             )}
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -252,9 +252,9 @@ export function CustomerHeader() {
             href="/account"
             aria-label="Account"
             className={cn(
-              "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[rgb(250_247_245/0.22)] bg-[rgb(250_247_245/0.07)] px-2.5 text-sm font-medium text-[#faf7f5] transition-colors hover:bg-[rgb(250_247_245/0.16)] min-[1280px]:px-3.5",
+              "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#d8d4d0] bg-white/85 px-2.5 text-sm font-medium text-[#0b0b0b] transition-colors hover:bg-[#e7e3e0] dark:border-[rgb(250_247_245/0.22)] dark:bg-[rgb(250_247_245/0.07)] dark:text-[#faf7f5] dark:hover:bg-[rgb(250_247_245/0.16)] min-[1280px]:px-3.5",
               isNavItemActive(pathname, "/account") &&
-                "border-[#ff6a3d] bg-[rgb(255_106_61/0.18)] text-[#faf7f5]",
+                "border-[#bf3710] bg-[#fef3ef] text-[#bf3710] dark:border-[#ff6a3d] dark:bg-[rgb(255_106_61/0.18)] dark:text-[#faf7f5]",
             )}
           >
             <User className="h-4 w-4 shrink-0" aria-hidden="true" />

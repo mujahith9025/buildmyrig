@@ -442,6 +442,7 @@ export function BuildNowWizard({
   const [stepLoading, setStepLoading] = useState(false);
   const [stepError, setStepError] = useState<string | null>(null);
   const [stepData, setStepData] = useState<WizardStepPicksResponseDto | null>(null);
+  const [loadedFetchKey, setLoadedFetchKey] = useState<string | null>(null);
 
   // PDF & WhatsApp Handoff State
   const [pdfGenerating, setPdfGenerating] = useState(false);
@@ -508,6 +509,13 @@ export function BuildNowWizard({
 
   const selectedIdsSignature = items.map((i) => `${i.component.id}:${i.quantity}`).join(",");
 
+  const currentFetchKey =
+    activeCategorySlug &&
+    !activeHddSmallTierConflict &&
+    !(currentStep.requireCapacityFirst && !activeCapacityTier && !stepSearch.trim())
+      ? `${activeCategorySlug}|${selectedBrandKey ?? ""}|${activeCapacityTier ?? ""}|${stepSearch.trim()}|${compatibleOnly ? 1 : 0}|${stepPage}|${activeShopOption?.slug ?? ""}`
+      : null;
+
   function scrollWizardToTop() {
     if (typeof window === "undefined") return;
     window.requestAnimationFrame(() => {
@@ -524,6 +532,9 @@ export function BuildNowWizard({
     setShowAllModels(false);
     setShowAllBrands(false);
     setMobileRigOpen(false);
+    setStepData(null);
+    setLoadedFetchKey(null);
+    setStepError(null);
     scrollWizardToTop();
   }
 
@@ -534,13 +545,42 @@ export function BuildNowWizard({
     setStepPage(1);
     setShowAllModels(false);
     setShowAllBrands(false);
+    setStepData(null);
+    setLoadedFetchKey(null);
+    setStepError(null);
   }
+
+  // Sync active guest/logged-in selections for seamless /visualizer preview
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      if (items.length === 0) {
+        window.sessionStorage.removeItem("buildmyrig_wizard_3d_preview");
+        return;
+      }
+      window.sessionStorage.setItem(
+        "buildmyrig_wizard_3d_preview",
+        JSON.stringify({
+          buildName: buildName.trim() || "Custom PC Configuration",
+          purpose,
+          items,
+          savedAt: Date.now(),
+        }),
+      );
+    } catch {
+      // Ignore storage quota / privacy mode restrictions
+    }
+  }, [items, buildName, purpose]);
 
   // Fetch brands, Top 3 picks, and paginated items for the active hardware step
   useEffect(() => {
-    if (!activeCategorySlug || activeHddSmallTierConflict) return;
-    if (currentStep.requireCapacityFirst && !activeCapacityTier && !stepSearch.trim()) return;
+    if (!currentFetchKey || !activeCategorySlug) {
+      return;
+    }
+
     const controller = new AbortController();
+    const requestKey = currentFetchKey;
+
     const timer = window.setTimeout(async () => {
       setStepLoading(true);
       setStepError(null);
@@ -570,17 +610,21 @@ export function BuildNowWizard({
           data?: WizardStepPicksResponseDto;
           error?: { message?: string };
         };
+        if (controller.signal.aborted) return;
         if (!res.ok || !json.ok || !json.data) {
           setStepError(json.error?.message ?? "Unable to load hardware choices.");
           return;
         }
         setStepData(json.data);
+        setLoadedFetchKey(requestKey);
       } catch (err) {
         if ((err as { name?: string })?.name !== "AbortError") {
           setStepError("Network error loading components.");
         }
       } finally {
-        setStepLoading(false);
+        if (!controller.signal.aborted) {
+          setStepLoading(false);
+        }
       }
     }, 120);
 
@@ -589,18 +633,7 @@ export function BuildNowWizard({
       window.clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    activeCategorySlug,
-    activeCapacityTier,
-    activeHddSmallTierConflict,
-    selectedBrandKey,
-    stepSearch,
-    purpose,
-    activeShopOption?.slug,
-    selectedIdsSignature,
-    compatibleOnly,
-    stepPage,
-  ]);
+  }, [currentFetchKey, purpose, selectedIdsSignature]);
 
   const progressPercent = Math.round(((stepIndex + 1) / WIZARD_STEPS.length) * 100);
 
@@ -837,9 +870,17 @@ export function BuildNowWizard({
     currentStep.requireCapacityFirst && !selectedRamTier && !stepSearch.trim(),
   );
 
-  const brandList = stepData?.brands ?? [];
-  const topRecs = stepData?.topRecommendations ?? [];
-  const listItems = stepData?.items ?? [];
+  const isMatchingCategory = Boolean(
+    activeCategorySlug && stepData?.categorySlug === activeCategorySlug,
+  );
+  const isFreshStepItems = Boolean(
+    isMatchingCategory && currentFetchKey && loadedFetchKey === currentFetchKey,
+  );
+  const isPendingStepItems = Boolean(currentFetchKey && !isFreshStepItems && !stepError);
+
+  const brandList = isMatchingCategory ? (stepData?.brands ?? []) : [];
+  const topRecs = isFreshStepItems ? (stepData?.topRecommendations ?? []) : [];
+  const listItems = isFreshStepItems ? (stepData?.items ?? []) : [];
 
   function renderCandidateCard(
     entry: WizardStepCandidateItem,
@@ -1090,7 +1131,7 @@ export function BuildNowWizard({
         </div>
 
         {/* Clickable Step Rail */}
-        <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+        <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {WIZARD_STEPS.map((st, idx) => {
             const isCurrent = idx === stepIndex;
             const hasPart =
@@ -1755,8 +1796,8 @@ export function BuildNowWizard({
 
                   {/* Active Selection Banner for this Step */}
                   {activeStepSelectedItems.length > 0 ? (
-                    <div className="flex flex-col gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3.5">
+                      <div className="flex min-w-0 items-center gap-3">
                         <ComponentVisualMedia
                           brand={activeStepSelectedItems[0]!.component.brand}
                           categorySlug={activeStepSelectedItems[0]!.component.category.slug}
@@ -1774,15 +1815,9 @@ export function BuildNowWizard({
                           </p>
                         </div>
                       </div>
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={validateStepAndAdvance}
-                        className="bmr-cta-glow min-h-10 shrink-0 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
-                      >
-                        <span>Next: {nextStepShortLabel ?? "Summary"}</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Button>
+                      <span className="shrink-0 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 text-[11px] font-semibold text-emerald-200">
+                        Selected
+                      </span>
                     </div>
                   ) : null}
 
@@ -2026,7 +2061,7 @@ export function BuildNowWizard({
                                 }}
                                 placeholder="Search model name..."
                                 aria-label="Search hardware model or specification"
-                                className="min-h-10 w-full rounded-full border border-white/15 bg-obsidian pl-8 pr-3 text-xs text-frost placeholder:text-frost-subtle focus:border-ember-bright focus:outline-none"
+                                className="min-h-10 w-full rounded-full border border-white/15 bg-obsidian pl-8 pr-3 text-xs text-frost placeholder:text-frost-subtle focus-visible:border-ember-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-bright"
                               />
                             </div>
                           </div>
@@ -2034,7 +2069,16 @@ export function BuildNowWizard({
                           {!showAllModels && !stepSearch.trim() ? (
                             <>
                               {/* BEST 3 SIMPLE VIEW */}
-                              {topRecs.length > 0 ? (
+                              {stepLoading || isPendingStepItems ? (
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                  {Array.from({ length: 3 }).map((_, idx) => (
+                                    <div
+                                      key={idx}
+                                      className="h-44 animate-pulse rounded-2xl border border-white/10 bg-obsidian-panel"
+                                    />
+                                  ))}
+                                </div>
+                              ) : topRecs.length > 0 ? (
                                 <div className="space-y-3">
                                   <div className="flex flex-wrap items-center justify-between gap-2">
                                     <h3 className="font-display text-base font-semibold text-frost">
@@ -2124,7 +2168,7 @@ export function BuildNowWizard({
                                 </div>
                               </div>
 
-                              {stepLoading ? (
+                              {stepLoading || isPendingStepItems ? (
                                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                   {Array.from({ length: 4 }).map((_, idx) => (
                                     <div
@@ -2251,7 +2295,7 @@ export function BuildNowWizard({
                       Selected Hardware ({items.length})
                     </h3>
                     <Link
-                      href="/visualizer"
+                      href="/visualizer?from=wizard"
                       className="inline-flex items-center gap-1 text-xs font-medium text-ember-soft hover:underline"
                     >
                       <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2422,8 +2466,8 @@ export function BuildNowWizard({
         ) : null}
       </div>
 
-      {/* Fixed/Sticky Viewport-Pinned Bottom Command Dock (clears Mobile Bottom Nav cleanly) */}
-      <div className="sticky bottom-[92px] z-30 mx-2 mb-3 rounded-2xl border border-ember/45 bg-[#0b0b0b]/95 px-3 py-2.5 text-frost shadow-[0_18px_40px_-12px_rgba(0,0,0,0.85)] backdrop-blur-md sm:bottom-4 sm:mx-5 sm:mb-5 sm:px-5 sm:py-3">
+      {/* Fixed/Sticky Viewport-Pinned Bottom Command Dock (global mobile nav hides on /builder) */}
+      <div className="sticky bottom-2.5 z-30 mx-2 mb-3 rounded-2xl border border-ember/45 bg-[#0b0b0b]/95 px-3 py-2.5 text-frost shadow-[0_18px_40px_-12px_rgba(0,0,0,0.85)] backdrop-blur-md sm:bottom-4 sm:mx-5 sm:mb-5 sm:px-5 sm:py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button
             type="button"

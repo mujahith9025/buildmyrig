@@ -96,7 +96,10 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
         defaultViewMode={params.mode === "workspace" ? "workspace" : "wizard"}
       />
 
-      <EnquiryAutofillPanel initialAutofill={initialAutofill} />
+      <EnquiryAutofillPanel
+        initialAutofill={initialAutofill}
+        compact={params.mode !== "workspace"}
+      />
     </div>
   );
 }

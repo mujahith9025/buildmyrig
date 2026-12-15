@@ -78,7 +78,7 @@ export function HomeHero() {
             <label htmlFor="home-component-search" className="sr-only">
               Search components, shops, or models
             </label>
-            <div className="flex flex-col gap-2.5 rounded-2xl border border-white/15 bg-obsidian-panel/90 p-2 sm:flex-row sm:items-center sm:rounded-full sm:pl-4">
+            <div className="flex flex-col gap-2.5 rounded-2xl border border-white/15 bg-obsidian-panel/90 p-2 transition-[border-color,box-shadow] focus-within:border-ember-bright focus-within:ring-2 focus-within:ring-ember-bright/50 sm:flex-row sm:items-center sm:rounded-full sm:pl-4">
               <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2 sm:px-0">
                 <Search className="h-4 w-4 shrink-0 text-frost-subtle" aria-hidden="true" />
                 <input
@@ -86,7 +86,7 @@ export function HomeHero() {
                   name="q"
                   type="search"
                   placeholder="Search CPUs, GPUs, motherboards, or shops..."
-                  className="h-11 w-full min-w-0 bg-transparent text-base text-frost placeholder:text-frost-subtle focus:outline-none sm:text-sm"
+                  className="h-11 w-full min-w-0 rounded-md bg-transparent text-base text-frost placeholder:text-frost-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-bright sm:text-sm"
                 />
               </div>
               <button

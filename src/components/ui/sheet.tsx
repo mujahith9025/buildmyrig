@@ -11,7 +11,7 @@ export const SheetTrigger = DialogPrimitive.Trigger;
 export const SheetClose = DialogPrimitive.Close;
 
 const sheetVariants = cva(
-  "fixed z-50 flex flex-col gap-4 bg-surface text-foreground border-border shadow-md transition ease-in-out focus:outline-none",
+  "fixed z-50 flex flex-col gap-4 bg-surface text-foreground border-border shadow-md transition ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
   {
     variants: {
       side: {

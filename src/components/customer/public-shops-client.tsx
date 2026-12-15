@@ -518,7 +518,7 @@ export function PublicShopsClient({
                 <p className="text-sm text-muted-foreground">
                   {hasActiveFilters
                     ? "No active approved shops match your current search or location filters."
-                    : "No active approved shops are published yet."}
+                    : "No approved shops are published in your directory yet — you can still configure your complete PC build and export a branded PDF report right away."}
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {hasActiveFilters ? (
@@ -526,8 +526,11 @@ export function PublicShopsClient({
                       Clear Applied Filters
                     </Button>
                   ) : null}
+                  <Button asChild>
+                    <Link href="/builder">Build Custom PC (No Shop Needed)</Link>
+                  </Button>
                   <Button variant="outline" asChild>
-                    <Link href="/builder">Continue Exploring PC Builder</Link>
+                    <Link href="/components">Browse Master Catalogue</Link>
                   </Button>
                 </div>
               </CardContent>

@@ -178,11 +178,13 @@ export function Pc3DCanvas({
     const container = containerRef.current;
     if (!container) return;
 
+    const isEmber = accentTheme === "ember";
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: deviceProfile.tier === "STANDARD",
-        alpha: true,
+        alpha: false,
+        preserveDrawingBuffer: true,
         powerPreference: deviceProfile.tier === "LOW_MOBILE" ? "low-power" : "high-performance",
       });
     } catch {
@@ -193,8 +195,10 @@ export function Pc3DCanvas({
     const width = Math.max(container.clientWidth, 280);
     const height = Math.max(container.clientHeight, 320);
 
+    renderer.setClearColor(isEmber ? 0x0b0b0d : 0x0f172a, 1);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, deviceProfile.maxPixelRatio));
     renderer.setSize(width, height);
+    renderer.domElement.style.display = "block";
     renderer.shadowMap.enabled = deviceProfile.shadowsEnabled;
     if (deviceProfile.shadowsEnabled) {
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -236,7 +240,6 @@ export function Pc3DCanvas({
     controls.addEventListener("start", handleControlStart);
 
     // Lighting
-    const isEmber = accentTheme === "ember";
     const ambient = new THREE.AmbientLight(0xffffff, isEmber ? 0.85 : 0.78);
     scene.add(ambient);
 
@@ -526,6 +529,7 @@ export function Pc3DCanvas({
       camera.aspect = wNext / hNext;
       camera.updateProjectionMatrix();
       renderer.setSize(wNext, hNext);
+      renderer.render(scene, camera);
     });
     resizeObserver.observe(container);
 

@@ -17,6 +17,9 @@ import { cn } from "@/lib/utils";
  */
 export function CustomerMobileDock() {
   const pathname = usePathname();
+  if (pathname === "/builder" || pathname.startsWith("/builder/")) {
+    return null;
+  }
   const builderActive = isNavItemActive(pathname, CUSTOMER_BUILDER_CTA.href);
 
   return (
