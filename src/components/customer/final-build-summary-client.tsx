@@ -272,7 +272,7 @@ export function FinalBuildSummaryClient({ initialSummary }: FinalBuildSummaryCli
         </div>
 
         {/* Configuration Overview Strip */}
-        <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
           <div className="rounded-lg border border-border bg-surface-elevated p-3">
             <p className="text-muted-foreground">Core Slots Complete</p>
             <p className="mt-0.5 font-mono text-sm font-bold text-foreground">
@@ -286,17 +286,9 @@ export function FinalBuildSummaryClient({ initialSummary }: FinalBuildSummaryCli
             </p>
           </div>
           <div className="rounded-lg border border-border bg-surface-elevated p-3">
-            <p className="text-muted-foreground">Est. System Load</p>
-            <p className="mt-0.5 font-mono text-sm font-bold text-foreground">
-              {summary.evaluation.estimatedLoadWatts} W
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-surface-elevated p-3">
-            <p className="text-muted-foreground">Recommended PSU</p>
+            <p className="text-muted-foreground">Compatibility</p>
             <p className="mt-0.5 font-mono text-sm font-bold text-primary">
-              {summary.evaluation.recommendedPsuWatts > 0
-                ? `${summary.evaluation.recommendedPsuWatts} W+`
-                : "Pending"}
+              {summary.evaluation.overallOutcome}
             </p>
           </div>
         </div>
@@ -529,7 +521,7 @@ export function FinalBuildSummaryClient({ initialSummary }: FinalBuildSummaryCli
         </CardContent>
       </Card>
 
-      {/* D. Compatibility & PSU Calculator Review (Reuses Phase 21 Panel) */}
+      {/* D. Compatibility Review (Reuses Phase 21 Panel) */}
       <CompatibilityReportPanel evaluation={summary.evaluation} />
 
       {/* E. Customer Requirements Form */}
@@ -932,8 +924,7 @@ export function FinalBuildSummaryClient({ initialSummary }: FinalBuildSummaryCli
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-foreground">{readinessMeta.label}</p>
             <p className="text-[11px] text-muted-foreground">
-              {summary.overview.completedCoreSteps}/{summary.overview.totalCoreSteps} Core &middot;{" "}
-              PSU {summary.evaluation.recommendedPsuWatts}W+
+              {summary.overview.completedCoreSteps}/{summary.overview.totalCoreSteps} Core Ready
             </p>
           </div>
           <Button

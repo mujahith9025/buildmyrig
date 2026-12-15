@@ -247,7 +247,7 @@ export async function generatePremiumBuildReportPdf(
 
   let { page, y } = addPage(true);
 
-  // Two-column Overview Cards: Customer Brief (Left) + Build & Power Brief (Right)
+  // Two-column Overview Cards: Customer Brief (Left) + Build & Compatibility Brief (Right)
   const cardGap = 12;
   const cardW = (contentWidth - cardGap) / 2;
   const cardH = 122;
@@ -309,7 +309,7 @@ export async function generatePremiumBuildReportPdf(
     height: 22,
     color: C_EMBER,
   });
-  page.drawText("BUILD TARGET & POWER PROFILE", {
+  page.drawText("BUILD TARGET & COMPATIBILITY", {
     x: rx + 10,
     y: y - 14.5,
     size: 8.5,
@@ -346,7 +346,18 @@ export async function generatePremiumBuildReportPdf(
     color: C_MUTED,
   });
 
-  // Compatibility Badge + PSU Wattage Visual Meter
+  // Compatibility Status Badge & Component Count
+  page.drawText(
+    `Selected Hardware: ${input.items.length} ${input.items.length === 1 ? "part" : "parts"}`,
+    {
+      x: rx + 10,
+      y: y - 82,
+      size: 8,
+      font: fontBold,
+      color: C_INK,
+    },
+  );
+
   const statusPalette =
     evaluation.overallOutcome === "COMPATIBLE"
       ? { bg: C_GREEN_BG, fg: C_GREEN, label: "VERIFIED COMPATIBLE" }
@@ -356,47 +367,19 @@ export async function generatePremiumBuildReportPdf(
 
   page.drawRectangle({
     x: rx + 10,
-    y: y - 91,
-    width: 122,
-    height: 16,
+    y: y - 108,
+    width: 132,
+    height: 18,
     color: statusPalette.bg,
     borderColor: statusPalette.fg,
     borderWidth: 0.75,
   });
   page.drawText(statusPalette.label, {
     x: rx + 16,
-    y: y - 86,
+    y: y - 102,
     size: 7.5,
     font: fontBold,
     color: statusPalette.fg,
-  });
-
-  const peakWatts = evaluation.estimatedLoadWatts;
-  const recWatts = evaluation.recommendedPsuWatts;
-  page.drawText(`Load: ${peakWatts}W  |  PSU Rec: ${recWatts}W`, {
-    x: rx + 10,
-    y: y - 104,
-    size: 8,
-    font: fontBold,
-    color: C_INK,
-  });
-
-  // Progress bar for load vs recommended PSU
-  const barW = cardW - 20;
-  const fillRatio = recWatts > 0 ? Math.min(1, Math.max(0.12, peakWatts / recWatts)) : 0.25;
-  page.drawRectangle({
-    x: rx + 10,
-    y: y - 114,
-    width: barW,
-    height: 6,
-    color: rgb(0.92, 0.87, 0.85),
-  });
-  page.drawRectangle({
-    x: rx + 10,
-    y: y - 114,
-    width: barW * fillRatio,
-    height: 6,
-    color: C_EMBER,
   });
 
   y -= cardH + 16;
@@ -597,7 +580,9 @@ export async function generatePremiumBuildReportPdf(
     y = next.y;
   }
 
-  const keyChecks = evaluation.findings.slice(0, 4);
+  const keyChecks = evaluation.findings
+    .filter((f) => f.ruleId !== "PSU_WATTAGE_HEADROOM")
+    .slice(0, 4);
   if (keyChecks.length > 0) {
     const checkBoxH = 26 + keyChecks.length * 14;
     page.drawRectangle({

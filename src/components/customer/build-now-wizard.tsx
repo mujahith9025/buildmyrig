@@ -32,7 +32,6 @@ import {
   Store,
   User,
   Wrench,
-  Zap,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -878,7 +877,7 @@ export function BuildNowWizard({
         `${idx + 1}. [${i.component.category.name}] ${i.component.brand} ${i.component.modelName} x${i.quantity}`,
     ),
     "",
-    `Compatibility: ${evaluation.overallOutcome} | Est. Load: ${evaluation.estimatedLoadWatts}W | Recommended PSU: ${evaluation.recommendedPsuWatts}W`,
+    `Compatibility: ${evaluation.overallOutcome}`,
     ...(purposeNotes.trim() ? [`Notes: ${purposeNotes.trim()}`] : []),
     "",
     `Please review this specification (PDF report attached/downloaded) and share availability & quotation details.`,
@@ -1135,7 +1134,7 @@ export function BuildNowWizard({
 
           <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
             <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-xs text-frost-muted tabular-nums">
-              {items.length} parts · {evaluation.recommendedPsuWatts}W PSU Rec
+              {items.length} {items.length === 1 ? "part" : "parts"} selected
             </span>
           </div>
         </div>
@@ -1378,7 +1377,7 @@ export function BuildNowWizard({
                 <span className="inline-flex items-center gap-2">
                   <Layers className="h-4 w-4 text-ember-bright" aria-hidden="true" />
                   <span>
-                    Your Custom Rig ({items.length} parts · {evaluation.recommendedPsuWatts}W PSU)
+                    Your Custom Rig ({items.length} {items.length === 1 ? "part" : "parts"})
                   </span>
                 </span>
                 {mobileRigOpen ? (
@@ -1443,7 +1442,11 @@ export function BuildNowWizard({
                           : "warning"
                     }
                   >
-                    {evaluation.recommendedPsuWatts}W PSU
+                    {evaluation.overallOutcome === "COMPATIBLE"
+                      ? "Compatible"
+                      : evaluation.overallOutcome === "INCOMPATIBLE"
+                        ? "Conflict"
+                        : "Needs Review"}
                   </Badge>
                 </div>
 
@@ -2303,8 +2306,8 @@ export function BuildNowWizard({
 
                   <div className="rounded-2xl border border-ember/40 bg-obsidian-surface p-4 space-y-1.5">
                     <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-ember-soft">
-                      <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-                      Power &amp; Compatibility
+                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      Build &amp; Compatibility
                     </p>
                     <p className="font-display text-base font-semibold text-frost">
                       {purpose ? PC_BUILD_PURPOSE_LABELS[purpose] : "Custom Rig"}
@@ -2314,8 +2317,7 @@ export function BuildNowWizard({
                       <span className="font-semibold text-frost">{evaluation.overallOutcome}</span>
                     </p>
                     <p className="font-mono text-xs text-ember-soft tabular-nums">
-                      Peak {evaluation.estimatedLoadWatts}W · PSU Rec{" "}
-                      {evaluation.recommendedPsuWatts}W
+                      {items.length} {items.length === 1 ? "part" : "parts"} selected
                     </p>
                     <p className="text-[11px] text-frost-subtle">
                       Ref: {reportRef} · Zero Commercial Prices
@@ -2521,7 +2523,7 @@ export function BuildNowWizard({
                 : ""}
             </p>
             <p className="font-mono text-[11px] text-frost-muted tabular-nums">
-              {items.length} parts · {evaluation.recommendedPsuWatts}W PSU Rec
+              {items.length} {items.length === 1 ? "part" : "parts"} selected
             </p>
           </div>
 

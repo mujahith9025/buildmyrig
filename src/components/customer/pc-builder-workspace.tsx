@@ -17,10 +17,10 @@ import {
   RefreshCw,
   Save,
   Search,
+  ShieldCheck,
   Store,
   Trash2,
   XCircle,
-  Zap,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -688,7 +688,7 @@ export function PcBuilderWorkspace({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-6">
           <div>
             <h2 className="font-display text-base font-bold text-foreground sm:text-lg">
-              Build Diagnostics, PSU Verification &amp; 3D Tools
+              Build Diagnostics, Compatibility &amp; 3D Tools
             </h2>
             <p className="text-xs text-muted-foreground">
               Synced live with your Guided Build Now progress above.
@@ -941,7 +941,7 @@ export function PcBuilderWorkspace({
             </>
           ) : null}
 
-          {/* Detailed Phase 21 Compatibility Verification & PSU Calculator */}
+          {/* Detailed Phase 21 Compatibility Verification */}
           <CompatibilityReportPanel evaluation={evaluation} />
 
           {/* Phase 31 Smart Recommendations & Compatible Alternatives */}
@@ -971,16 +971,15 @@ export function PcBuilderWorkspace({
             <CardContent className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="rounded-lg border border-border bg-surface-elevated p-3">
-                  <p className="text-muted-foreground">Estimated Load</p>
-                  <p className="mt-1 flex items-center gap-1 font-mono text-base font-bold tabular-nums">
-                    <Zap className="h-4 w-4 text-primary" aria-hidden="true" />
-                    <span>{evaluation.estimatedLoadWatts} W</span>
+                  <p className="text-muted-foreground">Core Slots</p>
+                  <p className="mt-1 font-mono text-base font-bold text-foreground tabular-nums">
+                    {evaluation.progress.completedCoreSteps} / {evaluation.progress.totalCoreSteps}
                   </p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface-elevated p-3">
-                  <p className="text-muted-foreground">Recommended PSU</p>
+                  <p className="text-muted-foreground">Selected Parts</p>
                   <p className="mt-1 font-mono text-base font-bold text-primary tabular-nums">
-                    {evaluation.recommendedPsuWatts} W+
+                    {items.length} {items.length === 1 ? "part" : "parts"}
                   </p>
                 </div>
               </div>
@@ -1077,8 +1076,8 @@ export function PcBuilderWorkspace({
                 </Button>
                 <Button variant="outline" asChild className="min-h-11 w-full">
                   <Link href="#compatibility-report">
-                    <span>Detailed Rule &amp; PSU Report</span>
-                    <Zap className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <span>Detailed Compatibility Report</span>
+                    <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
                   </Link>
                 </Button>
                 <Button variant="outline" asChild className="min-h-11 w-full">
@@ -1103,7 +1102,7 @@ export function PcBuilderWorkspace({
                 &middot; {compatBanner.label}
               </p>
               <p className="text-[11px] text-muted-foreground">
-                Rec. PSU: {evaluation.recommendedPsuWatts}W+
+                {items.length} {items.length === 1 ? "part" : "parts"} selected
               </p>
             </div>
             <Button

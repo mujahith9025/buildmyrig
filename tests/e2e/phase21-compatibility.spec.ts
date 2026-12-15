@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test.describe("BuildMyRig Phase 21 Compatibility Engine & PSU Power Calculator", () => {
+test.describe("BuildMyRig Phase 21 Compatibility Engine", () => {
   test("POST /api/v1/builder/compatibility enforces price privacy, input validation, and clean service responses", async ({
     request,
   }) => {
@@ -37,7 +37,7 @@ test.describe("BuildMyRig Phase 21 Compatibility Engine & PSU Power Calculator",
     expect(text).not.toContain("target_margin");
   });
 
-  test("Interactive /builder compatibility verification & PSU calculator panel render cleanly across mobile & desktop with 0 Axe issues", async ({
+  test("Interactive /builder compatibility verification renders cleanly without PSU Power Calculator across mobile & desktop with 0 Axe issues", async ({
     page,
   }) => {
     for (const vp of [
@@ -51,9 +51,9 @@ test.describe("BuildMyRig Phase 21 Compatibility Engine & PSU Power Calculator",
       await expect(
         page.getByRole("heading", { name: /Hardware Compatibility Verification/i }),
       ).toBeVisible();
-      await expect(page.getByRole("heading", { name: /PSU Power Calculator/i })).toBeVisible();
-      await expect(page.getByTestId("psu-estimated-load")).toBeVisible();
-      await expect(page.getByTestId("psu-recommended-tier")).toBeVisible();
+      await expect(page.getByRole("heading", { name: /PSU Power Calculator/i })).toHaveCount(0);
+      await expect(page.getByTestId("psu-estimated-load")).toHaveCount(0);
+      await expect(page.getByTestId("psu-recommended-tier")).toHaveCount(0);
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

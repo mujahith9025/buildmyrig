@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { unzipSync } from "node:zlib";
+import { PDFDocument, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { BuilderSelectedSlotItem } from "@/lib/builder/compatibility";
 import { getBrandVisualProfile, normalizeBrandDisplayName } from "@/lib/catalogue/brand-registry";
@@ -201,6 +203,25 @@ describe("Build Now Brand Visuals, Top-3 Step Recommendations & Branded PDF", ()
     expect(pdfBytes.byteLength).toBeGreaterThan(2500);
     const header = Buffer.from(pdfBytes.slice(0, 8)).toString("ascii");
     expect(header.startsWith("%PDF-1.")).toBe(true);
+
+    const parsedPdf = await PDFDocument.load(pdfBytes);
+    const decodedPdfText = parsedPdf.context
+      .enumerateIndirectObjects()
+      .map(([, obj]) => {
+        if (!(obj instanceof PDFRawStream)) return "";
+        try {
+          return unzipSync(obj.contents).toString("latin1");
+        } catch {
+          return Buffer.from(obj.contents).toString("latin1");
+        }
+      })
+      .join("\n")
+      .replace(/<([0-9A-Fa-f]+)>/g, (_, hex: string) => Buffer.from(hex, "hex").toString("latin1"));
+
+    expect(decodedPdfText).toContain("BUILD TARGET & COMPATIBILITY");
+    expect(decodedPdfText).not.toContain("POWER PROFILE");
+    expect(decodedPdfText).not.toContain("PSU Rec:");
+    expect(decodedPdfText).not.toContain("PSU Power Calculator");
   });
 
   it("filters RAM capacities (4GB/8GB/16GB/32GB) and Storage tiers (256GB/512GB/1TB/2TB) cleanly including 4GB catalog kits", () => {

@@ -6,17 +6,13 @@ import {
   ChevronDown,
   Cpu,
   FileWarning,
-  Info,
-  Plug,
   ShieldAlert,
   ShieldCheck,
-  Zap,
 } from "lucide-react";
 import { useState } from "react";
 import type {
   CompatibilityEngineReport,
   CompatibilityRuleFinding,
-  PsuPowerRecommendation,
   RuleOutcome,
 } from "@/lib/compatibility/types";
 import type { PcBuildRow } from "@/types/database.types";
@@ -110,187 +106,13 @@ function FindingCard({ finding }: { finding: CompatibilityRuleFinding }) {
   );
 }
 
-function PsuBreakdownCard({
-  psuReport,
-  fallbackEstimatedWatts,
-  fallbackRecommendedWatts,
-}: {
-  psuReport?: PsuPowerRecommendation;
-  fallbackEstimatedWatts: number;
-  fallbackRecommendedWatts: number;
-}) {
-  const estimated = psuReport?.estimatedSystemLoadWatts ?? fallbackEstimatedWatts;
-  const recommended = psuReport?.recommendedPsuWatts ?? fallbackRecommendedWatts;
-  const statusMeta = psuReport ? outcomeBadgeMeta(psuReport.psuStatus) : null;
-
-  return (
-    <Card id="psu-power-calculator">
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="space-y-1">
-            <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-              <Zap className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>PSU Power Calculator</span>
-            </CardTitle>
-            <CardDescription>
-              Subsystem wattage budget with transient spike allowance and 25% efficiency headroom.
-            </CardDescription>
-          </div>
-          {statusMeta ? <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge> : null}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4 text-xs">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-border bg-surface-elevated p-3.5">
-            <p className="text-muted-foreground">Estimated System Peak Load</p>
-            <p
-              data-testid="psu-estimated-load"
-              className="mt-1 font-mono text-2xl font-bold text-foreground tabular-nums"
-            >
-              {estimated} W
-            </p>
-          </div>
-          <div className="rounded-xl border border-primary/30 bg-primary/5 p-3.5">
-            <p className="text-muted-foreground">Recommended PSU Tier</p>
-            <p
-              data-testid="psu-recommended-tier"
-              className="mt-1 font-mono text-2xl font-bold text-primary tabular-nums"
-            >
-              {recommended > 0 ? `${recommended} W+` : "0 W"}
-            </p>
-          </div>
-        </div>
-
-        {psuReport ? (
-          <>
-            <p className="leading-relaxed text-foreground">{psuReport.explanation}</p>
-
-            {psuReport.suggestedAction ? (
-              <Alert variant={psuReport.psuStatus === "INCOMPATIBLE" ? "error" : "warning"}>
-                <AlertTitle>PSU Guidance</AlertTitle>
-                <AlertDescription>{psuReport.suggestedAction}</AlertDescription>
-              </Alert>
-            ) : null}
-
-            <div className="space-y-2">
-              <p className="font-semibold text-foreground">Power Breakdown</p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-                <div className="rounded-lg border border-border bg-surface-elevated p-2.5">
-                  <p className="text-[11px] text-muted-foreground">CPU Load</p>
-                  <p className="font-mono font-semibold tabular-nums">
-                    {psuReport.breakdown.cpuWatts} W
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface-elevated p-2.5">
-                  <p className="text-[11px] text-muted-foreground">GPU Load</p>
-                  <p className="font-mono font-semibold tabular-nums">
-                    {psuReport.breakdown.gpuWatts} W
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface-elevated p-2.5">
-                  <p className="text-[11px] text-muted-foreground">Mobo &amp; RAM</p>
-                  <p className="font-mono font-semibold tabular-nums">
-                    {psuReport.breakdown.motherboardMemoryWatts} W
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface-elevated p-2.5">
-                  <p className="text-[11px] text-muted-foreground">Storage</p>
-                  <p className="font-mono font-semibold tabular-nums">
-                    {psuReport.breakdown.storageWatts} W
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface-elevated p-2.5">
-                  <p className="text-[11px] text-muted-foreground">Cooling &amp; Fans</p>
-                  <p className="font-mono font-semibold tabular-nums">
-                    {psuReport.breakdown.coolingAndFansWatts} W
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface-elevated p-2.5">
-                  <p className="text-[11px] text-muted-foreground">Expansion</p>
-                  <p className="font-mono font-semibold tabular-nums">
-                    {psuReport.breakdown.peripheralsExpansionWatts} W
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface-elevated p-2.5">
-                  <p className="text-[11px] text-muted-foreground">Transient Spike</p>
-                  <p className="font-mono font-semibold tabular-nums">
-                    +{psuReport.breakdown.transientSpikeHeadroomWatts} W
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface-elevated p-2.5">
-                  <p className="text-[11px] text-muted-foreground">Headroom Factor</p>
-                  <p className="font-mono font-semibold tabular-nums">
-                    {psuReport.breakdown.headroomMultiplier}x
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <p className="flex items-center gap-1.5 font-semibold text-foreground">
-                <Plug className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Estimated Power Connector Demand</span>
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="neutral" className="font-mono">
-                  24-pin ATX: {psuReport.requiredConnectors.motherboard24Pin}
-                </Badge>
-                <Badge variant="neutral" className="font-mono">
-                  CPU EPS 8-pin: {psuReport.requiredConnectors.cpuEps8Pin}
-                </Badge>
-                {psuReport.requiredConnectors.gpu16Pin > 0 ? (
-                  <Badge variant="neutral" className="font-mono">
-                    GPU 16-pin (12VHPWR): {psuReport.requiredConnectors.gpu16Pin}
-                  </Badge>
-                ) : null}
-                {psuReport.requiredConnectors.gpu8Pin > 0 ? (
-                  <Badge variant="neutral" className="font-mono">
-                    GPU 8-pin PCIe: {psuReport.requiredConnectors.gpu8Pin}
-                  </Badge>
-                ) : null}
-                <Badge variant="neutral" className="font-mono">
-                  SATA Power: {psuReport.requiredConnectors.sataPower}
-                </Badge>
-              </div>
-            </div>
-
-            {psuReport.missingPowerData.length > 0 ? (
-              <div className="rounded-lg border border-warning/30 bg-warning/5 p-3">
-                <p className="font-semibold text-foreground">Power Metadata Gaps</p>
-                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
-                  {psuReport.missingPowerData.map((gap) => (
-                    <li key={gap}>{gap}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{psuReport.isEstimatedNotice}</span>
-            </p>
-          </>
-        ) : (
-          <p className="text-[11px] text-muted-foreground">
-            Saved under an earlier format without subsystem wattage breakdown. Open in the PC
-            Builder to run the live Phase 21 PSU calculator.
-          </p>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 export function CompatibilityReportPanel({
   evaluation,
   savedReport,
-  estimatedLoadWatts = 0,
-  recommendedPsuWatts = 0,
 }: CompatibilityReportPanelProps) {
   const [showCompatibleDetails, setShowCompatibleDetails] = useState(false);
 
   const findings = evaluation?.findings ?? savedReport?.findings ?? [];
-  const psuReport = evaluation?.psuReport ?? savedReport?.psuReport;
   const incompatible = findings.filter((f) => f.status === "INCOMPATIBLE");
   const needsReview = findings.filter((f) => f.status === "NEEDS_REVIEW");
   const compatible = findings.filter((f) => f.status === "COMPATIBLE");
@@ -345,7 +167,7 @@ export function CompatibilityReportPanel({
               <AlertTitle>Add Components to Begin Validation</AlertTitle>
               <AlertDescription>
                 Select at least two hardware components (such as Processor and Motherboard) to run
-                socket, memory, physical clearance, storage lane, and power connector checks.
+                socket, memory, physical clearance, and storage compatibility checks.
               </AlertDescription>
             </Alert>
           ) : null}
@@ -430,12 +252,6 @@ export function CompatibilityReportPanel({
           ) : null}
         </CardContent>
       </Card>
-
-      <PsuBreakdownCard
-        psuReport={psuReport}
-        fallbackEstimatedWatts={evaluation?.estimatedLoadWatts ?? estimatedLoadWatts}
-        fallbackRecommendedWatts={evaluation?.recommendedPsuWatts ?? recommendedPsuWatts}
-      />
     </section>
   );
 }

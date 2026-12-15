@@ -12,7 +12,6 @@ import {
   Pencil,
   Store,
   Trash2,
-  Zap,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -288,10 +287,9 @@ export function SavedBuildsClient({ initialBuilds }: { initialBuilds: SavedBuild
                       </p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Recommended PSU</p>
-                      <p className="flex items-center gap-1 font-mono font-semibold text-foreground">
-                        <Zap className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                        <span>{build.recommendedPsuWatts}W+</span>
+                      <p className="text-muted-foreground">Compatibility</p>
+                      <p className="font-semibold text-foreground">
+                        {build.compatibilityStatus.replace(/_/g, " ")}
                       </p>
                     </div>
                   </div>

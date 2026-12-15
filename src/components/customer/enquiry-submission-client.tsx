@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   Store,
   UserCheck,
-  Zap,
 } from "lucide-react";
 import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -281,22 +280,6 @@ export function EnquirySubmissionClient({ initialSummary }: EnquirySubmissionCli
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
-            <div className="rounded-lg border border-border bg-surface-elevated p-3">
-              <p className="text-muted-foreground">Estimated System Power</p>
-              <p className="mt-0.5 font-mono text-sm font-bold text-foreground">
-                {summary.evaluation.estimatedLoadWatts} W
-              </p>
-            </div>
-            <div className="rounded-lg border border-border bg-surface-elevated p-3">
-              <p className="text-muted-foreground">Recommended PSU Tier</p>
-              <p className="mt-0.5 flex items-center gap-1 font-mono text-sm font-bold text-primary">
-                <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{summary.evaluation.recommendedPsuWatts} W+</span>
-              </p>
-            </div>
-          </div>
-
           <div className="space-y-2.5">
             {summary.categoryGroups.flatMap((group) =>
               group.items.map((item) => {

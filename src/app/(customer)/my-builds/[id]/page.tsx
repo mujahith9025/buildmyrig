@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Cpu, ShieldCheck, Store, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, Cpu, ShieldCheck, Store } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CompatibilityReportPanel } from "@/components/customer/compatibility-report-panel";
 import { Badge } from "@/components/ui/badge";
@@ -126,16 +126,15 @@ export default async function SavedBuildDetailPage({ params }: PageProps) {
             </p>
           </div>
           <div className="rounded-lg border border-border bg-surface-elevated p-3">
-            <p className="text-muted-foreground">Estimated System Load</p>
+            <p className="text-muted-foreground">Selected Components</p>
             <p className="mt-1 font-mono font-semibold text-foreground">
-              {build.estimatedLoadWatts} W
+              {build.totalQuantity} hardware {build.totalQuantity === 1 ? "part" : "parts"}
             </p>
           </div>
           <div className="rounded-lg border border-border bg-surface-elevated p-3">
-            <p className="text-muted-foreground">Recommended PSU Tier</p>
-            <p className="mt-1 flex items-center gap-1 font-mono font-semibold text-primary">
-              <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{build.recommendedPsuWatts} W+</span>
+            <p className="text-muted-foreground">Compatibility Status</p>
+            <p className="mt-1 font-semibold text-primary">
+              {build.compatibilityStatus.replace(/_/g, " ")}
             </p>
           </div>
         </div>
