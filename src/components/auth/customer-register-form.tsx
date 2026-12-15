@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { GoogleOAuthButton } from "@/components/auth/google-oauth-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
@@ -105,6 +106,22 @@ export function CustomerRegisterForm({ supabaseConfigured }: { supabaseConfigure
             <AlertDescription>{successMessage}</AlertDescription>
           </Alert>
         ) : null}
+
+        <div className="space-y-3">
+          <GoogleOAuthButton
+            portalRole="CUSTOMER"
+            supabaseConfigured={supabaseConfigured}
+            disabled={submitting}
+            onError={setErrorMessage}
+          />
+          <div className="relative flex items-center py-0.5" aria-hidden="true">
+            <div className="w-full border-t border-border" />
+            <span className="shrink-0 bg-surface px-3 text-xs font-medium text-muted-foreground">
+              or register with email
+            </span>
+            <div className="w-full border-t border-border" />
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
           <div className="space-y-1.5">

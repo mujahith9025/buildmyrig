@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { GoogleOAuthButton } from "@/components/auth/google-oauth-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { resolveLoginNoticeMessage } from "@/lib/auth/oauth";
 import { loginSchema } from "@/lib/validation/auth";
 import type { AppRole } from "@/types/database.types";
 
@@ -34,18 +36,9 @@ export function LoginForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(() => {
-    if (reason === "session_expired") {
-      return "Your session expired. Sign in again to continue.";
-    }
-    if (urlError === "account_suspended") {
-      return "Your account is suspended or deactivated. Contact platform support.";
-    }
-    if (urlError === "verification_link_invalid") {
-      return "The verification or recovery link is invalid or expired. Request a new link.";
-    }
-    return null;
-  });
+  const [errorMessage, setErrorMessage] = useState<string | null>(() =>
+    resolveLoginNoticeMessage(reason, urlError),
+  );
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -114,6 +107,23 @@ export function LoginForm({
             <AlertDescription>{errorMessage}</AlertDescription>
           </Alert>
         ) : null}
+
+        <div className="space-y-3">
+          <GoogleOAuthButton
+            portalRole={portalRole}
+            supabaseConfigured={supabaseConfigured}
+            nextPath={nextPath}
+            disabled={submitting}
+            onError={setErrorMessage}
+          />
+          <div className="relative flex items-center py-0.5" aria-hidden="true">
+            <div className="w-full border-t border-border" />
+            <span className="shrink-0 bg-surface px-3 text-xs font-medium text-muted-foreground">
+              or continue with email
+            </span>
+            <div className="w-full border-t border-border" />
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
           <div className="space-y-1.5">
