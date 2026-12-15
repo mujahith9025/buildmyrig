@@ -301,6 +301,7 @@ export async function getWizardStepPicks(
     selectedItems: selectedBuilderItems,
     purpose: normalizePurpose(input.purpose),
     selectedBrand: input.brand ?? null,
+    capacityTier: input.capacityTier ?? null,
     searchQuery: input.q,
     compatibleOnly: input.compatibleOnly,
     limitTop: 3,

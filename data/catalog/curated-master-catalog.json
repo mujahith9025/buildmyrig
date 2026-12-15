@@ -1,11 +1,11 @@
 {
   "source": "docyx/pc-part-dataset (MIT/open hardware data, price fields stripped)",
   "generatedAt": "2026-12-15T05:35:17.902Z",
-  "totalItems": 2130,
+  "totalItems": 2134,
   "categoryCounts": {
     "processor": 160,
     "motherboard": 300,
-    "ram": 240,
+    "ram": 244,
     "gpu": 300,
     "ssd": 180,
     "hdd": 80,
@@ -45723,6 +45723,90 @@
       "specs": {
         "subCategory": "Thermal Compound",
         "compatibilityNotes": "Compatible with all desktop CPU & GPU coolers."
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "crucial-basics-4-gb-ddr4-2666-1x4",
+      "skuCode": "RAM-4GB01-CRUCIALBAS",
+      "brand": "Crucial",
+      "modelName": "Basics 4 GB (1x4GB DDR4-2666)",
+      "shortSpecSummary": "4GB (1x4GB) DDR4-2666MHz",
+      "description": "4GB DDR4 desktop memory module for office, billing, and entry-level PCs.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 3,
+      "specs": {
+        "capacityPerStickGb": 4,
+        "sticksInKit": 1,
+        "totalCapacityGb": 4,
+        "frequencyMhz": 2666,
+        "memoryType": "DDR4",
+        "casLatency": "CL19"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "kingston-valueram-4-gb-ddr4-2666-1x4",
+      "skuCode": "RAM-4GB02-KINGSTONVR",
+      "brand": "Kingston",
+      "modelName": "ValueRAM 4 GB (1x4GB DDR4-2666)",
+      "shortSpecSummary": "4GB (1x4GB) DDR4-2666MHz",
+      "description": "Reliable 4GB DDR4 ValueRAM module built for everyday productivity and study.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 3,
+      "specs": {
+        "capacityPerStickGb": 4,
+        "sticksInKit": 1,
+        "totalCapacityGb": 4,
+        "frequencyMhz": 2666,
+        "memoryType": "DDR4",
+        "casLatency": "CL19"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "corsair-valueselect-4-gb-ddr4-2400-1x4",
+      "skuCode": "RAM-4GB03-CORSAIRVS4",
+      "brand": "Corsair",
+      "modelName": "ValueSelect 4 GB (1x4GB DDR4-2400)",
+      "shortSpecSummary": "4GB (1x4GB) DDR4-2400MHz",
+      "description": "Corsair 4GB DDR4 desktop memory stick for compact office and utility builds.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 3,
+      "specs": {
+        "capacityPerStickGb": 4,
+        "sticksInKit": 1,
+        "totalCapacityGb": 4,
+        "frequencyMhz": 2400,
+        "memoryType": "DDR4",
+        "casLatency": "CL16"
+      },
+      "isActive": true
+    },
+    {
+      "categorySlug": "ram",
+      "slug": "adata-premier-4-gb-ddr4-3200-1x4",
+      "skuCode": "RAM-4GB04-ADATAPREM4",
+      "brand": "ADATA",
+      "modelName": "Premier 4 GB (1x4GB DDR4-3200)",
+      "shortSpecSummary": "4GB (1x4GB) DDR4-3200MHz",
+      "description": "Entry 4GB DDR4-3200 desktop memory module for basic desktop computing.",
+      "warrantyText": "Limited Lifetime Warranty",
+      "ddrGeneration": "DDR4",
+      "tdpWatts": 3,
+      "specs": {
+        "capacityPerStickGb": 4,
+        "sticksInKit": 1,
+        "totalCapacityGb": 4,
+        "frequencyMhz": 3200,
+        "memoryType": "DDR4",
+        "casLatency": "CL22"
       },
       "isActive": true
     }

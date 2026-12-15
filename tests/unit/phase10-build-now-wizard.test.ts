@@ -202,4 +202,74 @@ describe("Build Now Brand Visuals, Top-3 Step Recommendations & Branded PDF", ()
     const header = Buffer.from(pdfBytes.slice(0, 8)).toString("ascii");
     expect(header.startsWith("%PDF-1.")).toBe(true);
   });
+
+  it("filters RAM capacities (4GB/8GB/16GB/32GB) and Storage tiers (256GB/512GB/1TB/2TB) cleanly including 4GB catalog kits", () => {
+    const rawCatalog = JSON.parse(
+      readFileSync(resolve(process.cwd(), "data/catalog/curated-master-catalog.json"), "utf8"),
+    ) as { items: Array<Record<string, unknown>> };
+
+    const mapCat = (slug: string, idPrefix: string) =>
+      rawCatalog.items
+        .filter((r) => r.categorySlug === slug)
+        .map((r, idx) =>
+          makeComponent({
+            id: `${idPrefix}-0000-4000-8000-${String(idx + 1).padStart(12, "0")}`,
+            slug: String(r.slug),
+            skuCode: String(r.skuCode),
+            brand: String(r.brand),
+            modelName: String(r.modelName),
+            shortSpecSummary: String(r.shortSpecSummary ?? ""),
+            category: { id: `cat-${slug}`, slug, name: slug.toUpperCase() },
+            socket: (r.socket as string | null) ?? null,
+            ddrGeneration: (r.ddrGeneration as string | null) ?? null,
+            formFactor: (r.formFactor as string | null) ?? null,
+            tdpWatts: (r.tdpWatts as number | null) ?? null,
+            specs: (r.specs as Record<string, unknown>) ?? {},
+          }),
+        );
+
+    const ramPool = mapCat("ram", "33333333");
+    const ram4 = evaluateStepBrandAndTopPicks({
+      categorySlug: "ram",
+      candidates: ramPool,
+      selectedItems: [],
+      capacityTier: "4GB",
+    });
+    expect(ram4.items.length).toBeGreaterThanOrEqual(4);
+    expect(ram4.items.every((i) => Number(i.component.specs.totalCapacityGb) === 4)).toBe(true);
+
+    const ram16 = evaluateStepBrandAndTopPicks({
+      categorySlug: "ram",
+      candidates: ramPool,
+      selectedItems: [],
+      capacityTier: "16GB",
+    });
+    expect(ram16.items.length).toBeGreaterThan(20);
+    expect(ram16.items.every((i) => Number(i.component.specs.totalCapacityGb) === 16)).toBe(true);
+
+    const ssdPool = mapCat("ssd", "44444444");
+    const ssd512 = evaluateStepBrandAndTopPicks({
+      categorySlug: "ssd",
+      candidates: ssdPool,
+      selectedItems: [],
+      capacityTier: "512GB",
+    });
+    expect(ssd512.items.length).toBeGreaterThanOrEqual(20);
+    expect(
+      ssd512.items.every((i) => {
+        const cap = Number(i.component.specs.capacityGb);
+        return cap >= 480 && cap <= 512;
+      }),
+    ).toBe(true);
+
+    const hddPool = mapCat("hdd", "55555555");
+    const hdd2tb = evaluateStepBrandAndTopPicks({
+      categorySlug: "hdd",
+      candidates: hddPool,
+      selectedItems: [],
+      capacityTier: "2TB",
+    });
+    expect(hdd2tb.items.length).toBeGreaterThanOrEqual(10);
+    expect(hdd2tb.items.every((i) => Number(i.component.specs.capacityGb) >= 1920)).toBe(true);
+  });
 });

@@ -629,6 +629,58 @@ export interface WizardStepPicksEvaluation {
   totalFilteredCount: number;
 }
 
+export type EngineCapacityTier =
+  "4GB" | "8GB" | "16GB" | "32GB" | "256GB" | "512GB" | "1TB" | "2TB" | "4TB+";
+
+function extractComponentCapacityGb(component: PublicComponentDto, categorySlug: string): number {
+  const specs = component.specs ?? {};
+  const rawNum =
+    categorySlug === "ram"
+      ? Number(specs.totalCapacityGb ?? specs.capacityGb ?? 0)
+      : Number(specs.capacityGb ?? specs.totalCapacityGb ?? 0);
+  if (Number.isFinite(rawNum) && rawNum > 0) return rawNum;
+
+  const text = `${component.modelName} ${component.shortSpecSummary ?? ""}`;
+  const tbMatch = text.match(/\b(\d+(?:\.\d+)?)\s*TB\b/i);
+  if (tbMatch) return Math.round(Number(tbMatch[1]) * 1000);
+  const gbMatch = text.match(/\b(\d+)\s*GB\b/i);
+  if (gbMatch) return Number(gbMatch[1]);
+  return 0;
+}
+
+export function matchesWizardCapacityTier(
+  component: PublicComponentDto,
+  categorySlug: string,
+  capacityTier: EngineCapacityTier | null | undefined,
+): boolean {
+  if (!capacityTier) return true;
+  const gb = extractComponentCapacityGb(component, categorySlug);
+  if (gb <= 0) return false;
+
+  switch (capacityTier) {
+    case "4GB":
+      return gb === 4;
+    case "8GB":
+      return gb === 8;
+    case "16GB":
+      return gb === 16;
+    case "32GB":
+      return gb === 32;
+    case "256GB":
+      return gb >= 240 && gb <= 256;
+    case "512GB":
+      return gb >= 480 && gb <= 512;
+    case "1TB":
+      return gb >= 960 && gb <= 1024;
+    case "2TB":
+      return gb >= 1920 && gb <= 2048;
+    case "4TB+":
+      return gb >= 3840;
+    default:
+      return true;
+  }
+}
+
 function scoreStepCandidate(params: {
   candidate: PublicComponentDto;
   categorySlug: string;
@@ -763,6 +815,7 @@ export function evaluateStepBrandAndTopPicks(params: {
   selectedItems: BuilderSelectedSlotItem[];
   purpose?: PcBuildPurpose | null;
   selectedBrand?: string | null;
+  capacityTier?: EngineCapacityTier | null;
   searchQuery?: string;
   compatibleOnly?: boolean;
   limitTop?: number;
@@ -773,6 +826,7 @@ export function evaluateStepBrandAndTopPicks(params: {
     selectedItems,
     purpose = null,
     selectedBrand = null,
+    capacityTier = null,
     searchQuery = "",
     compatibleOnly = true,
     limitTop = 3,
@@ -787,6 +841,9 @@ export function evaluateStepBrandAndTopPicks(params: {
 
   for (const candidate of candidates) {
     if (candidate.category.slug !== categorySlug) continue;
+    if (capacityTier && !matchesWizardCapacityTier(candidate, categorySlug, capacityTier)) {
+      continue;
+    }
     const availabilityStatus: ShopItemAvailability | "NOT_STOCKED" =
       candidate.shopAvailability?.status ?? "NOT_STOCKED";
     if (availabilityStatus === "DISCONTINUED") continue;

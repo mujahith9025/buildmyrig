@@ -10,6 +10,20 @@ export const wizardSelectedItemSchema = z
   })
   .strip();
 
+export const WIZARD_CAPACITY_TIERS = [
+  "4GB",
+  "8GB",
+  "16GB",
+  "32GB",
+  "256GB",
+  "512GB",
+  "1TB",
+  "2TB",
+  "4TB+",
+] as const;
+
+export type WizardCapacityTier = (typeof WIZARD_CAPACITY_TIERS)[number];
+
 export const stepPicksRequestSchema = z
   .object({
     categorySlug: z
@@ -19,6 +33,7 @@ export const stepPicksRequestSchema = z
       .max(64)
       .regex(/^[a-z0-9-]+$/),
     brand: z.string().trim().max(80).optional().nullable(),
+    capacityTier: z.enum(WIZARD_CAPACITY_TIERS).optional().nullable(),
     q: safeSearchQuerySchema.optional().default(""),
     purpose: z.enum(PC_BUILD_PURPOSES).optional().nullable(),
     shopSlug: z

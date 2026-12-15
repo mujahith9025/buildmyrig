@@ -674,7 +674,7 @@ export function PcBuilderWorkspace({
           approvedShops={approvedShops}
           initialAutofill={initialAutofill}
           isCustomerAuthenticated={isCustomerAuthenticated}
-          onSelectComponent={(comp) => applyRecommendedComponent(comp)}
+          onSelectComponent={(comp, replaceId) => applyRecommendedComponent(comp, replaceId)}
           onRemoveComponent={handleRemoveComponent}
           onSaveBuild={handleSaveBuildToAccount}
           saving={saving}

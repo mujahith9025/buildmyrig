@@ -18,6 +18,7 @@ import {
   Film,
   Gamepad2,
   Grid3X3,
+  HardDrive,
   Laptop,
   Layers,
   MapPin,
@@ -49,8 +50,7 @@ import type {
   BuilderSelectedSlotItem,
 } from "@/lib/builder/compatibility";
 import { getBrandVisualProfile } from "@/lib/catalogue/brand-registry";
-import { formatCompactCardSpecs } from "@/lib/catalogue/spec-sections";
-import type { WizardStepCandidateItem } from "@/lib/recommendations/engine";
+import type { EngineCapacityTier, WizardStepCandidateItem } from "@/lib/recommendations/engine";
 import { cn } from "@/lib/utils";
 import { buildWhatsAppClickToChatUrl } from "@/lib/whatsapp/message-builder";
 import type {
@@ -84,7 +84,7 @@ interface BuildNowWizardProps {
   approvedShops: WizardApprovedShopOption[];
   initialAutofill: CustomerEnquiryAutofillDto | null;
   isCustomerAuthenticated: boolean;
-  onSelectComponent: (component: PublicComponentDto) => void;
+  onSelectComponent: (component: PublicComponentDto, replaceComponentId?: string | null) => void;
   onRemoveComponent: (componentId: string) => void;
   onSaveBuild?: () => Promise<void>;
   saving?: boolean;
@@ -95,35 +95,34 @@ interface WizardStepDef {
   shortLabel: string;
   questionTitle: string;
   questionSubtitle: string;
-  kind: "contact" | "purpose" | "category" | "peripherals" | "summary";
+  kind: "contact" | "purpose" | "category" | "storage" | "peripherals" | "summary";
   categorySlug?: string;
+  storageSlot?: "primary" | "secondary";
   optional?: boolean;
   requireBrandFirst?: boolean;
+  requireCapacityFirst?: boolean;
 }
 
 const WIZARD_STEPS: readonly WizardStepDef[] = [
   {
     id: "contact",
     shortLabel: "Details",
-    questionTitle: "Tell us where to send your build report",
-    questionSubtitle:
-      "Enter your contact details so your premium specification PDF and shop enquiry carry the right customer brief.",
+    questionTitle: "Where should we send your PC report?",
+    questionSubtitle: "Enter your name, email, and phone to build your custom PDF & shop enquiry.",
     kind: "contact",
   },
   {
     id: "purpose",
     shortLabel: "Purpose",
-    questionTitle: "What will you use this custom PC for?",
-    questionSubtitle:
-      "Choose your primary workload so our compatibility and recommendation engine prioritizes the right hardware balance.",
+    questionTitle: "What will you use this PC for?",
+    questionSubtitle: "Pick one option so we suggest parts balanced for your daily tasks.",
     kind: "purpose",
   },
   {
     id: "processor",
     shortLabel: "Processor",
-    questionTitle: "First, choose your Processor brand",
-    questionSubtitle:
-      "Select a CPU brand square below (AMD or Intel) to reveal compatible processors tailored to your workload.",
+    questionTitle: "Pick Intel or AMD Processor",
+    questionSubtitle: "Tap a brand logo below to unlock the Top 3 CPUs matched to your usage.",
     kind: "category",
     categorySlug: "processor",
     requireBrandFirst: true,
@@ -131,74 +130,78 @@ const WIZARD_STEPS: readonly WizardStepDef[] = [
   {
     id: "motherboard",
     shortLabel: "Motherboard",
-    questionTitle: "Pick your compatible Motherboard",
-    questionSubtitle:
-      "Review our Best 3 socket- and memory-matched recommendations right away, or filter by motherboard brand logo below.",
+    questionTitle: "Choose a matching Motherboard",
+    questionSubtitle: "Pre-filtered to fit your CPU. Pick our #1 match or filter by brand logo.",
     kind: "category",
     categorySlug: "motherboard",
   },
   {
     id: "ram",
     shortLabel: "RAM",
-    questionTitle: "Choose Memory (RAM) kit & brand",
-    questionSubtitle:
-      "Matched to your motherboard DDR generation, frequency headroom, and target workload capacity.",
+    questionTitle: "How much RAM (Memory) do you need?",
+    questionSubtitle: "Pick your memory size first (16 GB suits most PCs), then choose a brand.",
     kind: "category",
     categorySlug: "ram",
+    requireCapacityFirst: true,
+  },
+  {
+    id: "primary-storage",
+    shortLabel: "Main Storage",
+    questionTitle: "Choose your Primary Storage",
+    questionSubtitle: "Pick SSD (fastest for Windows & apps) or Hard Disk, then pick your size.",
+    kind: "storage",
+    storageSlot: "primary",
+  },
+  {
+    id: "secondary-storage",
+    shortLabel: "Extra Storage",
+    questionTitle: "Need Secondary Storage? (Optional)",
+    questionSubtitle: "Add a second SSD or Hard Disk for extra games, photos & backups — or skip.",
+    kind: "storage",
+    storageSlot: "secondary",
+    optional: true,
   },
   {
     id: "gpu",
     shortLabel: "Graphics",
-    questionTitle: "Do you want a dedicated Graphics Card (GPU)?",
+    questionTitle: "Need a Graphics Card (GPU)?",
     questionSubtitle:
-      "Pick from our Top 3 GPU choices or explore board-partner brands—or skip if your CPU's integrated graphics suffices.",
+      "Great for gaming, 3D & video editing. Skip if you only do office or web work.",
     kind: "category",
     categorySlug: "gpu",
     optional: true,
   },
   {
-    id: "ssd",
-    shortLabel: "Storage",
-    questionTitle: "Select your Primary SSD Storage",
-    questionSubtitle:
-      "Fast NVMe Gen4/Gen5 or SATA solid-state storage matched to your motherboard slots and project capacity.",
-    kind: "category",
-    categorySlug: "ssd",
-  },
-  {
     id: "cpu-cooler",
     shortLabel: "Cooler",
-    questionTitle: "Keep thermals silent with a CPU Cooler",
+    questionTitle: "Add a CPU Cooler? (Optional)",
     questionSubtitle:
-      "Air tower and AIO liquid coolers verified against your processor socket. Skip if using an included box cooler.",
+      "Keeps your processor cool and quiet. Skip if your CPU box already includes one.",
     kind: "category",
     categorySlug: "cpu-cooler",
     optional: true,
   },
   {
     id: "psu",
-    shortLabel: "SMPS / PSU",
-    questionTitle: "Power your build safely (SMPS / PSU)",
-    questionSubtitle:
-      "Recommendations guarantee 25% transient spike headroom above your configured CPU + GPU peak load.",
+    shortLabel: "Power Supply",
+    questionTitle: "Pick a safe Power Supply (SMPS)",
+    questionSubtitle: "Pre-sized with extra power room so your PC stays stable and quiet.",
     kind: "category",
     categorySlug: "psu",
   },
   {
     id: "cabinet",
     shortLabel: "Cabinet",
-    questionTitle: "Choose your PC Case / Cabinet",
-    questionSubtitle:
-      "Filtered automatically for your motherboard form factor, GPU card length, and CPU cooler clearance.",
+    questionTitle: "Choose your PC Cabinet (Case)",
+    questionSubtitle: "Pre-checked to make sure your motherboard and graphics card fit inside.",
     kind: "category",
     categorySlug: "cabinet",
   },
   {
     id: "peripherals",
     shortLabel: "Add-ons",
-    questionTitle: "Add Monitors, Fans & Peripherals (Optional)",
-    questionSubtitle:
-      "Explore monitors, HDDs, case fans, keyboards, mice, headsets, Wi-Fi/Bluetooth cards, UPS, OS, and accessories.",
+    questionTitle: "Add Monitor, Keyboard or Extras?",
+    questionSubtitle: "Add any accessories you still need, or jump straight to your PDF report.",
     kind: "peripherals",
     optional: true,
   },
@@ -207,14 +210,58 @@ const WIZARD_STEPS: readonly WizardStepDef[] = [
     shortLabel: "PDF & Send",
     questionTitle: "Your Custom PC Report is Ready",
     questionSubtitle:
-      "Download your branded, colorful PDF build specification and share it directly with an approved shop over WhatsApp.",
+      "Download your branded PDF summary and send it directly to a shop on WhatsApp.",
     kind: "summary",
   },
 ];
 
+const RAM_SIZE_OPTIONS: ReadonlyArray<{
+  tier: EngineCapacityTier;
+  label: string;
+  badge?: string;
+  hint: string;
+}> = [
+  { tier: "4GB", label: "4 GB", hint: "Basic billing & simple browsing" },
+  { tier: "8GB", label: "8 GB", hint: "Office, study & daily multitasking" },
+  { tier: "16GB", label: "16 GB", badge: "Recommended", hint: "Smooth gaming, coding & work" },
+  { tier: "32GB", label: "32 GB", hint: "4K editing, 3D & heavy multitasking" },
+];
+
+const STORAGE_TYPE_OPTIONS: ReadonlyArray<{
+  type: "ssd" | "hdd";
+  title: string;
+  badge?: string;
+  hint: string;
+}> = [
+  {
+    type: "ssd",
+    title: "SSD (Solid State)",
+    badge: "Fast & Recommended",
+    hint: "Fast Windows boot, quick app loading & silent operation.",
+  },
+  {
+    type: "hdd",
+    title: "Hard Disk (HDD)",
+    hint: "High-capacity storage for movies, backups & large files (from 1 TB).",
+  },
+];
+
+const STORAGE_SIZE_OPTIONS: ReadonlyArray<{
+  tier: EngineCapacityTier;
+  label: string;
+  badge?: string;
+  hint: string;
+  secondaryOnly?: boolean;
+}> = [
+  { tier: "256GB", label: "256 GB", hint: "Windows & basic apps (SSD)" },
+  { tier: "512GB", label: "512 GB", badge: "Popular", hint: "OS + daily apps & 4–6 games (SSD)" },
+  { tier: "1TB", label: "1 TB", hint: "Plenty of room for games & media" },
+  { tier: "2TB", label: "2 TB", hint: "Large game library or 4K projects" },
+  { tier: "4TB+", label: "4 TB+", hint: "Massive archive & backup space", secondaryOnly: true },
+];
+
 const PERIPHERAL_TABS: ReadonlyArray<{ slug: string; label: string }> = [
   { slug: "monitor", label: "Monitor" },
-  { slug: "hdd", label: "HDD" },
   { slug: "case-fans", label: "Case Fans" },
   { slug: "keyboard", label: "Keyboard" },
   { slug: "mouse", label: "Mouse" },
@@ -232,45 +279,109 @@ const PURPOSE_META: Record<
 > = {
   GAMING: {
     icon: Gamepad2,
-    badge: "High FPS & Low Latency",
-    detail: "Prioritizes gaming GPU frame pacing, high-boost/X3D CPUs, airflow & DDR5.",
+    badge: "Smooth High-FPS",
+    detail: "Focuses on fast graphics, high-boost CPUs & cool airflow.",
   },
   STREAMING: {
     icon: Radio,
-    badge: "Dual-Encode & Acoustics",
-    detail: "Balances multi-core multitasking with hardware video encode and quiet fans.",
+    badge: "Game + Live Stream",
+    detail: "Multi-core speed with quiet fans and clean video encoding.",
   },
   VIDEO_EDITING: {
     icon: Film,
-    badge: "VRAM & NVMe Scratch",
-    detail: "Prioritizes 4K/8K timeline memory, 12GB+ GPU acceleration & fast NVMe drives.",
+    badge: "4K / Reels Editing",
+    detail: "More RAM, high GPU memory & fast SSDs for timeline scrubbing.",
   },
   RENDERING_3D: {
     icon: Box,
-    badge: "Sustained Compute",
-    detail: "Optimizes high core count, sustained thermal cooling, 64GB RAM & PSU headroom.",
+    badge: "3D & Blender",
+    detail: "Strong multi-core CPU & GPU compute for heavy 3D renders.",
   },
   PROGRAMMING_DEV: {
     icon: Code2,
-    badge: "Fast Compiles & Containers",
-    detail: "High memory bandwidth, multi-thread CPUs & reliable NVMe storage.",
+    badge: "Coding & Apps",
+    detail: "Quick compiles, roomy RAM for Docker & fast NVMe drives.",
   },
   OFFICE_PRODUCTIVITY: {
     icon: Laptop,
-    badge: "Quiet Everyday Efficiency",
-    detail: "Cool acoustics, integrated graphics options & dependable compact hardware.",
+    badge: "Work & Study",
+    detail: "Quiet, reliable everyday hardware without unnecessary parts.",
   },
   GENERAL_USE: {
     icon: Sparkles,
-    badge: "Balanced Home Desktop",
-    detail: "Well-rounded daily computing, media, browsing & future upgrade flexibility.",
+    badge: "Home & Media",
+    detail: "Balanced PC for browsing, movies, school & future upgrades.",
   },
   OTHER: {
     icon: Wrench,
-    badge: "Custom Specialized Rig",
-    detail: "Tell us your exact software stack and hardware needs in the notes below.",
+    badge: "Custom Setup",
+    detail: "Write your exact software or workflow in the notes box.",
   },
 };
+
+function getBeginnerHighlights(comp: PublicComponentDto): string[] {
+  const s = comp.specs ?? {};
+  const slug = comp.category.slug;
+  const out: string[] = [];
+
+  if (slug === "processor") {
+    if (s.cores) out.push(`${String(s.cores)} Cores`);
+    if (s.boostClockGhz) out.push(`Up to ${String(s.boostClockGhz)} GHz`);
+    else if (comp.socket) out.push(`${comp.socket} Socket`);
+  } else if (slug === "motherboard") {
+    if (comp.socket) out.push(comp.socket);
+    if (comp.ddrGeneration) out.push(`${comp.ddrGeneration} RAM`);
+    else if (comp.formFactor) out.push(comp.formFactor);
+  } else if (slug === "ram") {
+    const cap = s.totalCapacityGb ?? comp.shortSpecSummary;
+    if (cap) out.push(typeof cap === "number" ? `${cap} GB Kit` : String(cap));
+    if (comp.ddrGeneration || s.frequencyMhz) {
+      out.push(
+        [comp.ddrGeneration, s.frequencyMhz ? `${String(s.frequencyMhz)} MHz` : ""]
+          .filter(Boolean)
+          .join(" · "),
+      );
+    }
+  } else if (slug === "ssd" || slug === "hdd") {
+    if (typeof s.capacityGb === "number") {
+      out.push(
+        s.capacityGb >= 960
+          ? `${(s.capacityGb / 1000).toFixed(s.capacityGb % 1000 === 0 ? 0 : 1)} TB`
+          : `${s.capacityGb} GB`,
+      );
+    }
+    if (typeof s.interface === "string") {
+      out.push(
+        s.interface.includes("PCIe")
+          ? "Fast NVMe SSD"
+          : s.interface.includes("SATA")
+            ? slug === "ssd"
+              ? "SATA SSD"
+              : "SATA Hard Disk"
+            : s.interface,
+      );
+    }
+  } else if (slug === "gpu") {
+    if (s.vramGb) out.push(`${String(s.vramGb)} GB VRAM`);
+    if (s.chipset) out.push(String(s.chipset));
+  } else if (slug === "psu") {
+    if (comp.wattageRating) out.push(`${comp.wattageRating}W Power`);
+    if (s.efficiencyRating) out.push(String(s.efficiencyRating));
+  } else if (slug === "cabinet") {
+    if (s.maxGpuLengthMm) out.push(`Fits ${String(s.maxGpuLengthMm)}mm GPU`);
+    if (comp.formFactor) out.push(comp.formFactor);
+  } else if (slug === "cpu-cooler") {
+    if (s.coolerType) {
+      out.push(
+        s.coolerType === "AIO" ? `${String(s.radiatorSizeMm ?? 240)}mm Liquid` : "Air Cooler",
+      );
+    }
+  } else if (comp.shortSpecSummary) {
+    out.push(comp.shortSpecSummary);
+  }
+
+  return Array.from(new Set(out.filter(Boolean))).slice(0, 2);
+}
 
 const TIMELINE_OPTIONS = [
   "Ready to buy now",
@@ -315,6 +426,13 @@ export function BuildNowWizard({
   const wizardTopRef = useRef<HTMLElement | null>(null);
   const [activePeripheralSlug, setActivePeripheralSlug] = useState<string>("monitor");
   const [selectedBrandKey, setSelectedBrandKey] = useState<string | null>(null);
+  const [selectedRamTier, setSelectedRamTier] = useState<EngineCapacityTier | null>(null);
+  const [primaryStorageType, setPrimaryStorageType] = useState<"ssd" | "hdd">("ssd");
+  const [primaryStorageTier, setPrimaryStorageTier] = useState<EngineCapacityTier | null>(null);
+  const [secondaryStorageType, setSecondaryStorageType] = useState<"ssd" | "hdd" | null>(null);
+  const [secondaryStorageTier, setSecondaryStorageTier] = useState<EngineCapacityTier | null>(null);
+  const [primaryStorageId, setPrimaryStorageId] = useState<string | null>(null);
+  const [secondaryStorageId, setSecondaryStorageId] = useState<string | null>(null);
   const [stepSearch, setStepSearch] = useState("");
   const [compatibleOnly, setCompatibleOnly] = useState(true);
   const [stepPage, setStepPage] = useState(1);
@@ -336,12 +454,40 @@ export function BuildNowWizard({
   const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
 
   const currentStep = WIZARD_STEPS[stepIndex]!;
+  const isPrimaryStorageStep =
+    currentStep.kind === "storage" && currentStep.storageSlot === "primary";
+  const isSecondaryStorageStep =
+    currentStep.kind === "storage" && currentStep.storageSlot === "secondary";
+
   const activeCategorySlug =
     currentStep.kind === "category"
       ? currentStep.categorySlug!
-      : currentStep.kind === "peripherals"
-        ? activePeripheralSlug
-        : null;
+      : isPrimaryStorageStep
+        ? primaryStorageTier || stepSearch.trim()
+          ? primaryStorageType
+          : null
+        : isSecondaryStorageStep
+          ? secondaryStorageType && (secondaryStorageTier || stepSearch.trim())
+            ? secondaryStorageType
+            : null
+          : currentStep.kind === "peripherals"
+            ? activePeripheralSlug
+            : null;
+
+  const activeCapacityTier: EngineCapacityTier | null =
+    currentStep.categorySlug === "ram"
+      ? selectedRamTier
+      : isPrimaryStorageStep
+        ? primaryStorageTier
+        : isSecondaryStorageStep
+          ? secondaryStorageTier
+          : null;
+
+  const activeHddSmallTierConflict = Boolean(
+    currentStep.kind === "storage" &&
+    (isPrimaryStorageStep ? primaryStorageType : secondaryStorageType) === "hdd" &&
+    (activeCapacityTier === "256GB" || activeCapacityTier === "512GB"),
+  );
 
   const activeShopOption = useMemo(() => {
     if (selectedShop && (!chosenShopSlug || chosenShopSlug === selectedShop.slug)) {
@@ -392,7 +538,8 @@ export function BuildNowWizard({
 
   // Fetch brands, Top 3 picks, and paginated items for the active hardware step
   useEffect(() => {
-    if (!activeCategorySlug) return;
+    if (!activeCategorySlug || activeHddSmallTierConflict) return;
+    if (currentStep.requireCapacityFirst && !activeCapacityTier && !stepSearch.trim()) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setStepLoading(true);
@@ -405,6 +552,7 @@ export function BuildNowWizard({
           body: JSON.stringify({
             categorySlug: activeCategorySlug,
             brand: selectedBrandKey,
+            capacityTier: activeCapacityTier,
             q: stepSearch,
             purpose,
             shopSlug: activeShopOption?.slug || null,
@@ -443,6 +591,8 @@ export function BuildNowWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     activeCategorySlug,
+    activeCapacityTier,
+    activeHddSmallTierConflict,
     selectedBrandKey,
     stepSearch,
     purpose,
@@ -483,11 +633,32 @@ export function BuildNowWizard({
     goToStep(stepIndex + 1);
   }
 
-  function handleSelectAndAdvance(comp: PublicComponentDto) {
-    onSelectComponent(comp);
+  function handleSelectComponentForStep(comp: PublicComponentDto, advanceAfter: boolean) {
     const profile = getBrandVisualProfile(comp.brand);
+    if (isPrimaryStorageStep) {
+      const replaceTarget =
+        primaryStorageId && items.some((i) => i.component.id === primaryStorageId)
+          ? primaryStorageId
+          : null;
+      setPrimaryStorageId(comp.id);
+      onSelectComponent(comp, replaceTarget);
+    } else if (isSecondaryStorageStep) {
+      const replaceTarget =
+        secondaryStorageId && items.some((i) => i.component.id === secondaryStorageId)
+          ? secondaryStorageId
+          : null;
+      setSecondaryStorageId(comp.id);
+      onSelectComponent(comp, replaceTarget);
+    } else if (currentStep.categorySlug === "ram") {
+      const existingRamId =
+        items.find((i) => i.component.category.slug === "ram")?.component.id ?? null;
+      onSelectComponent(comp, existingRamId);
+    } else {
+      onSelectComponent(comp);
+    }
+
     toast.success(`${profile.displayName} ${comp.modelName} selected.`);
-    if (currentStep.kind !== "peripherals" && stepIndex < WIZARD_STEPS.length - 1) {
+    if (advanceAfter && currentStep.kind !== "peripherals" && stepIndex < WIZARD_STEPS.length - 1) {
       goToStep(stepIndex + 1);
     }
   }
@@ -498,10 +669,40 @@ export function BuildNowWizard({
     goToStep(stepIndex - 1);
   }
 
+  const storageDriveItems = useMemo(
+    () =>
+      items.filter(
+        (i) => i.component.category.slug === "ssd" || i.component.category.slug === "hdd",
+      ),
+    [items],
+  );
+  const primaryStorageItem =
+    (primaryStorageId
+      ? storageDriveItems.find((i) => i.component.id === primaryStorageId)
+      : null) ??
+    storageDriveItems[0] ??
+    null;
+  const secondaryStorageItem =
+    (secondaryStorageId
+      ? storageDriveItems.find((i) => i.component.id === secondaryStorageId)
+      : null) ??
+    (primaryStorageItem
+      ? (storageDriveItems.find((i) => i.component.id !== primaryStorageItem.component.id) ?? null)
+      : null);
+
   const activeStepSelectedItems = useMemo(() => {
+    if (isPrimaryStorageStep) return primaryStorageItem ? [primaryStorageItem] : [];
+    if (isSecondaryStorageStep) return secondaryStorageItem ? [secondaryStorageItem] : [];
     if (!activeCategorySlug) return [];
     return items.filter((i) => i.component.category.slug === activeCategorySlug);
-  }, [activeCategorySlug, items]);
+  }, [
+    activeCategorySlug,
+    isPrimaryStorageStep,
+    isSecondaryStorageStep,
+    items,
+    primaryStorageItem,
+    secondaryStorageItem,
+  ]);
 
   async function buildPdfFile(): Promise<File | null> {
     if (items.length === 0) {
@@ -632,6 +833,9 @@ export function BuildNowWizard({
   const showBrandGateOnStep = Boolean(
     currentStep.requireBrandFirst && !selectedBrandKey && !stepSearch.trim(),
   );
+  const showRamSizeGate = Boolean(
+    currentStep.requireCapacityFirst && !selectedRamTier && !stepSearch.trim(),
+  );
 
   const brandList = stepData?.brands ?? [];
   const topRecs = stepData?.topRecommendations ?? [];
@@ -644,13 +848,13 @@ export function BuildNowWizard({
     const comp = entry.component;
     const isSelected = items.some((i) => i.component.id === comp.id);
     const profile = getBrandVisualProfile(comp.brand);
-    const specs = formatCompactCardSpecs(comp).slice(0, 4);
+    const highlights = getBeginnerHighlights(comp);
 
     return (
       <div
         key={comp.id}
         className={cn(
-          "group flex flex-col justify-between gap-3 rounded-2xl border p-4 transition-all duration-200 motion-reduce:transition-none",
+          "group flex flex-col justify-between gap-2.5 rounded-2xl border p-3.5 transition-all duration-200 motion-reduce:transition-none",
           isSelected
             ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d,0_14px_30px_-14px_rgba(255,106,61,0.55)]"
             : rankBadge?.highlight
@@ -658,7 +862,7 @@ export function BuildNowWizard({
               : "border-white/12 bg-obsidian-panel/90 hover:border-white/30",
         )}
       >
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               {rankBadge ? (
@@ -689,71 +893,55 @@ export function BuildNowWizard({
               }
             >
               {entry.compatibilityOutcome === "COMPATIBLE"
-                ? "Compatible"
+                ? "Fits Build"
                 : entry.compatibilityOutcome === "INCOMPATIBLE"
-                  ? "Conflict"
-                  : "Review"}
+                  ? "Mismatch"
+                  : "Check Fit"}
             </Badge>
           </div>
 
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-2.5">
             <ComponentVisualMedia
               brand={comp.brand}
               categorySlug={comp.category.slug}
               modelName={comp.modelName}
               primaryImageUrl={comp.primaryImageUrl}
-              size="md"
+              size="sm"
             />
             <div className="min-w-0 flex-1 space-y-1">
-              <h4 className="font-display text-sm font-semibold leading-snug text-frost sm:text-base break-words">
+              <h4 className="font-display text-sm font-semibold leading-snug text-frost break-words">
                 {comp.modelName}
               </h4>
-              <p className="font-mono text-[11px] text-frost-subtle">{comp.skuCode}</p>
+              {highlights.length > 0 ? (
+                <div className="flex flex-wrap gap-1">
+                  {highlights.map((hl) => (
+                    <span
+                      key={hl}
+                      className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-frost-muted"
+                    >
+                      {hl}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </div>
 
-          {specs.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {specs.map((sp) => (
-                <span
-                  key={sp}
-                  className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-frost-muted"
-                >
-                  {sp}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          {entry.whyRecommended.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {entry.whyRecommended.map((why) => (
-                <span
-                  key={why}
-                  className="inline-flex items-center gap-1 rounded-full bg-ember/15 px-2 py-0.5 text-[10px] font-medium text-ember-soft"
-                >
-                  <CheckCircle2 className="h-2.5 w-2.5" aria-hidden="true" />
-                  {why}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          {entry.compatibilityOutcome !== "COMPATIBLE" ? (
-            <p className="text-[11px] leading-relaxed text-amber-300/90">
+          {entry.compatibilityOutcome === "INCOMPATIBLE" ? (
+            <p className="line-clamp-2 text-[11px] leading-snug text-red-300">
               {entry.compatibilityNote}
             </p>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
-          <span className="text-[11px] text-frost-muted">
-            {entry.availabilityStatus === "AVAILABLE"
-              ? "In Selected Shop Stock"
-              : entry.availabilityStatus === "LIMITED"
-                ? "Limited Shop Stock"
-                : "Master Catalogue"}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+          {entry.availabilityStatus === "AVAILABLE" || entry.availabilityStatus === "LIMITED" ? (
+            <span className="text-[11px] font-medium text-emerald-300">
+              {entry.availabilityStatus === "AVAILABLE" ? "In Stock" : "Limited Stock"}
+            </span>
+          ) : (
+            <span className="text-[11px] text-frost-muted">Verified</span>
+          )}
 
           <div className="flex flex-wrap items-center gap-1.5">
             {isSelected ? (
@@ -766,7 +954,7 @@ export function BuildNowWizard({
                   className="min-h-10 rounded-full border-ember-bright bg-ember/20 text-frost hover:bg-ember/30"
                 >
                   <Check className="h-3.5 w-3.5 text-ember-bright" aria-hidden="true" />
-                  <span>Selected</span>
+                  <span>Picked</span>
                 </Button>
                 {currentStep.kind !== "peripherals" && stepIndex < WIZARD_STEPS.length - 1 ? (
                   <Button
@@ -775,7 +963,7 @@ export function BuildNowWizard({
                     onClick={() => goToStep(stepIndex + 1)}
                     className="bmr-cta-glow min-h-10 rounded-full bg-ember px-3.5 text-xs font-semibold text-white hover:bg-ember-hover"
                   >
-                    <span>Next Step</span>
+                    <span>Next</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
                 ) : null}
@@ -784,13 +972,10 @@ export function BuildNowWizard({
               <Button
                 type="button"
                 size="sm"
-                onClick={() => {
-                  onSelectComponent(comp);
-                  toast.success(`${profile.displayName} ${comp.modelName} added to your build.`);
-                }}
+                onClick={() => handleSelectComponentForStep(comp, false)}
                 className="bmr-cta-glow min-h-10 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
               >
-                <span>Add Add-on</span>
+                <span>Add Part</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
             ) : (
@@ -799,18 +984,15 @@ export function BuildNowWizard({
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => {
-                    onSelectComponent(comp);
-                    toast.success(`${profile.displayName} ${comp.modelName} selected.`);
-                  }}
+                  onClick={() => handleSelectComponentForStep(comp, false)}
                   className="min-h-10 rounded-full border-white/25 bg-obsidian-panel px-3 text-xs font-medium text-frost hover:bg-white/12"
                 >
-                  <span>Select</span>
+                  <span>Pick</span>
                 </Button>
                 <Button
                   type="button"
                   size="sm"
-                  onClick={() => handleSelectAndAdvance(comp)}
+                  onClick={() => handleSelectComponentForStep(comp, true)}
                   className="bmr-cta-glow min-h-10 rounded-full bg-ember px-3.5 text-xs font-semibold text-white hover:bg-ember-hover"
                 >
                   <span>Select &amp; Next</span>
@@ -827,12 +1009,28 @@ export function BuildNowWizard({
   const rigChecklistSlots = WIZARD_STEPS.map((st, idx) => ({
     step: st,
     idx,
-    picked: st.categorySlug
-      ? items.filter((i) => i.component.category.slug === st.categorySlug)
-      : st.kind === "peripherals"
-        ? items.filter((i) => PERIPHERAL_TABS.some((t) => t.slug === i.component.category.slug))
-        : [],
-  })).filter((entry) => entry.step.kind === "category" || entry.step.kind === "peripherals");
+    picked:
+      st.storageSlot === "primary"
+        ? primaryStorageItem
+          ? [primaryStorageItem]
+          : []
+        : st.storageSlot === "secondary"
+          ? secondaryStorageItem
+            ? [secondaryStorageItem]
+            : []
+          : st.categorySlug
+            ? items.filter((i) => i.component.category.slug === st.categorySlug)
+            : st.kind === "peripherals"
+              ? items.filter((i) =>
+                  PERIPHERAL_TABS.some((t) => t.slug === i.component.category.slug),
+                )
+              : [],
+  })).filter(
+    (entry) =>
+      entry.step.kind === "category" ||
+      entry.step.kind === "storage" ||
+      entry.step.kind === "peripherals",
+  );
 
   const nextStepShortLabel =
     stepIndex < WIZARD_STEPS.length - 1 ? WIZARD_STEPS[stepIndex + 1]!.shortLabel : null;
@@ -1334,10 +1532,200 @@ export function BuildNowWizard({
                 </div>
               ) : null}
 
-              {/* STEPS 3-11: BRAND SQUARE VISUALS + TOP 3 COMPATIBILITY RECOMMENDATIONS + ON-DEMAND FULL CATALOG */}
-              {(currentStep.kind === "category" || currentStep.kind === "peripherals") &&
-              activeCategorySlug ? (
+              {/* STEPS 3-12: RAM CAPACITY GATE, PRIMARY/SECONDARY STORAGE, BRAND SQUARES & TOP 3 PICKS */}
+              {currentStep.kind === "category" ||
+              currentStep.kind === "storage" ||
+              currentStep.kind === "peripherals" ? (
                 <div className="space-y-5">
+                  {/* RAM SIZE SUB-QUESTION (4 GB / 8 GB / 16 GB / 32 GB) */}
+                  {currentStep.categorySlug === "ram" ? (
+                    <div className="space-y-3 rounded-2xl border border-white/12 bg-obsidian-panel/75 p-4">
+                      <div>
+                        <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-ember-soft">
+                          1. Choose RAM Memory Size
+                        </h3>
+                        <p className="text-xs text-frost-muted">
+                          Pick how much memory you need first, then choose your favorite brand.
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                        {RAM_SIZE_OPTIONS.map((opt) => {
+                          const active = selectedRamTier === opt.tier;
+                          return (
+                            <button
+                              key={opt.tier}
+                              type="button"
+                              onClick={() => {
+                                setSelectedRamTier(opt.tier);
+                                setSelectedBrandKey(null);
+                                setStepPage(1);
+                                setShowAllModels(false);
+                              }}
+                              aria-pressed={active}
+                              className={cn(
+                                "flex flex-col justify-between gap-1.5 rounded-2xl border p-3.5 text-left transition-all",
+                                active
+                                  ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d]"
+                                  : "border-white/15 bg-obsidian text-frost hover:border-ember-bright/60",
+                              )}
+                            >
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="font-display text-lg font-bold text-frost">
+                                  {opt.label}
+                                </span>
+                                {opt.badge ? (
+                                  <span className="rounded-full bg-ember px-2 py-0.5 text-[10px] font-semibold text-white">
+                                    {opt.badge}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="text-[11px] leading-snug text-frost-muted">
+                                {opt.hint}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {/* STORAGE TYPE (SSD vs HARD DISK) + CAPACITY SUB-QUESTIONS */}
+                  {currentStep.kind === "storage" ? (
+                    <div className="space-y-4 rounded-2xl border border-white/12 bg-obsidian-panel/75 p-4">
+                      {/* Q1: Drive Type */}
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-ember-soft">
+                              1. Choose Drive Type (
+                              {isPrimaryStorageStep ? "Main Drive" : "Backup Drive"})
+                            </h3>
+                            <p className="text-xs text-frost-muted">
+                              {isPrimaryStorageStep
+                                ? "SSD makes your PC boot in seconds. Hard Disk gives more space for less."
+                                : "Pick Extra SSD or Hard Disk, or click Skip in the bottom bar."}
+                            </p>
+                          </div>
+                          {isSecondaryStorageStep ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => goToStep(stepIndex + 1)}
+                              className="min-h-9 rounded-full border-white/25 bg-obsidian text-xs text-frost hover:bg-white/12"
+                            >
+                              Skip Secondary Storage →
+                            </Button>
+                          ) : null}
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          {STORAGE_TYPE_OPTIONS.map((opt) => {
+                            const currentType = isPrimaryStorageStep
+                              ? primaryStorageType
+                              : secondaryStorageType;
+                            const active = currentType === opt.type;
+                            return (
+                              <button
+                                key={opt.type}
+                                type="button"
+                                onClick={() => {
+                                  if (isPrimaryStorageStep) {
+                                    setPrimaryStorageType(opt.type);
+                                  } else {
+                                    setSecondaryStorageType(opt.type);
+                                  }
+                                  setSelectedBrandKey(null);
+                                  setStepPage(1);
+                                  setShowAllModels(false);
+                                }}
+                                aria-pressed={active}
+                                className={cn(
+                                  "flex flex-col justify-between gap-1.5 rounded-2xl border p-3.5 text-left transition-all",
+                                  active
+                                    ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d]"
+                                    : "border-white/15 bg-obsidian text-frost hover:border-ember-bright/60",
+                                )}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="inline-flex items-center gap-2 font-display text-base font-semibold text-frost">
+                                    <HardDrive
+                                      className="h-4 w-4 text-ember-bright"
+                                      aria-hidden="true"
+                                    />
+                                    {opt.title}
+                                  </span>
+                                  {opt.badge ? (
+                                    <span className="rounded-full bg-ember px-2 py-0.5 text-[10px] font-semibold text-white">
+                                      {opt.badge}
+                                    </span>
+                                  ) : null}
+                                </div>
+                                <p className="text-xs leading-snug text-frost-muted">{opt.hint}</p>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Q2: Storage Capacity (256 GB / 512 GB / 1 TB / 2 TB) */}
+                      {isPrimaryStorageStep || secondaryStorageType ? (
+                        <div className="space-y-2 border-t border-white/10 pt-3">
+                          <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-frost">
+                            2. Choose Storage Capacity
+                          </h4>
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+                            {STORAGE_SIZE_OPTIONS.filter(
+                              (opt) => !opt.secondaryOnly || isSecondaryStorageStep,
+                            ).map((opt) => {
+                              const activeTier = isPrimaryStorageStep
+                                ? primaryStorageTier
+                                : secondaryStorageTier;
+                              const active = activeTier === opt.tier;
+                              return (
+                                <button
+                                  key={opt.tier}
+                                  type="button"
+                                  onClick={() => {
+                                    if (isPrimaryStorageStep) {
+                                      setPrimaryStorageTier(opt.tier);
+                                    } else {
+                                      setSecondaryStorageTier(opt.tier);
+                                    }
+                                    setSelectedBrandKey(null);
+                                    setStepPage(1);
+                                    setShowAllModels(false);
+                                  }}
+                                  aria-pressed={active}
+                                  className={cn(
+                                    "flex flex-col justify-between gap-1 rounded-2xl border p-3 text-left transition-all",
+                                    active
+                                      ? "border-ember-bright bg-obsidian-surface shadow-[0_0_0_1px_#ff6a3d]"
+                                      : "border-white/15 bg-obsidian text-frost hover:border-ember-bright/60",
+                                  )}
+                                >
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="font-display text-base font-bold text-frost">
+                                      {opt.label}
+                                    </span>
+                                    {opt.badge ? (
+                                      <span className="rounded-full bg-ember px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                                        {opt.badge}
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                  <p className="text-[11px] leading-snug text-frost-muted">
+                                    {opt.hint}
+                                  </p>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+
                   {/* Peripheral Category Switcher Tabs */}
                   {currentStep.kind === "peripherals" ? (
                     <div className="flex flex-wrap gap-1.5 border-b border-white/10 pb-4">
@@ -1378,7 +1766,7 @@ export function BuildNowWizard({
                         />
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-emerald-300">
-                            Selected for {activeStepSelectedItems[0]!.component.category.name}
+                            Picked for {currentStep.shortLabel}
                           </p>
                           <p className="truncate font-display text-sm font-semibold text-frost">
                             {activeStepSelectedItems[0]!.component.brand}{" "}
@@ -1392,330 +1780,417 @@ export function BuildNowWizard({
                         onClick={validateStepAndAdvance}
                         className="bmr-cta-glow min-h-10 shrink-0 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
                       >
-                        <span>Continue to {nextStepShortLabel ?? "Summary"}</span>
+                        <span>Next: {nextStepShortLabel ?? "Summary"}</span>
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Button>
                     </div>
                   ) : null}
 
-                  {/* 1. SQUARE BRAND LOGO CARDS */}
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-ember-soft">
-                          {currentStep.requireBrandFirst
-                            ? "1. Choose Processor Brand"
-                            : "1. Filter by Brand Logo (Optional)"}
-                        </h3>
-                        <p className="text-xs text-frost-muted">
-                          {selectedBrandKey
-                            ? `Showing ${getBrandVisualProfile(selectedBrandKey).displayName} models. Tap again to compare all brands.`
-                            : "Tap any brand square to filter compatible choices instantly."}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {selectedBrandKey ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedBrandKey(null);
-                              setStepPage(1);
-                            }}
-                            className="min-h-9 rounded-full border-white/20 bg-white/[0.06] text-xs text-frost hover:bg-white/15"
-                          >
-                            All Brands ({brandList.length})
-                          </Button>
-                        ) : null}
-                        {brandList.length > 8 && !currentStep.requireBrandFirst ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setShowAllBrands((v) => !v)}
-                            className="min-h-9 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/12"
-                          >
-                            {showAllBrands
-                              ? "Fewer Brands"
-                              : `Show All Brands (${brandList.length})`}
-                          </Button>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    {stepLoading && brandList.length === 0 ? (
-                      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
-                        {Array.from({ length: 6 }).map((_, idx) => (
-                          <div
-                            key={idx}
-                            className="aspect-square animate-pulse rounded-2xl border border-white/10 bg-obsidian-panel"
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
-                        {brandList
-                          .slice(0, currentStep.requireBrandFirst || showAllBrands ? 24 : 8)
-                          .map((br) => (
-                            <BrandSquareCard
-                              key={br.brandKey}
-                              brand={br.brandLabel}
-                              totalCount={br.totalCount}
-                              compatibleCount={br.compatibleCount}
-                              stockedCount={br.stockedCount}
-                              selected={selectedBrandKey === br.brandKey}
-                              onClick={() => {
-                                setSelectedBrandKey((prev) =>
-                                  prev === br.brandKey ? null : br.brandKey,
-                                );
-                                setStepPage(1);
-                              }}
-                            />
-                          ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <span className="nk-rule" aria-hidden="true" />
-
-                  {/* 2. SIMPLE VIEW BY DEFAULT (BEST 3 PICKS) + ON-DEMAND FULL CATALOG */}
-                  {showBrandGateOnStep ? (
+                  {/* Gate & Beginner Helper States for RAM / Storage */}
+                  {showRamSizeGate ? (
                     <div className="rounded-2xl border border-dashed border-ember/50 bg-obsidian-panel/70 p-6 text-center">
-                      <Cpu className="mx-auto h-8 w-8 text-ember-bright" aria-hidden="true" />
+                      <Layers className="mx-auto h-7 w-7 text-ember-bright" aria-hidden="true" />
                       <h3 className="mt-2 font-display text-base font-semibold text-frost">
-                        Select AMD or Intel Above to Unlock Processors
+                        Select 4 GB, 8 GB, 16 GB or 32 GB Above
                       </h3>
                       <p className="mx-auto mt-1 max-w-md text-xs text-frost-muted">
-                        Click one of the processor brand square tiles above to view only that
-                        brand&apos;s CPUs along with our Top 3 recommendations for{" "}
-                        <span className="font-semibold text-ember-soft">
-                          {purpose ? PC_BUILD_PURPOSE_LABELS[purpose] : "your build"}
-                        </span>
-                        .
+                        Once you pick your memory size, we&apos;ll show matching RAM brands and our
+                        Best 3 compatible choices.
                       </p>
                     </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {stepError ? (
-                        <p
-                          role="alert"
-                          className="rounded-xl border border-red-500/40 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-200"
+                  ) : currentStep.kind === "storage" && !activeCategorySlug ? (
+                    <div className="rounded-2xl border border-dashed border-ember/50 bg-obsidian-panel/70 p-6 text-center">
+                      <HardDrive className="mx-auto h-7 w-7 text-ember-bright" aria-hidden="true" />
+                      <h3 className="mt-2 font-display text-base font-semibold text-frost">
+                        {isSecondaryStorageStep && !secondaryStorageType
+                          ? "Pick Extra SSD, Hard Disk (HDD), or Skip"
+                          : "Choose Storage Size (256 GB, 512 GB, 1 TB or 2 TB) Above"}
+                      </h3>
+                      <p className="mx-auto mt-1 max-w-md text-xs text-frost-muted">
+                        Pick your drive type and capacity above to see matching brands and our Best
+                        3 picks.
+                      </p>
+                    </div>
+                  ) : activeHddSmallTierConflict ? (
+                    <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-5 text-center space-y-3">
+                      <p className="font-display text-sm font-semibold text-frost">
+                        Hard Disks (HDD) start at 1 TB capacity
+                      </p>
+                      <p className="mx-auto max-w-md text-xs text-frost-muted">
+                        256 GB and 512 GB drives are solid-state (SSD). Switch to SSD for faster{" "}
+                        {activeCapacityTier}, or pick 1 TB for a Hard Disk.
+                      </p>
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => {
+                            if (isPrimaryStorageStep) setPrimaryStorageType("ssd");
+                            else setSecondaryStorageType("ssd");
+                          }}
+                          className="min-h-10 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
                         >
-                          {stepError}
-                        </p>
-                      ) : null}
-
-                      {/* Clean Switch: Best 3 Recommended vs Browse All Models + Search */}
-                      <div className="flex flex-col gap-3 rounded-2xl border border-white/12 bg-obsidian-panel/80 p-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="inline-flex flex-wrap gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowAllModels(false);
-                              setStepSearch("");
-                            }}
-                            className={cn(
-                              "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors",
-                              !showAllModels && !stepSearch.trim()
-                                ? "border-ember-bright bg-ember text-white"
-                                : "border-white/15 bg-obsidian text-frost-muted hover:text-frost",
-                            )}
-                          >
-                            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Best 3 Picks</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setShowAllModels(true)}
-                            className={cn(
-                              "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors",
-                              showAllModels || stepSearch.trim().length > 0
-                                ? "border-ember-bright bg-ember text-white"
-                                : "border-white/15 bg-obsidian text-frost-muted hover:text-frost",
-                            )}
-                          >
-                            <Grid3X3 className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>
-                              All Models ({stepData?.pagination.total ?? listItems.length})
-                            </span>
-                          </button>
-                        </div>
-
-                        <div className="relative min-w-0 flex-1 sm:max-w-xs">
-                          <Search
-                            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-frost-subtle"
-                            aria-hidden="true"
-                          />
-                          <input
-                            type="search"
-                            value={stepSearch}
-                            onChange={(e) => {
-                              setStepSearch(e.target.value);
-                              setStepPage(1);
-                              if (e.target.value.trim()) setShowAllModels(true);
-                            }}
-                            placeholder="Quick search model or spec..."
-                            aria-label="Quick search hardware model or specification"
-                            className="min-h-10 w-full rounded-full border border-white/15 bg-obsidian pl-8 pr-3 text-xs text-frost placeholder:text-frost-subtle focus:border-ember-bright focus:outline-none"
-                          />
-                        </div>
+                          Switch to {activeCapacityTier} SSD (Fast)
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            if (isPrimaryStorageStep) setPrimaryStorageTier("1TB");
+                            else setSecondaryStorageTier("1TB");
+                          }}
+                          className="min-h-10 rounded-full border-white/25 bg-obsidian px-4 text-xs text-frost hover:bg-white/12"
+                        >
+                          Use 1 TB Hard Disk
+                        </Button>
                       </div>
-
-                      {!showAllModels && !stepSearch.trim() ? (
-                        <>
-                          {/* BEST 3 SIMPLE VIEW */}
-                          {topRecs.length > 0 ? (
-                            <div className="space-y-3">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h3 className="font-display text-base font-semibold text-frost">
-                                  2. Best 3{" "}
-                                  {selectedBrandKey
-                                    ? `${getBrandVisualProfile(selectedBrandKey).displayName} `
-                                    : ""}
-                                  Choices for{" "}
-                                  {purpose ? PC_BUILD_PURPOSE_LABELS[purpose] : "Your Rig"}
-                                </h3>
-                                <span className="text-xs text-frost-muted">
-                                  Click &quot;Select &amp; Next&quot; to jump straight ahead
-                                </span>
-                              </div>
-
-                              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                                {topRecs.map((entry, idx) =>
-                                  renderCandidateCard(entry, {
-                                    label:
-                                      idx === 0
-                                        ? "#1 Best Choice"
-                                        : idx === 1
-                                          ? "#2 Strong Match"
-                                          : "#3 Top Alternative",
-                                    highlight: idx === 0,
-                                  }),
-                                )}
-                              </div>
-                            </div>
-                          ) : null}
-
-                          {/* Single Clean Trigger for Full Catalogue */}
-                          {stepData && stepData.pagination.total > topRecs.length ? (
-                            <div className="flex flex-col gap-2 rounded-2xl border border-white/12 bg-obsidian-panel/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-                              <div>
-                                <p className="text-sm font-semibold text-frost">
-                                  Want to explore every option?
-                                </p>
-                                <p className="text-xs text-frost-muted">
-                                  View all {stepData.pagination.total} compatible models with full
-                                  specifications and non-strict override toggle.
-                                </p>
-                              </div>
+                    </div>
+                  ) : activeCategorySlug ? (
+                    <>
+                      {/* 1. SQUARE BRAND LOGO CARDS */}
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-ember-soft">
+                              {currentStep.requireBrandFirst
+                                ? "1. Choose Processor Brand"
+                                : currentStep.kind === "storage"
+                                  ? "3. Filter by Brand Logo"
+                                  : "Filter by Brand Logo (Optional)"}
+                            </h3>
+                            <p className="text-xs text-frost-muted">
+                              {selectedBrandKey
+                                ? `Showing ${getBrandVisualProfile(selectedBrandKey).displayName}. Tap again to view all brands.`
+                                : "Tap a logo to narrow choices, or pick from Best 3 below."}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {selectedBrandKey ? (
                               <Button
                                 type="button"
+                                size="sm"
                                 variant="outline"
-                                onClick={() => setShowAllModels(true)}
-                                className="min-h-11 shrink-0 rounded-full border-white/25 bg-obsidian-surface px-5 text-xs font-semibold text-frost hover:bg-white/12"
+                                onClick={() => {
+                                  setSelectedBrandKey(null);
+                                  setStepPage(1);
+                                }}
+                                className="min-h-9 rounded-full border-white/20 bg-white/[0.06] text-xs text-frost hover:bg-white/15"
                               >
-                                <Grid3X3 className="h-4 w-4 text-ember-bright" aria-hidden="true" />
-                                <span>Browse All {stepData.pagination.total} Models</span>
+                                All Brands ({brandList.length})
                               </Button>
-                            </div>
-                          ) : null}
-                        </>
-                      ) : (
-                        /* ALL MATCHING MODELS VIEW */
-                        <div className="space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-frost-muted">
-                              All{" "}
-                              {selectedBrandKey
-                                ? `${getBrandVisualProfile(selectedBrandKey).displayName} `
-                                : ""}
-                              Models ({stepData?.pagination.total ?? listItems.length})
-                            </h3>
+                            ) : null}
+                            {brandList.length > 8 && !currentStep.requireBrandFirst ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setShowAllBrands((v) => !v)}
+                                className="min-h-9 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/12"
+                              >
+                                {showAllBrands
+                                  ? "Fewer Brands"
+                                  : `Show All Brands (${brandList.length})`}
+                              </Button>
+                            ) : null}
+                          </div>
+                        </div>
 
-                            <div className="flex flex-wrap items-center gap-2">
+                        {stepLoading && brandList.length === 0 ? (
+                          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+                            {Array.from({ length: 6 }).map((_, idx) => (
+                              <div
+                                key={idx}
+                                className="aspect-square animate-pulse rounded-2xl border border-white/10 bg-obsidian-panel"
+                              />
+                            ))}
+                          </div>
+                        ) : brandList.length === 0 ? (
+                          <div className="rounded-2xl border border-white/12 bg-obsidian-panel/70 p-4 text-xs text-frost-muted">
+                            {currentStep.categorySlug === "ram" && selectedRamTier === "4GB" ? (
+                              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                <span>
+                                  4 GB kits use DDR4, while your selected motherboard/CPU requires
+                                  DDR5 (8 GB+).
+                                </span>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() => setSelectedRamTier("16GB")}
+                                  className="min-h-9 shrink-0 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
+                                >
+                                  Switch to 16 GB (Recommended)
+                                </Button>
+                              </div>
+                            ) : (
+                              "No matching compatible brands found for this exact filter."
+                            )}
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
+                            {brandList
+                              .slice(0, currentStep.requireBrandFirst || showAllBrands ? 24 : 8)
+                              .map((br) => (
+                                <BrandSquareCard
+                                  key={br.brandKey}
+                                  brand={br.brandLabel}
+                                  totalCount={br.totalCount}
+                                  compatibleCount={br.compatibleCount}
+                                  stockedCount={br.stockedCount}
+                                  selected={selectedBrandKey === br.brandKey}
+                                  onClick={() => {
+                                    setSelectedBrandKey((prev) =>
+                                      prev === br.brandKey ? null : br.brandKey,
+                                    );
+                                    setStepPage(1);
+                                  }}
+                                />
+                              ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <span className="nk-rule" aria-hidden="true" />
+
+                      {/* 2. SIMPLE VIEW BY DEFAULT (BEST 3 PICKS) + ON-DEMAND FULL CATALOG */}
+                      {showBrandGateOnStep ? (
+                        <div className="rounded-2xl border border-dashed border-ember/50 bg-obsidian-panel/70 p-6 text-center">
+                          <Cpu className="mx-auto h-8 w-8 text-ember-bright" aria-hidden="true" />
+                          <h3 className="mt-2 font-display text-base font-semibold text-frost">
+                            Select AMD or Intel Above to See Processors
+                          </h3>
+                          <p className="mx-auto mt-1 max-w-md text-xs text-frost-muted">
+                            Tap Intel or AMD above to see your Best 3 CPUs.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          {stepError ? (
+                            <p
+                              role="alert"
+                              className="rounded-xl border border-red-500/40 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-200"
+                            >
+                              {stepError}
+                            </p>
+                          ) : null}
+
+                          {/* Clean Switch: Best 3 Recommended vs Browse All Models + Search */}
+                          <div className="flex flex-col gap-3 rounded-2xl border border-white/12 bg-obsidian-panel/80 p-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="inline-flex flex-wrap gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => {
-                                  setCompatibleOnly((v) => !v);
-                                  setStepPage(1);
+                                  setShowAllModels(false);
+                                  setStepSearch("");
                                 }}
-                                aria-pressed={compatibleOnly}
                                 className={cn(
-                                  "min-h-10 rounded-full border px-3 text-xs font-medium transition-colors",
-                                  compatibleOnly
-                                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                                    : "border-white/15 bg-obsidian-panel text-frost-muted",
+                                  "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors",
+                                  !showAllModels && !stepSearch.trim()
+                                    ? "border-ember-bright bg-ember text-white"
+                                    : "border-white/15 bg-obsidian text-frost-muted hover:text-frost",
                                 )}
                               >
-                                {compatibleOnly ? "Compatible Only ✓" : "Showing All Parts"}
+                                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Best 3 Picks</span>
                               </button>
+
+                              <button
+                                type="button"
+                                onClick={() => setShowAllModels(true)}
+                                className={cn(
+                                  "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors",
+                                  showAllModels || stepSearch.trim().length > 0
+                                    ? "border-ember-bright bg-ember text-white"
+                                    : "border-white/15 bg-obsidian text-frost-muted hover:text-frost",
+                                )}
+                              >
+                                <Grid3X3 className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>
+                                  All Models ({stepData?.pagination.total ?? listItems.length})
+                                </span>
+                              </button>
+                            </div>
+
+                            <div className="relative min-w-0 flex-1 sm:max-w-xs">
+                              <Search
+                                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-frost-subtle"
+                                aria-hidden="true"
+                              />
+                              <input
+                                type="search"
+                                value={stepSearch}
+                                onChange={(e) => {
+                                  setStepSearch(e.target.value);
+                                  setStepPage(1);
+                                  if (e.target.value.trim()) setShowAllModels(true);
+                                }}
+                                placeholder="Search model name..."
+                                aria-label="Search hardware model or specification"
+                                className="min-h-10 w-full rounded-full border border-white/15 bg-obsidian pl-8 pr-3 text-xs text-frost placeholder:text-frost-subtle focus:border-ember-bright focus:outline-none"
+                              />
                             </div>
                           </div>
 
-                          {stepLoading ? (
-                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                              {Array.from({ length: 4 }).map((_, idx) => (
-                                <div
-                                  key={idx}
-                                  className="h-44 animate-pulse rounded-2xl border border-white/10 bg-obsidian-panel"
-                                />
-                              ))}
-                            </div>
-                          ) : listItems.length === 0 ? (
-                            <div className="rounded-2xl border border-white/12 bg-obsidian-panel/70 p-6 text-center">
-                              <p className="text-sm font-medium text-frost">
-                                No models matched your current filter in this category.
-                              </p>
-                              <p className="mt-1 text-xs text-frost-muted">
-                                Try clearing your search/brand filter or toggling &quot;Showing All
-                                Parts&quot; to inspect non-matching sockets/clearances.
-                              </p>
-                            </div>
+                          {!showAllModels && !stepSearch.trim() ? (
+                            <>
+                              {/* BEST 3 SIMPLE VIEW */}
+                              {topRecs.length > 0 ? (
+                                <div className="space-y-3">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 className="font-display text-base font-semibold text-frost">
+                                      Best 3{" "}
+                                      {selectedBrandKey
+                                        ? `${getBrandVisualProfile(selectedBrandKey).displayName} `
+                                        : ""}
+                                      Picks
+                                      {activeCapacityTier ? ` · ${activeCapacityTier}` : ""}
+                                    </h3>
+                                    <span className="text-xs text-frost-muted">
+                                      Tap &quot;Select &amp; Next&quot; to move fast
+                                    </span>
+                                  </div>
+
+                                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                    {topRecs.map((entry, idx) =>
+                                      renderCandidateCard(entry, {
+                                        label:
+                                          idx === 0
+                                            ? "#1 Best Pick"
+                                            : idx === 1
+                                              ? "#2 Great Fit"
+                                              : "#3 Value Pick",
+                                        highlight: idx === 0,
+                                      }),
+                                    )}
+                                  </div>
+                                </div>
+                              ) : null}
+
+                              {/* Single Clean Trigger for Full Catalogue */}
+                              {stepData && stepData.pagination.total > topRecs.length ? (
+                                <div className="flex flex-col gap-2 rounded-2xl border border-white/12 bg-obsidian-panel/70 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                                  <p className="text-xs text-frost-muted">
+                                    Want to compare more options?{" "}
+                                    <span className="font-semibold text-frost">
+                                      {stepData.pagination.total} compatible models
+                                    </span>{" "}
+                                    available.
+                                  </p>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setShowAllModels(true)}
+                                    className="min-h-10 shrink-0 rounded-full border-white/25 bg-obsidian-surface px-4 text-xs font-semibold text-frost hover:bg-white/12"
+                                  >
+                                    <Grid3X3
+                                      className="h-3.5 w-3.5 text-ember-bright"
+                                      aria-hidden="true"
+                                    />
+                                    <span>Browse All {stepData.pagination.total}</span>
+                                  </Button>
+                                </div>
+                              ) : null}
+                            </>
                           ) : (
-                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                              {listItems.map((entry) => renderCandidateCard(entry))}
+                            /* ALL MATCHING MODELS VIEW */
+                            <div className="space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-frost-muted">
+                                  All{" "}
+                                  {selectedBrandKey
+                                    ? `${getBrandVisualProfile(selectedBrandKey).displayName} `
+                                    : ""}
+                                  Models ({stepData?.pagination.total ?? listItems.length})
+                                </h3>
+
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setCompatibleOnly((v) => !v);
+                                      setStepPage(1);
+                                    }}
+                                    aria-pressed={compatibleOnly}
+                                    className={cn(
+                                      "min-h-10 rounded-full border px-3 text-xs font-medium transition-colors",
+                                      compatibleOnly
+                                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                                        : "border-white/15 bg-obsidian-panel text-frost-muted",
+                                    )}
+                                  >
+                                    {compatibleOnly ? "Fits Your Build ✓" : "Showing All Parts"}
+                                  </button>
+                                </div>
+                              </div>
+
+                              {stepLoading ? (
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                  {Array.from({ length: 4 }).map((_, idx) => (
+                                    <div
+                                      key={idx}
+                                      className="h-40 animate-pulse rounded-2xl border border-white/10 bg-obsidian-panel"
+                                    />
+                                  ))}
+                                </div>
+                              ) : listItems.length === 0 ? (
+                                <div className="rounded-2xl border border-white/12 bg-obsidian-panel/70 p-6 text-center space-y-2">
+                                  <p className="text-sm font-medium text-frost">
+                                    No exact compatible models found for this filter.
+                                  </p>
+                                  <p className="text-xs text-frost-muted">
+                                    Try picking a different size, clearing brand filter, or toggling
+                                    compatible-only.
+                                  </p>
+                                </div>
+                              ) : (
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                  {listItems.map((entry) => renderCandidateCard(entry))}
+                                </div>
+                              )}
+
+                              {stepData && stepData.pagination.totalPages > 1 ? (
+                                <div className="flex items-center justify-between pt-2">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={stepPage <= 1 || stepLoading}
+                                    onClick={() => {
+                                      setStepPage((p) => Math.max(1, p - 1));
+                                      scrollWizardToTop();
+                                    }}
+                                    className="min-h-10 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/10"
+                                  >
+                                    Prev Page
+                                  </Button>
+                                  <span className="font-mono text-xs text-frost-muted tabular-nums">
+                                    Page {stepData.pagination.page} of{" "}
+                                    {stepData.pagination.totalPages}
+                                  </span>
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={
+                                      stepPage >= stepData.pagination.totalPages || stepLoading
+                                    }
+                                    onClick={() => {
+                                      setStepPage((p) => p + 1);
+                                      scrollWizardToTop();
+                                    }}
+                                    className="min-h-10 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/10"
+                                  >
+                                    Next Page
+                                  </Button>
+                                </div>
+                              ) : null}
                             </div>
                           )}
-
-                          {stepData && stepData.pagination.totalPages > 1 ? (
-                            <div className="flex items-center justify-between pt-2">
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={stepPage <= 1 || stepLoading}
-                                onClick={() => {
-                                  setStepPage((p) => Math.max(1, p - 1));
-                                  scrollWizardToTop();
-                                }}
-                                className="min-h-10 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/10"
-                              >
-                                Prev Page
-                              </Button>
-                              <span className="font-mono text-xs text-frost-muted tabular-nums">
-                                Page {stepData.pagination.page} of {stepData.pagination.totalPages}
-                              </span>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={stepPage >= stepData.pagination.totalPages || stepLoading}
-                                onClick={() => {
-                                  setStepPage((p) => p + 1);
-                                  scrollWizardToTop();
-                                }}
-                                className="min-h-10 rounded-full border-white/20 bg-obsidian-panel text-xs text-frost hover:bg-white/10"
-                              >
-                                Next Page
-                              </Button>
-                            </div>
-                          ) : null}
                         </div>
                       )}
-                    </div>
-                  )}
+                    </>
+                  ) : null}
                 </div>
               ) : null}
             </div>
