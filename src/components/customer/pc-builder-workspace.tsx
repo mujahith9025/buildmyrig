@@ -267,7 +267,7 @@ export function PcBuilderWorkspace({
   }
 
   return (
-    <div className="space-y-6 pb-20 md:pb-0">
+    <div className="space-y-6 pb-28">
       <BuildNowWizard
         buildName={buildName}
         onBuildNameChange={(next) => {

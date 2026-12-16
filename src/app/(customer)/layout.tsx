@@ -1,4 +1,5 @@
 import { CustomerFooter } from "@/components/customer/customer-footer";
+import { CustomerFooterShell } from "@/components/customer/customer-footer-shell";
 import { CustomerHeader } from "@/components/customer/customer-header";
 import { CustomerMobileDock } from "@/components/customer/customer-mobile-dock";
 
@@ -12,7 +13,9 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
       >
         {children}
       </main>
-      <CustomerFooter />
+      <CustomerFooterShell>
+        <CustomerFooter />
+      </CustomerFooterShell>
       <CustomerMobileDock />
     </div>
   );

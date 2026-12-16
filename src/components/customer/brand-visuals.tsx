@@ -381,6 +381,7 @@ export function BrandSquareCard({
   stockedCount,
   selected,
   onClick,
+  className,
 }: {
   brand: string;
   totalCount: number;
@@ -388,6 +389,7 @@ export function BrandSquareCard({
   stockedCount: number;
   selected: boolean;
   onClick: () => void;
+  className?: string;
 }) {
   const profile = getBrandVisualProfile(brand);
 
@@ -401,6 +403,7 @@ export function BrandSquareCard({
         selected
           ? "border-ember-bright bg-obsidian-surface text-frost shadow-[0_0_0_1px_#ff6a3d,0_12px_28px_-12px_rgba(255,106,61,0.55)]"
           : "border-white/12 bg-obsidian-panel/90 text-frost hover:-translate-y-0.5 hover:border-ember-bright/60 hover:bg-obsidian-surface motion-reduce:hover:translate-y-0",
+        className,
       )}
     >
       <div
