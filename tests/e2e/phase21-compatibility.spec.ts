@@ -37,7 +37,7 @@ test.describe("BuildMyRig Phase 21 Compatibility Engine", () => {
     expect(text).not.toContain("target_margin");
   });
 
-  test("Interactive /builder compatibility verification renders cleanly without PSU Power Calculator across mobile & desktop with 0 Axe issues", async ({
+  test("Interactive /builder hides compatibility, smart upgrades, and summary before Processor selection across mobile & desktop with 0 Axe issues", async ({
     page,
   }) => {
     for (const vp of [
@@ -49,8 +49,11 @@ test.describe("BuildMyRig Phase 21 Compatibility Engine", () => {
       await page.goto("/builder", { waitUntil: "domcontentloaded" });
 
       await expect(
-        page.getByRole("heading", { name: /Hardware Compatibility Verification/i }),
+        page.getByRole("heading", { name: /Custom PC Builder Workspace/i }),
       ).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: /Hardware Compatibility Verification/i }),
+      ).toHaveCount(0);
       await expect(page.getByRole("heading", { name: /PSU Power Calculator/i })).toHaveCount(0);
       await expect(page.getByTestId("psu-estimated-load")).toHaveCount(0);
       await expect(page.getByTestId("psu-recommended-tier")).toHaveCount(0);

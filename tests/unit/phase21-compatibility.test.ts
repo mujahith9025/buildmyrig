@@ -339,6 +339,15 @@ describe("Phase 21 Hardware Compatibility Engine & PSU Power Calculator", () => 
       ),
     );
     expect(eccFail.incompatibleFindings.some((f) => f.ruleId === "RAM_FREQ_ECC")).toBe(true);
+
+    // 4. DDR4 RAM paired directly with DDR5-only CPU before Motherboard is chosen -> MUST flag RAM_CPU_DDR INCOMPATIBLE
+    const cpuOnly = items.find((i) => i.component.category.slug === "processor")!;
+    const cpuRamMismatch = evaluateHardwareCompatibility([
+      cpuOnly,
+      { component: ddr4Ram, quantity: 1 },
+    ]);
+    expect(cpuRamMismatch.overallOutcome).toBe("INCOMPATIBLE");
+    expect(cpuRamMismatch.incompatibleFindings.some((f) => f.ruleId === "RAM_CPU_DDR")).toBe(true);
   });
 
   it("detects GPU length overflow, missing GPU clearance, Air/AIO cooler limits, and motherboard form factor conflicts", () => {

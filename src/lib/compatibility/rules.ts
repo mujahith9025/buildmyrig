@@ -171,8 +171,63 @@ export function checkRamAndMotherboard(
   ramItems: BuilderSelectedSlotItem[],
   now: string,
 ): CompatibilityRuleFinding[] {
-  if (!mobo || ramItems.length === 0) return [];
+  if (ramItems.length === 0) return [];
   const findings: CompatibilityRuleFinding[] = [];
+
+  // Validate CPU memory generation support even before a Motherboard is chosen
+  if (cpu) {
+    const cpuSpecsRamTypes = normalizeStrList(cpu.specs?.supportedRamTypes).map((s) =>
+      s.toUpperCase(),
+    );
+    const cpuSupportedDdr =
+      cpuSpecsRamTypes.length > 0
+        ? cpuSpecsRamTypes
+        : cpu.ddrGeneration
+          ? [cpu.ddrGeneration.toUpperCase()]
+          : [];
+
+    if (cpuSupportedDdr.length > 0) {
+      for (const item of ramItems) {
+        const ram = item.component;
+        if (!ram.ddrGeneration) continue;
+        const ramDdr = ram.ddrGeneration.toUpperCase();
+        if (!cpuSupportedDdr.includes(ramDdr)) {
+          findings.push({
+            ruleId: "RAM_CPU_DDR",
+            ruleName: "CPU Memory Generation Support",
+            categoryPair: "ram <-> processor",
+            status: "INCOMPATIBLE",
+            severityClass: "HARD_FAILURE",
+            componentsInvolved: [involve(cpu), involve(ram)],
+            explanation: `${ram.brand} ${ram.modelName} is ${ramDdr}, whereas processor ${cpu.brand} ${cpu.modelName} supports ${cpuSupportedDdr.join(" / ")}.`,
+            technicalValues: {
+              cpuSupportedDdr: cpuSupportedDdr.join(" / "),
+              ramDdr,
+            },
+            missingInfo: [],
+            suggestedAction: `Select a ${cpuSupportedDdr.join(" or ")} memory kit compatible with your processor.`,
+            validatedAt: now,
+          });
+        } else if (!mobo) {
+          findings.push({
+            ruleId: "RAM_CPU_DDR",
+            ruleName: "CPU Memory Generation Support",
+            categoryPair: "ram <-> processor",
+            status: "COMPATIBLE",
+            severityClass: "ADVISORY",
+            componentsInvolved: [involve(cpu), involve(ram)],
+            explanation: `Processor ${cpu.brand} ${cpu.modelName} supports ${ramDdr} memory.`,
+            technicalValues: { cpuSupportedDdr: cpuSupportedDdr.join(" / "), ramDdr },
+            missingInfo: [],
+            suggestedAction: null,
+            validatedAt: now,
+          });
+        }
+      }
+    }
+  }
+
+  if (!mobo) return findings;
   const moboDdr = mobo.ddrGeneration;
   const maxSlots = typeof mobo.specs?.ramSlots === "number" ? mobo.specs.ramSlots : null;
   const maxRamGb = typeof mobo.specs?.maxRamGb === "number" ? mobo.specs.maxRamGb : null;

@@ -120,6 +120,7 @@ export function CompatibilityReportPanel({
   const legacyErrors = savedReport?.errors ?? [];
   const legacyWarnings = savedReport?.warnings ?? [];
 
+  const hasFindings = findings.length > 0 || legacyErrors.length > 0 || legacyWarnings.length > 0;
   const overallOutcome: RuleOutcome =
     evaluation?.overallOutcome ??
     savedReport?.overallOutcome ??
@@ -129,7 +130,9 @@ export function CompatibilityReportPanel({
         ? "NEEDS_REVIEW"
         : "COMPATIBLE");
 
-  const overallMeta = outcomeBadgeMeta(overallOutcome);
+  const overallMeta = hasFindings
+    ? outcomeBadgeMeta(overallOutcome)
+    : { variant: "neutral" as const, label: "Awaiting Parts", icon: Cpu };
   const OverallIcon = overallMeta.icon;
 
   return (
@@ -164,10 +167,11 @@ export function CompatibilityReportPanel({
           {findings.length === 0 && legacyErrors.length === 0 && legacyWarnings.length === 0 ? (
             <Alert variant="info">
               <Cpu className="h-4 w-4" aria-hidden="true" />
-              <AlertTitle>Add Components to Begin Validation</AlertTitle>
+              <AlertTitle>Processor Selected — Pair Downstream Hardware</AlertTitle>
               <AlertDescription>
-                Select at least two hardware components (such as Processor and Motherboard) to run
-                socket, memory, physical clearance, and storage compatibility checks.
+                Select Motherboard, RAM, Storage, Graphics Card, Cooler, and Cabinet to verify
+                socket, memory, physical clearance, and storage compatibility against your
+                processor.
               </AlertDescription>
             </Alert>
           ) : null}

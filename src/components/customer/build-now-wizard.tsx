@@ -87,6 +87,10 @@ interface BuildNowWizardProps {
   onSelectComponent: (component: PublicComponentDto, replaceComponentId?: string | null) => void;
   onRemoveComponent: (componentId: string) => void;
   onShopSlugChange?: (shopSlug: string) => void;
+  onStepChange?: (info: {
+    stepIndex: number;
+    stepKind: "contact" | "purpose" | "category" | "storage" | "peripherals" | "summary";
+  }) => void;
   onSaveBuild?: (shopSlugOverride?: string) => Promise<void>;
   saving?: boolean;
 }
@@ -412,6 +416,7 @@ export function BuildNowWizard({
   onSelectComponent,
   onRemoveComponent,
   onShopSlugChange,
+  onStepChange,
   onSaveBuild,
   saving = false,
 }: BuildNowWizardProps) {
@@ -464,6 +469,13 @@ export function BuildNowWizard({
   const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
 
   const currentStep = WIZARD_STEPS[stepIndex]!;
+  const hasProcessorSelected = items.some((i) => i.component.category.slug === "processor");
+  const hasBlockingConflict = evaluation.errors.length > 0;
+  const processorStepIndex = WIZARD_STEPS.findIndex((s) => s.id === "processor");
+
+  useEffect(() => {
+    onStepChange?.({ stepIndex, stepKind: currentStep.kind });
+  }, [currentStep.kind, onStepChange, stepIndex]);
   const isPrimaryStorageStep =
     currentStep.kind === "storage" && currentStep.storageSlot === "primary";
   const isSecondaryStorageStep =
@@ -675,7 +687,17 @@ export function BuildNowWizard({
     goToStep(stepIndex + 1);
   }
 
-  function handleSelectComponentForStep(comp: PublicComponentDto, advanceAfter: boolean) {
+  function handleSelectComponentForStep(
+    comp: PublicComponentDto,
+    advanceAfter: boolean,
+    compatibilityOutcome?: "COMPATIBLE" | "NEEDS_REVIEW" | "INCOMPATIBLE",
+  ) {
+    if (compatibilityOutcome === "INCOMPATIBLE") {
+      toast.error(
+        `${comp.brand} ${comp.modelName} is incompatible with your current configuration.`,
+      );
+      return;
+    }
     const profile = getBrandVisualProfile(comp.brand);
     if (isPrimaryStorageStep) {
       const replaceTarget =
@@ -786,6 +808,10 @@ export function BuildNowWizard({
   async function buildPdfFile(): Promise<File | null> {
     if (items.length === 0) {
       toast.error("Add at least one component before exporting your PDF report.");
+      return null;
+    }
+    if (hasBlockingConflict) {
+      toast.error("Resolve the hardware compatibility conflict before exporting your PDF report.");
       return null;
     }
     if (approvedShops.length > 0 && !activeShopOption) {
@@ -976,7 +1002,7 @@ export function BuildNowWizard({
               {entry.compatibilityOutcome === "COMPATIBLE"
                 ? "Fits Build"
                 : entry.compatibilityOutcome === "INCOMPATIBLE"
-                  ? "Mismatch"
+                  ? "Incompatible"
                   : "Check Fit"}
             </Badge>
           </div>
@@ -1009,7 +1035,7 @@ export function BuildNowWizard({
           </div>
 
           {entry.compatibilityOutcome === "INCOMPATIBLE" ? (
-            <p className="line-clamp-2 text-[11px] leading-snug text-red-300">
+            <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[11px] leading-snug text-red-200">
               {entry.compatibilityNote}
             </p>
           ) : null}
@@ -1049,11 +1075,24 @@ export function BuildNowWizard({
                   </Button>
                 ) : null}
               </>
+            ) : entry.compatibilityOutcome === "INCOMPATIBLE" ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled
+                className="min-h-10 rounded-full border-red-500/40 bg-red-500/10 px-3 text-xs font-medium text-red-300 opacity-90"
+              >
+                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Incompatible</span>
+              </Button>
             ) : currentStep.kind === "peripherals" ? (
               <Button
                 type="button"
                 size="sm"
-                onClick={() => handleSelectComponentForStep(comp, false)}
+                onClick={() =>
+                  handleSelectComponentForStep(comp, false, entry.compatibilityOutcome)
+                }
                 className="bmr-cta-glow min-h-10 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover"
               >
                 <span>Add Part</span>
@@ -1065,7 +1104,9 @@ export function BuildNowWizard({
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => handleSelectComponentForStep(comp, false)}
+                  onClick={() =>
+                    handleSelectComponentForStep(comp, false, entry.compatibilityOutcome)
+                  }
                   className="min-h-10 rounded-full border-white/25 bg-obsidian-panel px-3 text-xs font-medium text-frost hover:bg-white/12"
                 >
                   <span>Pick</span>
@@ -1073,7 +1114,9 @@ export function BuildNowWizard({
                 <Button
                   type="button"
                   size="sm"
-                  onClick={() => handleSelectComponentForStep(comp, true)}
+                  onClick={() =>
+                    handleSelectComponentForStep(comp, true, entry.compatibilityOutcome)
+                  }
                   className="bmr-cta-glow min-h-10 rounded-full bg-ember px-3.5 text-xs font-semibold text-white hover:bg-ember-hover"
                 >
                   <span>Select &amp; Next</span>
@@ -1342,18 +1385,22 @@ export function BuildNowWizard({
                   </div>
                   <Badge
                     variant={
-                      evaluation.overallOutcome === "COMPATIBLE"
-                        ? "success"
-                        : evaluation.overallOutcome === "INCOMPATIBLE"
-                          ? "error"
-                          : "warning"
+                      !hasProcessorSelected && evaluation.findings.length === 0
+                        ? "neutral"
+                        : evaluation.overallOutcome === "COMPATIBLE"
+                          ? "success"
+                          : evaluation.overallOutcome === "INCOMPATIBLE"
+                            ? "error"
+                            : "warning"
                     }
                   >
-                    {evaluation.overallOutcome === "COMPATIBLE"
-                      ? "Compatible"
-                      : evaluation.overallOutcome === "INCOMPATIBLE"
-                        ? "Conflict"
-                        : "Needs Review"}
+                    {!hasProcessorSelected && evaluation.findings.length === 0
+                      ? "Pick CPU"
+                      : evaluation.overallOutcome === "COMPATIBLE"
+                        ? "Compatible"
+                        : evaluation.overallOutcome === "INCOMPATIBLE"
+                          ? "Conflict"
+                          : "Needs Review"}
                   </Badge>
                 </div>
 
@@ -1518,6 +1565,46 @@ export function BuildNowWizard({
               currentStep.kind === "storage" ||
               currentStep.kind === "peripherals" ? (
                 <div className="space-y-5">
+                  {currentStep.categorySlug !== "processor" && !hasProcessorSelected ? (
+                    <div className="flex flex-col gap-2.5 rounded-2xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs text-amber-100 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="space-y-0.5">
+                        <p className="font-semibold text-amber-200">Processor Not Selected Yet</p>
+                        <p className="text-amber-100/90">
+                          Pick your Intel or AMD Processor first so Motherboard, RAM, Cooler, GPU,
+                          Storage, and Cabinet compatibility verifies against your CPU.
+                        </p>
+                      </div>
+                      {processorStepIndex >= 0 ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => goToStep(processorStepIndex)}
+                          className="min-h-10 shrink-0 rounded-full border-amber-400/50 bg-obsidian text-xs font-semibold text-amber-200 hover:bg-amber-500/20"
+                        >
+                          Select Processor
+                        </Button>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  {hasBlockingConflict ? (
+                    <div
+                      role="alert"
+                      className="space-y-1.5 rounded-2xl border border-red-500/45 bg-red-500/15 p-3.5 text-xs text-red-100"
+                    >
+                      <p className="flex items-center gap-1.5 font-semibold text-red-200">
+                        <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Incompatible Component Detected</span>
+                      </p>
+                      <ul className="list-disc space-y-0.5 pl-5 text-red-100/90">
+                        {evaluation.errors.map((err) => (
+                          <li key={err}>{err}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
                   {/* RAM SIZE SUB-QUESTION (4 GB / 8 GB / 16 GB / 32 GB) */}
                   {currentStep.categorySlug === "ram" ? (
                     <div className="space-y-3 rounded-2xl border border-white/12 bg-obsidian-panel/75 p-4">
@@ -2382,11 +2469,29 @@ export function BuildNowWizard({
 
                 {/* Action Buttons */}
                 <div className="space-y-2.5 pt-1">
+                  {hasBlockingConflict ? (
+                    <div
+                      role="alert"
+                      className="space-y-1.5 rounded-xl border border-red-500/45 bg-red-500/15 p-3 text-xs text-red-100"
+                    >
+                      <p className="flex items-center gap-1.5 font-semibold text-red-200">
+                        <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Resolve Compatibility Conflict First</span>
+                      </p>
+                      <ul className="list-disc space-y-0.5 pl-5">
+                        {evaluation.errors.map((err) => (
+                          <li key={err}>{err}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
                   <Button
                     type="button"
                     disabled={
                       pdfGenerating ||
                       items.length === 0 ||
+                      hasBlockingConflict ||
                       (approvedShops.length > 0 && !activeShopOption)
                     }
                     onClick={handleDownloadPdf}
@@ -2407,6 +2512,7 @@ export function BuildNowWizard({
                     disabled={
                       pdfGenerating ||
                       items.length === 0 ||
+                      hasBlockingConflict ||
                       (approvedShops.length > 0 && !activeShopOption)
                     }
                     onClick={handleNativeSharePdf}

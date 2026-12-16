@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   evaluateBuilderConfiguration,
   type BuilderSelectedSlotItem,
@@ -103,6 +103,19 @@ export function PcBuilderWorkspace({
   const [wizardShopSlug, setWizardShopSlug] = useState<string>(
     initialWorkspace.selectedShop?.slug ?? "",
   );
+  const [wizardStepKind, setWizardStepKind] = useState<
+    "contact" | "purpose" | "category" | "storage" | "peripherals" | "summary"
+  >("contact");
+
+  const handleStepChange = useCallback(
+    (info: {
+      stepIndex: number;
+      stepKind: "contact" | "purpose" | "category" | "storage" | "peripherals" | "summary";
+    }) => {
+      setWizardStepKind(info.stepKind);
+    },
+    [],
+  );
 
   const [saving, setSaving] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -110,6 +123,10 @@ export function PcBuilderWorkspace({
 
   const selectedShop = initialWorkspace.selectedShop;
   const activeShopSlug = wizardShopSlug || selectedShop?.slug || "";
+  const hasProcessorSelected = items.some((i) => i.component.category.slug === "processor");
+  const isFinalWizardStep = wizardStepKind === "summary";
+  const showCompatibilitySection = hasProcessorSelected;
+  const showFinalStepInsights = isFinalWizardStep;
   const evaluation = useMemo(() => evaluateBuilderConfiguration(items, purpose), [items, purpose]);
   const compatBanner = renderCompatibilityBanner(evaluation.visualState);
   const CompatIcon = compatBanner.icon;
@@ -274,18 +291,25 @@ export function PcBuilderWorkspace({
         onSelectComponent={(comp, replaceId) => applyRecommendedComponent(comp, replaceId)}
         onRemoveComponent={handleRemoveComponent}
         onShopSlugChange={(slug) => setWizardShopSlug(slug)}
+        onStepChange={handleStepChange}
         onSaveBuild={handleSaveBuildToAccount}
         saving={saving}
       />
 
-      <div className="space-y-1 border-t border-border pt-6">
-        <h2 className="font-display text-base font-bold text-foreground sm:text-lg">
-          Build Diagnostics, Compatibility &amp; 3D Tools
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          Synced live with your Guided Build Now progress above.
-        </p>
-      </div>
+      {showCompatibilitySection || showFinalStepInsights ? (
+        <div className="space-y-1 border-t border-border pt-6">
+          <h2 className="font-display text-base font-bold text-foreground sm:text-lg">
+            {showFinalStepInsights
+              ? "Compatibility Verification, Smart Upgrades & Build Summary"
+              : "Processor-Anchored Hardware Compatibility Verification"}
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            {showFinalStepInsights
+              ? "Review rule-by-rule compatibility, smart upgrades, and save/3D preview actions."
+              : "Live compatibility checks update automatically from your selected Processor across Motherboard, RAM, Storage, Graphics, Cooler, and Cabinet."}
+          </p>
+        </div>
+      ) : null}
 
       {initialWorkspace.unavailableRemoved.length > 0 ? (
         <Alert variant="warning">
@@ -323,155 +347,171 @@ export function PcBuilderWorkspace({
         </Alert>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="min-w-0 space-y-4 lg:col-span-8">
-          <CompatibilityReportPanel evaluation={evaluation} />
+      {showCompatibilitySection || showFinalStepInsights ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div
+            className={
+              showFinalStepInsights
+                ? "min-w-0 space-y-4 lg:col-span-8"
+                : "min-w-0 space-y-4 lg:col-span-12"
+            }
+          >
+            {showCompatibilitySection ? <CompatibilityReportPanel evaluation={evaluation} /> : null}
 
-          <BuilderRecommendationsPanel
-            buildId={buildId}
-            purpose={purpose}
-            shopSlug={activeShopSlug || null}
-            items={items}
-            isCustomerAuthenticated={isCustomerAuthenticated}
-            onApplyComponent={applyRecommendedComponent}
-          />
-        </div>
+            {showFinalStepInsights ? (
+              <BuilderRecommendationsPanel
+                buildId={buildId}
+                purpose={purpose}
+                shopSlug={activeShopSlug || null}
+                items={items}
+                isCustomerAuthenticated={isCustomerAuthenticated}
+                onApplyComponent={applyRecommendedComponent}
+              />
+            ) : null}
+          </div>
 
-        <aside id="build-summary" className="space-y-4 lg:col-span-4">
-          <Card className="rounded-2xl border-border-strong bg-surface shadow-xs lg:sticky lg:top-22">
-            <CardHeader>
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-lg">Configuration Summary</CardTitle>
-                <Badge variant={compatBanner.variant}>
-                  <CompatIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{compatBanner.label}</span>
-                </Badge>
-              </div>
-              <CardDescription>{compatBanner.message}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-lg border border-border bg-surface-elevated p-3">
-                  <p className="text-muted-foreground">Core Slots</p>
-                  <p className="mt-1 font-mono text-base font-bold text-foreground tabular-nums">
-                    {evaluation.progress.completedCoreSteps} / {evaluation.progress.totalCoreSteps}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface-elevated p-3">
-                  <p className="text-muted-foreground">Selected Parts</p>
-                  <p className="mt-1 font-mono text-base font-bold text-primary tabular-nums">
-                    {items.length} {items.length === 1 ? "part" : "parts"}
-                  </p>
-                </div>
-              </div>
+          {showFinalStepInsights ? (
+            <aside id="build-summary" className="space-y-4 lg:col-span-4">
+              <Card className="rounded-2xl border-border-strong bg-surface shadow-xs lg:sticky lg:top-22">
+                <CardHeader>
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle className="text-lg">Configuration Summary</CardTitle>
+                    <Badge variant={compatBanner.variant}>
+                      <CompatIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{compatBanner.label}</span>
+                    </Badge>
+                  </div>
+                  <CardDescription>{compatBanner.message}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-xs">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                      <p className="text-muted-foreground">Core Slots</p>
+                      <p className="mt-1 font-mono text-base font-bold text-foreground tabular-nums">
+                        {evaluation.progress.completedCoreSteps} /{" "}
+                        {evaluation.progress.totalCoreSteps}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                      <p className="text-muted-foreground">Selected Parts</p>
+                      <p className="mt-1 font-mono text-base font-bold text-primary tabular-nums">
+                        {items.length} {items.length === 1 ? "part" : "parts"}
+                      </p>
+                    </div>
+                  </div>
 
-              {evaluation.errors.length > 0 ? (
-                <Alert variant="error">
-                  <AlertTitle>Blocking Conflicts</AlertTitle>
-                  <AlertDescription>
-                    <ul className="mt-1 list-disc space-y-1 pl-4">
-                      {evaluation.errors.map((err) => (
-                        <li key={err}>{err}</li>
-                      ))}
-                    </ul>
-                  </AlertDescription>
-                </Alert>
-              ) : null}
+                  {evaluation.errors.length > 0 ? (
+                    <Alert variant="error">
+                      <AlertTitle>Blocking Conflicts</AlertTitle>
+                      <AlertDescription>
+                        <ul className="mt-1 list-disc space-y-1 pl-4">
+                          {evaluation.errors.map((err) => (
+                            <li key={err}>{err}</li>
+                          ))}
+                        </ul>
+                      </AlertDescription>
+                    </Alert>
+                  ) : null}
 
-              {evaluation.warnings.length > 0 ? (
-                <Alert variant="warning">
-                  <AlertTitle>Compatibility Advisories</AlertTitle>
-                  <AlertDescription>
-                    <ul className="mt-1 list-disc space-y-1 pl-4">
-                      {evaluation.warnings.map((warn) => (
-                        <li key={warn}>{warn}</li>
-                      ))}
-                    </ul>
-                  </AlertDescription>
-                </Alert>
-              ) : null}
+                  {evaluation.warnings.length > 0 ? (
+                    <Alert variant="warning">
+                      <AlertTitle>Compatibility Advisories</AlertTitle>
+                      <AlertDescription>
+                        <ul className="mt-1 list-disc space-y-1 pl-4">
+                          {evaluation.warnings.map((warn) => (
+                            <li key={warn}>{warn}</li>
+                          ))}
+                        </ul>
+                      </AlertDescription>
+                    </Alert>
+                  ) : null}
 
-              <div className="space-y-2 border-t border-border pt-3">
-                <p className="font-semibold text-foreground">
-                  Selected Components ({items.reduce((s, i) => s + i.quantity, 0)})
-                </p>
-                {items.length === 0 ? (
-                  <p className="text-muted-foreground">
-                    No hardware selected yet. Use the Build Now steps above to assemble your rig.
-                  </p>
-                ) : (
-                  <ul className="space-y-2">
-                    {items.map(({ component, quantity }) => (
-                      <li
-                        key={component.id}
-                        className="flex items-start justify-between gap-2 rounded-lg border border-border bg-surface-elevated px-2.5 py-2"
+                  <div className="space-y-2 border-t border-border pt-3">
+                    <p className="font-semibold text-foreground">
+                      Selected Components ({items.reduce((s, i) => s + i.quantity, 0)})
+                    </p>
+                    {items.length === 0 ? (
+                      <p className="text-muted-foreground">
+                        No hardware selected yet. Use the Build Now steps above to assemble your
+                        rig.
+                      </p>
+                    ) : (
+                      <ul className="space-y-2">
+                        {items.map(({ component, quantity }) => (
+                          <li
+                            key={component.id}
+                            className="flex items-start justify-between gap-2 rounded-lg border border-border bg-surface-elevated px-2.5 py-2"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-medium text-muted-foreground">
+                                {component.category.name}
+                              </p>
+                              <p className="truncate font-semibold text-foreground">
+                                {component.brand} {component.modelName}
+                              </p>
+                            </div>
+                            <Badge variant="neutral" className="shrink-0 font-mono">
+                              x{quantity}
+                            </Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <div className="space-y-2 pt-2">
+                    <Button
+                      type="button"
+                      loading={saving}
+                      onClick={() => void handleSaveBuildToAccount()}
+                      className="min-h-11 w-full"
+                    >
+                      <Save className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        {isCustomerAuthenticated ? "Save Build Progress" : "Sign In to Save"}
+                      </span>
+                    </Button>
+                    {buildId && !dirty ? (
+                      <Button asChild className="min-h-11 w-full">
+                        <Link href={`/my-builds/${buildId}/summary`}>
+                          <span>Final Summary &amp; Enquiry Prep</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    ) : null}
+                    <Button variant="outline" asChild className="min-h-11 w-full">
+                      <Link
+                        href={
+                          buildId
+                            ? `/visualizer?buildId=${buildId}`
+                            : activeShopSlug
+                              ? `/visualizer?shop=${activeShopSlug}`
+                              : "/visualizer"
+                        }
                       >
-                        <div className="min-w-0">
-                          <p className="text-[11px] font-medium text-muted-foreground">
-                            {component.category.name}
-                          </p>
-                          <p className="truncate font-semibold text-foreground">
-                            {component.brand} {component.modelName}
-                          </p>
-                        </div>
-                        <Badge variant="neutral" className="shrink-0 font-mono">
-                          x{quantity}
-                        </Badge>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="space-y-2 pt-2">
-                <Button
-                  type="button"
-                  loading={saving}
-                  onClick={() => void handleSaveBuildToAccount()}
-                  className="min-h-11 w-full"
-                >
-                  <Save className="h-4 w-4" aria-hidden="true" />
-                  <span>{isCustomerAuthenticated ? "Save Build Progress" : "Sign In to Save"}</span>
-                </Button>
-                {buildId && !dirty ? (
-                  <Button asChild className="min-h-11 w-full">
-                    <Link href={`/my-builds/${buildId}/summary`}>
-                      <span>Final Summary &amp; Enquiry Prep</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                ) : null}
-                <Button variant="outline" asChild className="min-h-11 w-full">
-                  <Link
-                    href={
-                      buildId
-                        ? `/visualizer?buildId=${buildId}`
-                        : activeShopSlug
-                          ? `/visualizer?shop=${activeShopSlug}`
-                          : "/visualizer"
-                    }
-                  >
-                    <Box className="h-4 w-4 text-primary" aria-hidden="true" />
-                    <span>3D Cabinet Preview</span>
-                  </Link>
-                </Button>
-                <Button variant="outline" asChild className="min-h-11 w-full">
-                  <Link href="#compatibility-report">
-                    <span>Detailed Compatibility Report</span>
-                    <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                  </Link>
-                </Button>
-                <Button variant="outline" asChild className="min-h-11 w-full">
-                  <Link href="/my-builds">
-                    <span>My Saved Builds</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </aside>
-      </div>
+                        <Box className="h-4 w-4 text-primary" aria-hidden="true" />
+                        <span>3D Cabinet Preview</span>
+                      </Link>
+                    </Button>
+                    <Button variant="outline" asChild className="min-h-11 w-full">
+                      <Link href="#compatibility-report">
+                        <span>Detailed Compatibility Report</span>
+                        <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                    <Button variant="outline" asChild className="min-h-11 w-full">
+                      <Link href="/my-builds">
+                        <span>My Saved Builds</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </aside>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
