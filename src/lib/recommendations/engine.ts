@@ -900,7 +900,7 @@ export function evaluateStepBrandAndTopPicks(params: {
     });
   }
 
-  const brands = Array.from(brandAggMap.values()).sort((a, b) => {
+  const sortedBrands = Array.from(brandAggMap.values()).sort((a, b) => {
     if ((b.stockedCount > 0 ? 1 : 0) !== (a.stockedCount > 0 ? 1 : 0)) {
       return (b.stockedCount > 0 ? 1 : 0) - (a.stockedCount > 0 ? 1 : 0);
     }
@@ -911,6 +911,8 @@ export function evaluateStepBrandAndTopPicks(params: {
     if (b.compatibleCount !== a.compatibleCount) return b.compatibleCount - a.compatibleCount;
     return a.brandLabel.localeCompare(b.brandLabel);
   });
+
+  const brands = compatibleOnly ? sortedBrands.filter((b) => b.compatibleCount > 0) : sortedBrands;
 
   const normalizedBrandFilter = selectedBrand ? normalizeBrandKey(selectedBrand) : null;
   const scopedCandidates = evaluatedAll.filter((entry) => {

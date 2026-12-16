@@ -155,6 +155,7 @@ describe("Build Now Brand Visuals, Top-3 Step Recommendations & Branded PDF", ()
     expect(allBrandsEval.brands.map((b) => b.brandLabel)).toEqual(
       expect.arrayContaining(["ASUS", "MSI", "Gigabyte"]),
     );
+    expect(allBrandsEval.brands.every((b) => b.compatibleCount > 0)).toBe(true);
 
     const msiOnlyEval = evaluateStepBrandAndTopPicks({
       categorySlug: "motherboard",

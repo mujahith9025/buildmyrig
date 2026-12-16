@@ -85,9 +85,13 @@ test.describe("BuildMyRig Phase 12 Auth & Protected Routes Verification", () => 
     const robotsMeta = await page.locator('meta[name="robots"]').getAttribute("content");
     expect(robotsMeta).toContain("noindex");
 
-    // Builder enquiry autofill panel renders cleanly without errors for guests
+    // Builder Step 1 shows guest sign-in autofill hint cleanly without duplicate panel
     await page.goto("/builder", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText(/Enquiry Contact Details \(Profile Autofill\)/i)).toBeVisible();
-    await expect(page.getByText(/Sign In for Automatic Profile Autofill/i)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Where should we send your PC report\?/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Sign in to autofill your saved details/i }),
+    ).toBeVisible();
   });
 });

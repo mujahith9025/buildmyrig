@@ -1,6 +1,5 @@
 import { AlertTriangle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { EnquiryAutofillPanel } from "@/components/customer/enquiry-autofill-panel";
 import { PcBuilderWorkspace } from "@/components/customer/pc-builder-workspace";
 import { getAuthenticatedContext } from "@/lib/auth/guards";
 import { evaluateBuilderConfiguration } from "@/lib/builder/compatibility";
@@ -73,18 +72,7 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
   ]);
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-1.5">
-        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-          Custom PC Builder Workspace
-        </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-          Answer quick build questions step by step, pick hardware by brand visuals and Top 3
-          compatibility matches, choose an approved local shop at the final step, and export a
-          branded PDF ready for WhatsApp.
-        </p>
-      </div>
-
+    <div className="space-y-6">
       {selection.clearedReason === "SHOP_UNAVAILABLE" ? (
         <Alert variant="warning">
           <AlertTriangle className="h-4 w-4" aria-hidden="true" />
@@ -104,8 +92,6 @@ export default async function BuilderPage({ searchParams }: BuilderPageProps) {
         initialAutofill={initialAutofill}
         initialPurpose={initialPurpose}
       />
-
-      <EnquiryAutofillPanel initialAutofill={initialAutofill} compact />
     </div>
   );
 }

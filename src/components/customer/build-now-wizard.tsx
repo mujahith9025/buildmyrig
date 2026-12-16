@@ -86,6 +86,7 @@ interface BuildNowWizardProps {
   isCustomerAuthenticated: boolean;
   onSelectComponent: (component: PublicComponentDto, replaceComponentId?: string | null) => void;
   onRemoveComponent: (componentId: string) => void;
+  onRemoveComponents?: (componentIds: string[]) => void;
   onShopSlugChange?: (shopSlug: string) => void;
   onStepChange?: (info: {
     stepIndex: number;
@@ -415,6 +416,7 @@ export function BuildNowWizard({
   isCustomerAuthenticated,
   onSelectComponent,
   onRemoveComponent,
+  onRemoveComponents,
   onShopSlugChange,
   onStepChange,
   onSaveBuild,
@@ -447,7 +449,7 @@ export function BuildNowWizard({
   const [primaryStorageId, setPrimaryStorageId] = useState<string | null>(null);
   const [secondaryStorageId, setSecondaryStorageId] = useState<string | null>(null);
   const [stepSearch, setStepSearch] = useState("");
-  const [compatibleOnly, setCompatibleOnly] = useState(true);
+  const compatibleOnly = true;
   const [stepPage, setStepPage] = useState(1);
   const [showAllModels, setShowAllModels] = useState(false);
   const [showAllBrands, setShowAllBrands] = useState(false);
@@ -469,9 +471,34 @@ export function BuildNowWizard({
   const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
 
   const currentStep = WIZARD_STEPS[stepIndex]!;
-  const hasProcessorSelected = items.some((i) => i.component.category.slug === "processor");
+  const selectedCpu =
+    items.find((i) => i.component.category.slug === "processor")?.component ?? null;
+  const selectedMobo =
+    items.find((i) => i.component.category.slug === "motherboard")?.component ?? null;
+  const hasProcessorSelected = Boolean(selectedCpu);
   const hasBlockingConflict = evaluation.errors.length > 0;
   const processorStepIndex = WIZARD_STEPS.findIndex((s) => s.id === "processor");
+  const conflictingPartIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const finding of evaluation.incompatibleFindings) {
+      for (const comp of finding.componentsInvolved) {
+        if (comp.id !== selectedCpu?.id) {
+          ids.add(comp.id);
+        }
+      }
+    }
+    return Array.from(ids);
+  }, [evaluation.incompatibleFindings, selectedCpu?.id]);
+
+  function handleClearConflictingParts() {
+    if (conflictingPartIds.length === 0) return;
+    if (onRemoveComponents) {
+      onRemoveComponents(conflictingPartIds);
+    } else {
+      conflictingPartIds.forEach((id) => onRemoveComponent(id));
+    }
+    toast.success("Cleared conflicting hardware. Pick matching parts below.");
+  }
 
   useEffect(() => {
     onStepChange?.({ stepIndex, stepKind: currentStep.kind });
@@ -1183,9 +1210,9 @@ export function BuildNowWizard({
                 Step {stepIndex + 1} of {WIZARD_STEPS.length} · {progressPercent}% Complete
               </span>
             </div>
-            <h2 className="font-display text-xl font-semibold tracking-tight text-frost sm:text-2xl">
+            <h1 className="font-display text-xl font-semibold tracking-tight text-frost sm:text-2xl">
               {currentStep.questionTitle}
-            </h2>
+            </h1>
             <p className="max-w-2xl text-xs leading-relaxed text-frost-muted sm:text-sm">
               {currentStep.questionSubtitle}
             </p>
@@ -1301,6 +1328,19 @@ export function BuildNowWizard({
                 />
               </div>
             </div>
+
+            {!isCustomerAuthenticated ? (
+              <p className="text-xs text-frost-muted">
+                Have a BuildMyRig account?{" "}
+                <Link
+                  href="/login?next=/builder"
+                  className="font-semibold text-ember-soft hover:text-ember-bright hover:underline"
+                >
+                  Sign in to autofill your saved details
+                </Link>
+                , or edit directly above.
+              </p>
+            ) : null}
 
             {contactError ? (
               <p
@@ -1565,6 +1605,30 @@ export function BuildNowWizard({
               currentStep.kind === "storage" ||
               currentStep.kind === "peripherals" ? (
                 <div className="space-y-5">
+                  {selectedCpu ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-100">
+                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <ShieldCheck
+                          className="h-4 w-4 shrink-0 text-emerald-300"
+                          aria-hidden="true"
+                        />
+                        <span className="font-semibold text-emerald-200">Matched to:</span>
+                        <span className="truncate font-medium text-frost">
+                          {selectedCpu.brand} {selectedCpu.modelName}
+                          {selectedCpu.socket ? ` (${selectedCpu.socket})` : ""}
+                        </span>
+                        {selectedMobo && currentStep.categorySlug !== "motherboard" ? (
+                          <span className="truncate text-emerald-200/80">
+                            · {selectedMobo.brand} {selectedMobo.modelName}
+                          </span>
+                        ) : null}
+                      </div>
+                      <span className="shrink-0 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
+                        Compatible Parts Only
+                      </span>
+                    </div>
+                  ) : null}
+
                   {currentStep.categorySlug !== "processor" && !hasProcessorSelected ? (
                     <div className="flex flex-col gap-2.5 rounded-2xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs text-amber-100 sm:flex-row sm:items-center sm:justify-between">
                       <div className="space-y-0.5">
@@ -1591,17 +1655,30 @@ export function BuildNowWizard({
                   {hasBlockingConflict ? (
                     <div
                       role="alert"
-                      className="space-y-1.5 rounded-2xl border border-red-500/45 bg-red-500/15 p-3.5 text-xs text-red-100"
+                      className="flex flex-col gap-2.5 rounded-2xl border border-red-500/45 bg-red-500/15 p-3.5 text-xs text-red-100 sm:flex-row sm:items-center sm:justify-between"
                     >
-                      <p className="flex items-center gap-1.5 font-semibold text-red-200">
-                        <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Incompatible Component Detected</span>
-                      </p>
-                      <ul className="list-disc space-y-0.5 pl-5 text-red-100/90">
-                        {evaluation.errors.map((err) => (
-                          <li key={err}>{err}</li>
-                        ))}
-                      </ul>
+                      <div className="space-y-1.5">
+                        <p className="flex items-center gap-1.5 font-semibold text-red-200">
+                          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>Incompatible Component Detected</span>
+                        </p>
+                        <ul className="list-disc space-y-0.5 pl-5 text-red-100/90">
+                          {evaluation.errors.map((err) => (
+                            <li key={err}>{err}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      {conflictingPartIds.length > 0 ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={handleClearConflictingParts}
+                          className="min-h-10 shrink-0 rounded-full border-red-400/60 bg-obsidian text-xs font-semibold text-red-200 hover:bg-red-500/20"
+                        >
+                          Clear Conflicting Parts
+                        </Button>
+                      ) : null}
                     </div>
                   ) : null}
 
@@ -2173,31 +2250,15 @@ export function BuildNowWizard({
                             <div className="space-y-3">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-frost-muted">
-                                  All{" "}
+                                  Compatible{" "}
                                   {selectedBrandKey
                                     ? `${getBrandVisualProfile(selectedBrandKey).displayName} `
                                     : ""}
                                   Models ({stepData?.pagination.total ?? listItems.length})
                                 </h3>
-
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setCompatibleOnly((v) => !v);
-                                      setStepPage(1);
-                                    }}
-                                    aria-pressed={compatibleOnly}
-                                    className={cn(
-                                      "min-h-10 rounded-full border px-3 text-xs font-medium transition-colors",
-                                      compatibleOnly
-                                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                                        : "border-white/15 bg-obsidian-panel text-frost-muted",
-                                    )}
-                                  >
-                                    {compatibleOnly ? "Fits Your Build ✓" : "Showing All Parts"}
-                                  </button>
-                                </div>
+                                <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
+                                  Hardware Compatibility Filtered ✓
+                                </span>
                               </div>
 
                               {stepLoading || isPendingStepItems ? (
@@ -2212,11 +2273,11 @@ export function BuildNowWizard({
                               ) : listItems.length === 0 ? (
                                 <div className="rounded-2xl border border-white/12 bg-obsidian-panel/70 p-6 text-center space-y-2">
                                   <p className="text-sm font-medium text-frost">
-                                    No exact compatible models found for this filter.
+                                    No compatible models found for this filter.
                                   </p>
                                   <p className="text-xs text-frost-muted">
-                                    Try picking a different size, clearing brand filter, or toggling
-                                    compatible-only.
+                                    Try picking a different size, clearing the brand filter, or
+                                    selecting another brand above.
                                   </p>
                                 </div>
                               ) : (
@@ -2308,7 +2369,11 @@ export function BuildNowWizard({
                     </p>
                     <p className="text-xs text-frost-muted">
                       Status:{" "}
-                      <span className="font-semibold text-frost">{evaluation.overallOutcome}</span>
+                      <span className="font-semibold text-frost">
+                        {evaluation.findings.length > 0
+                          ? `${evaluation.overallOutcome} (${evaluation.compatibleFindings.length} checks verified)`
+                          : "Select Processor & parts"}
+                      </span>
                     </p>
                     <p className="font-mono text-xs text-ember-soft tabular-nums">
                       {items.length} {items.length === 1 ? "part" : "parts"} selected

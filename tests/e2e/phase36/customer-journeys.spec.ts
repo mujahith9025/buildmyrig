@@ -45,12 +45,12 @@ test.describe("Phase 36 Customer E2E Public & Interactive Journeys", () => {
     await page.goto("/components", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-    // 5. PC Builder interactive configuration state & navigation to 3D Visualizer
+    // 5. PC Builder Build Now wizard & navigation to 3D Visualizer
     await page.goto("/builder", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: /Custom PC Builder Workspace/i })).toBeVisible();
-    await page.locator("#builder-name-input").fill("Phase 36 QA Workstation");
-    const workstationBtn = page.getByRole("button", { name: /Workstation|Productivity/i }).first();
-    await workstationBtn.click();
+    await expect(
+      page.getByRole("heading", { name: /Where should we send your PC report\?/i }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: /Shop & PDF/i }).click();
     await expect(page.getByText(/Smart Upgrade & Alternative Suggestions/i)).toBeVisible();
     await testInfo.attach("pc-builder-mobile", {
       body: await page.screenshot({ fullPage: false }),
@@ -58,7 +58,7 @@ test.describe("Phase 36 Customer E2E Public & Interactive Journeys", () => {
     });
 
     // 6. Interactive 3D Builder view modes & 2D schematic fallback toggle
-    await page.getByRole("link", { name: /3D Cabinet Preview/i }).click();
+    await page.getByRole("link", { name: /Preview in 3D Visualizer/i }).click();
     await page.waitForURL(/\/visualizer/);
     await expect(page.getByRole("tab", { name: /Normal Exterior/i })).toBeVisible();
     await page.getByRole("tab", { name: /Transparent Shell/i }).click();
