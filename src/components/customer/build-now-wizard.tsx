@@ -13,9 +13,7 @@ import {
   ChevronRight,
   ChevronUp,
   Code2,
-  Copy,
   Cpu,
-  Download,
   FileText,
   Film,
   Gamepad2,
@@ -27,7 +25,7 @@ import {
   MessageCircle,
   Radio,
   Search,
-  Share2,
+  Send,
   ShieldCheck,
   SkipForward,
   Sparkles,
@@ -53,7 +51,6 @@ import type {
 import { getBrandVisualProfile } from "@/lib/catalogue/brand-registry";
 import type { EngineCapacityTier, WizardStepCandidateItem } from "@/lib/recommendations/engine";
 import { cn } from "@/lib/utils";
-import { buildWhatsAppClickToChatUrl } from "@/lib/whatsapp/message-builder";
 import type {
   WizardApprovedShopOption,
   WizardStepPicksResponseDto,
@@ -215,10 +212,10 @@ const WIZARD_STEPS: readonly WizardStepDef[] = [
   },
   {
     id: "summary",
-    shortLabel: "Shop & PDF",
-    questionTitle: "Select Shop & Export Your PC Report",
+    shortLabel: "Send to Shop",
+    questionTitle: "Select Approved Shop & Send to Shop",
     questionSubtitle:
-      "Choose an approved local shop below, download your branded PDF summary, and send it directly on WhatsApp.",
+      "Choose an approved local shop below and click Send to Shop to send your branded PDF report straight to their WhatsApp.",
     kind: "summary",
   },
 ];
@@ -422,7 +419,6 @@ export function BuildNowWizard({
   onShopSlugChange,
   onStepChange,
   onSaveBuild,
-  saving = false,
 }: BuildNowWizardProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [customer, setCustomer] = useState<WizardCustomerDetails>(() => ({
@@ -461,16 +457,17 @@ export function BuildNowWizard({
   const [stepData, setStepData] = useState<WizardStepPicksResponseDto | null>(null);
   const [loadedFetchKey, setLoadedFetchKey] = useState<string | null>(null);
 
-  // PDF & WhatsApp Handoff State
-  const [pdfGenerating, setPdfGenerating] = useState(false);
-  const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
-  const [lastPdfFile, setLastPdfFile] = useState<File | null>(null);
-  const [lastPdfSignature, setLastPdfSignature] = useState<string | null>(null);
+  // Single-Action Send-to-Shop (Branded PDF + WhatsApp Handoff) State
+  const [sendingToShop, setSendingToShop] = useState(false);
+  const [sentConfirmation, setSentConfirmation] = useState<{
+    shopName: string;
+    referenceCode: string;
+    hasPdfLink: boolean;
+  } | null>(null);
   const [reportRef] = useState(
     () =>
       `BMR-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`,
   );
-  const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
 
   const currentStep = WIZARD_STEPS[stepIndex]!;
   const selectedCpu =
@@ -823,11 +820,10 @@ export function BuildNowWizard({
     }),
     [activeShopOption?.slug, buildName, customer, items, purpose, purposeNotes, reportRef],
   );
-  const currentPdfSignature = useMemo(() => JSON.stringify(currentPdfPayload), [currentPdfPayload]);
-
   function handleSelectFinalShop(slug: string) {
     setChosenShopSlug(slug);
     setShopSelectionError(null);
+    setSentConfirmation(null);
     onShopSlugChange?.(slug);
     if (slug) {
       void fetch("/api/v1/shop-selection", {
@@ -838,20 +834,31 @@ export function BuildNowWizard({
     }
   }
 
-  async function buildPdfFile(): Promise<File | null> {
+  async function handleSendToShop() {
+    if (sendingToShop) return;
     if (items.length === 0) {
-      toast.error("Add at least one component before exporting your PDF report.");
-      return null;
+      toast.error("Select at least one component before sending your PC build to a shop.");
+      return;
     }
     if (hasBlockingConflict) {
-      toast.error("Resolve the hardware compatibility conflict before exporting your PDF report.");
-      return null;
+      toast.error("Resolve the hardware compatibility conflict before sending to a shop.");
+      return;
     }
-    if (approvedShops.length > 0 && !activeShopOption) {
-      const msg = "Please select an approved local shop below before exporting your PDF report.";
+    if (approvedShops.length === 0) {
+      toast.error("No approved local shops are active right now.");
+      return;
+    }
+    if (!activeShopOption) {
+      const msg = "Please select an approved local shop above before sending your build.";
       setShopSelectionError(msg);
       toast.error(msg);
-      return null;
+      return;
+    }
+    if (!activeShopOption.whatsappDigits) {
+      const msg = "This shop has not published a verified WhatsApp number yet.";
+      setShopSelectionError(msg);
+      toast.error(msg);
+      return;
     }
     if (
       customer.fullName.trim().length < 2 ||
@@ -860,107 +867,71 @@ export function BuildNowWizard({
     ) {
       toast.error("Please complete valid Name, Email, and Phone in Step 1 first.");
       goToStep(0);
-      return null;
-    }
-    if (lastPdfFile && lastPdfSignature === currentPdfSignature) {
-      return lastPdfFile;
+      return;
     }
 
-    setPdfGenerating(true);
+    // Reserve target tab synchronously inside click gesture to avoid browser popup blocks
+    const waWindow = typeof window !== "undefined" ? window.open("", "_blank") : null;
+    if (waWindow) {
+      waWindow.opener = null;
+    }
+
+    setSendingToShop(true);
+    setShopSelectionError(null);
     try {
-      const res = await fetch("/api/v1/builder/report-pdf", {
+      const res = await fetch("/api/v1/builder/send-to-shop", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(currentPdfPayload),
       });
 
-      if (!res.ok) {
-        const errJson = (await res.json().catch(() => null)) as {
-          error?: { message?: string };
-        } | null;
-        toast.error(errJson?.error?.message ?? "Failed to generate branded PDF report.");
-        return null;
-      }
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+        data?: {
+          referenceCode: string;
+          fileName: string;
+          pdfReportUrl: string | null;
+          shopName: string;
+          whatsAppUrl: string;
+        };
+      } | null;
 
-      const blob = await res.blob();
-      const fileName = `BuildMyRig-${reportRef}.pdf`;
-      const file = new File([blob], fileName, { type: "application/pdf" });
-      if (pdfBlobUrl) URL.revokeObjectURL(pdfBlobUrl);
-      const url = URL.createObjectURL(blob);
-      setPdfBlobUrl(url);
-      setLastPdfFile(file);
-      setLastPdfSignature(currentPdfSignature);
-      return file;
-    } catch {
-      toast.error("Network error while generating your PDF report.");
-      return null;
-    } finally {
-      setPdfGenerating(false);
-    }
-  }
-
-  async function handleDownloadPdf() {
-    const file = await buildPdfFile();
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast.success("Premium BuildMyRig PDF report downloaded.");
-  }
-
-  async function handleNativeSharePdf() {
-    const file = await buildPdfFile();
-    if (!file) return;
-    if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({
-          title: `BuildMyRig PC Spec (${reportRef})`,
-          text: whatsAppMessageText,
-          files: [file],
-        });
+      if (!res.ok || !json?.ok || !json.data?.whatsAppUrl) {
+        waWindow?.close();
+        toast.error(json?.error?.message ?? "Failed to generate PDF report and open WhatsApp.");
         return;
-      } catch {
-        // User cancelled or browser blocked native file share; fall back cleanly
       }
+
+      const payload = json.data;
+      setSentConfirmation({
+        shopName: payload.shopName,
+        referenceCode: payload.referenceCode,
+        hasPdfLink: Boolean(payload.pdfReportUrl),
+      });
+
+      if (isCustomerAuthenticated && onSaveBuild && activeShopOption.slug) {
+        void onSaveBuild(activeShopOption.slug);
+      }
+
+      if (waWindow && !waWindow.closed) {
+        waWindow.location.href = payload.whatsAppUrl;
+      } else {
+        window.location.assign(payload.whatsAppUrl);
+      }
+
+      toast.success(
+        payload.pdfReportUrl
+          ? `Branded PDF report ready & sent to ${payload.shopName} on WhatsApp!`
+          : `Opening WhatsApp chat for ${payload.shopName}.`,
+      );
+    } catch {
+      waWindow?.close();
+      toast.error("Network error while preparing your PDF report for WhatsApp.");
+    } finally {
+      setSendingToShop(false);
     }
-    toast.info("Download the PDF and attach it inside WhatsApp, or use 'Open WhatsApp Chat'.");
   }
-
-  const whatsAppMessageText = [
-    `*BUILDMYRIG CUSTOM PC ENQUIRY*`,
-    `Ref: ${reportRef}`,
-    `Build: ${buildName || "Custom PC Configuration"}`,
-    `Purpose: ${purpose ? PC_BUILD_PURPOSE_LABELS[purpose] : "Custom PC"}`,
-    "",
-    `*Customer Details*`,
-    `Name: ${customer.fullName || "-"}`,
-    `Phone: ${customer.phone || "-"}`,
-    `Email: ${customer.email || "-"}`,
-    ...(customer.location ? [`City: ${customer.location}`] : []),
-    ...(activeShopOption
-      ? [`Selected Shop: ${activeShopOption.name} (${activeShopOption.city})`]
-      : []),
-    "",
-    `*Selected Components (${items.length})*`,
-    ...items.map(
-      (i, idx) =>
-        `${idx + 1}. [${i.component.category.name}] ${i.component.brand} ${i.component.modelName} x${i.quantity}`,
-    ),
-    "",
-    `Compatibility: ${evaluation.overallOutcome}`,
-    ...(purposeNotes.trim() ? [`Notes: ${purposeNotes.trim()}`] : []),
-    "",
-    `Please review this specification (PDF report attached/downloaded) and share availability & quotation details.`,
-  ].join("\n");
-
-  const whatsAppUrl = activeShopOption?.whatsappDigits
-    ? buildWhatsAppClickToChatUrl(activeShopOption.whatsappDigits, whatsAppMessageText)
-    : null;
 
   const showBrandGateOnStep = Boolean(
     currentStep.requireBrandFirst && !selectedBrandKey && !stepSearch.trim(),
@@ -1502,7 +1473,7 @@ export function BuildNowWizard({
                     onClick={() => goToStep(WIZARD_STEPS.length - 1)}
                     className="min-h-10 w-full justify-between rounded-xl bg-white/[0.08] px-3.5 text-xs font-semibold text-frost hover:bg-white/15"
                   >
-                    <span>Jump to PDF &amp; WhatsApp</span>
+                    <span>Review &amp; Send to Shop</span>
                     <ArrowRight className="h-3.5 w-3.5 text-ember-bright" aria-hidden="true" />
                   </Button>
                 ) : null}
@@ -2461,19 +2432,20 @@ export function BuildNowWizard({
                 </div>
               </div>
 
-              {/* Right 5 cols: Branded PDF + Shop WhatsApp Handoff */}
+              {/* Right 5 cols: Branded PDF + Shop WhatsApp Handoff (Single CTA: Send to Shop) */}
               <div className="space-y-4 rounded-2xl border border-ember/50 bg-obsidian-surface p-5 lg:col-span-5">
                 <div className="space-y-1">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-ember/20 px-2.5 py-0.5 text-[11px] font-semibold text-ember-soft">
                     <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                    Premium Branded Report &amp; Shop Handoff
+                    PDF Report &amp; Shop WhatsApp
                   </span>
                   <h3 className="font-display text-lg font-semibold text-frost">
-                    Export PDF &amp; Send to Shop WhatsApp
+                    Send PDF Report to Shop WhatsApp
                   </h3>
                   <p className="text-xs leading-relaxed text-frost-muted">
-                    Download your colorful branded BuildMyRig specification PDF (zero commercial
-                    pricing) and send it directly to an approved shop&apos;s WhatsApp number.
+                    Select an approved local shop below and click <strong>Send to Shop</strong>.
+                    Your branded BuildMyRig PDF report (zero commercial pricing) is generated and
+                    sent straight to the shop owner&apos;s WhatsApp.
                   </p>
                 </div>
 
@@ -2490,8 +2462,8 @@ export function BuildNowWizard({
                     </span>
                   </div>
                   <p className="text-[11px] leading-relaxed text-frost-muted">
-                    Select your preferred verified shop to attach your PDF specification and send on
-                    WhatsApp. All approved shops stock the complete Master Catalogue.
+                    Choose your preferred verified shop. All approved shops stock the complete
+                    Master Catalogue.
                   </p>
 
                   {approvedShops.length > 0 ? (
@@ -2555,7 +2527,7 @@ export function BuildNowWizard({
                   ) : null}
                 </div>
 
-                {/* Action Buttons */}
+                {/* Single Primary Action: Send to Shop */}
                 <div className="space-y-2.5 pt-1">
                   {hasBlockingConflict ? (
                     <div
@@ -2576,87 +2548,30 @@ export function BuildNowWizard({
 
                   <Button
                     type="button"
-                    disabled={
-                      pdfGenerating ||
-                      items.length === 0 ||
-                      hasBlockingConflict ||
-                      (approvedShops.length > 0 && !activeShopOption)
-                    }
-                    onClick={handleDownloadPdf}
-                    className="bmr-cta-glow min-h-12 w-full justify-between rounded-xl bg-ember px-4 text-sm font-semibold text-white hover:bg-ember-hover"
+                    disabled={sendingToShop || items.length === 0 || hasBlockingConflict}
+                    onClick={handleSendToShop}
+                    className="min-h-12 w-full justify-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-600 px-4 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(16,185,129,0.55)] transition-colors hover:bg-emerald-500"
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <Download className="h-4 w-4" aria-hidden="true" />
-                      <span>
-                        {pdfGenerating ? "Generating Branded PDF…" : "Download Branded PDF Report"}
-                      </span>
-                    </span>
-                    <span className="font-mono text-xs">.PDF</span>
-                  </Button>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={
-                      pdfGenerating ||
-                      items.length === 0 ||
-                      hasBlockingConflict ||
-                      (approvedShops.length > 0 && !activeShopOption)
-                    }
-                    onClick={handleNativeSharePdf}
-                    className="min-h-11 w-full justify-center gap-2 rounded-xl border-white/20 bg-white/[0.06] text-xs font-semibold text-frost hover:bg-white/12"
-                  >
-                    <Share2 className="h-4 w-4 text-ember-bright" aria-hidden="true" />
-                    <span>Share PDF File Directly (Mobile WhatsApp)</span>
-                  </Button>
-
-                  {whatsAppUrl ? (
-                    <a
-                      href={whatsAppUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
-                    >
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      <span>Open WhatsApp Chat ({activeShopOption?.name})</span>
-                    </a>
-                  ) : (
-                    <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-                      <AlertTriangle className="mb-1 h-4 w-4 text-amber-300" aria-hidden="true" />
-                      {activeShopOption
-                        ? "This shop has not published a verified WhatsApp number yet."
-                        : "Select a verified local shop above to export your PDF and open WhatsApp chat."}
-                    </div>
-                  )}
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(whatsAppMessageText);
-                      setCopiedWhatsApp(true);
-                      toast.success("Formatted WhatsApp build message copied.");
-                      window.setTimeout(() => setCopiedWhatsApp(false), 2500);
-                    }}
-                    className="min-h-10 w-full justify-center gap-2 rounded-xl border-white/15 bg-obsidian text-xs text-frost-muted hover:text-frost"
-                  >
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     <span>
-                      {copiedWhatsApp ? "Copied Build Message!" : "Copy Formatted WhatsApp Message"}
+                      {sendingToShop
+                        ? "Preparing PDF & Opening WhatsApp…"
+                        : activeShopOption
+                          ? `Send to Shop (${activeShopOption.name})`
+                          : "Send to Shop"}
                     </span>
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
 
-                  {onSaveBuild && activeShopOption && isCustomerAuthenticated ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={saving || items.length === 0}
-                      onClick={() => void onSaveBuild(activeShopOption.slug)}
-                      className="min-h-11 w-full justify-center gap-2 rounded-xl border-ember/50 bg-ember/10 text-xs font-semibold text-ember-soft hover:bg-ember/20"
+                  {sentConfirmation ? (
+                    <p
+                      role="status"
+                      className="rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3 py-2 text-xs text-emerald-200"
                     >
-                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                      <span>{saving ? "Saving Build…" : "Save Build to My Account"}</span>
-                    </Button>
+                      {sentConfirmation.hasPdfLink
+                        ? `Branded PDF (${sentConfirmation.referenceCode}) attached & sent to ${sentConfirmation.shopName} on WhatsApp.`
+                        : `WhatsApp handoff opened for ${sentConfirmation.shopName} (${sentConfirmation.referenceCode}).`}
+                    </p>
                   ) : null}
                 </div>
               </div>
@@ -2724,17 +2639,12 @@ export function BuildNowWizard({
               ) : (
                 <Button
                   type="button"
-                  disabled={
-                    pdfGenerating ||
-                    items.length === 0 ||
-                    hasBlockingConflict ||
-                    (approvedShops.length > 0 && !activeShopOption)
-                  }
-                  onClick={handleDownloadPdf}
-                  className="bmr-cta-glow min-h-11 rounded-full bg-ember px-4 text-xs font-semibold text-white hover:bg-ember-hover sm:px-6 sm:text-sm"
+                  disabled={sendingToShop || items.length === 0 || hasBlockingConflict}
+                  onClick={handleSendToShop}
+                  className="min-h-11 rounded-full border border-emerald-400/50 bg-emerald-600 px-4 text-xs font-semibold text-white shadow-[0_10px_24px_-8px_rgba(16,185,129,0.5)] hover:bg-emerald-500 sm:px-6 sm:text-sm"
                 >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>{pdfGenerating ? "Building PDF…" : "Download PDF"}</span>
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>{sendingToShop ? "Sending…" : "Send to Shop"}</span>
                 </Button>
               )}
             </div>

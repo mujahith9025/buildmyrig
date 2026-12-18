@@ -5,6 +5,7 @@ export const STORAGE_BUCKETS = {
   SHOP_ASSETS: "shop-assets",
   USER_AVATARS: "user-avatars",
   BUILD_ATTACHMENTS: "build-attachments",
+  BUILD_REPORTS: "build-reports",
   SHOP_VERIFICATION_DOCS: "shop-verification-docs",
 } as const;
 

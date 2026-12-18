@@ -6,8 +6,20 @@ import { describe, expect, it } from "vitest";
 import type { BuilderSelectedSlotItem } from "@/lib/builder/compatibility";
 import { getBrandVisualProfile, normalizeBrandDisplayName } from "@/lib/catalogue/brand-registry";
 import { generatePremiumBuildReportPdf } from "@/lib/pdf/build-report-pdf";
+import {
+  sanitizeReportObjectKey,
+  signBuildReportToken,
+  verifyBuildReportToken,
+} from "@/lib/pdf/report-storage";
 import { evaluateStepBrandAndTopPicks } from "@/lib/recommendations/engine";
-import { findForbiddenCommercialKeys } from "@/lib/validation/price-guard";
+import {
+  assertCustomerPricePrivacy,
+  findForbiddenCommercialKeys,
+} from "@/lib/validation/price-guard";
+import {
+  buildWhatsAppClickToChatUrl,
+  buildWizardShopWhatsAppMessage,
+} from "@/lib/whatsapp/message-builder";
 import type { PublicComponentDto } from "@/services/catalogue.service";
 
 function makeComponent(overrides: Partial<PublicComponentDto>): PublicComponentDto {
@@ -293,5 +305,65 @@ describe("Build Now Brand Visuals, Top-3 Step Recommendations & Branded PDF", ()
     });
     expect(hdd2tb.items.length).toBeGreaterThanOrEqual(10);
     expect(hdd2tb.items.every((i) => Number(i.component.specs.capacityGb) >= 1920)).toBe(true);
+  });
+
+  it("validates PDF report object keys, HMAC tokens, and shop WhatsApp handoff payload with zero prices", () => {
+    expect(sanitizeReportObjectKey("BMR-261218-1234-a1b2c3d4.pdf")).toBe(
+      "BMR-261218-1234-a1b2c3d4.pdf",
+    );
+    expect(sanitizeReportObjectKey("../etc/passwd")).toBeNull();
+    expect(sanitizeReportObjectKey("subdir/BMR-1234.pdf")).toBeNull();
+    expect(sanitizeReportObjectKey("not-bmr.pdf")).toBeNull();
+
+    const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "unit-test-service-role-secret";
+    try {
+      const futureExp = Math.floor(Date.now() / 1000) + 3600;
+      const key = "BMR-261218-9999-deadbeef.pdf";
+      const token = signBuildReportToken(key, futureExp);
+      expect(token).toMatch(/^[a-f0-9]{24}$/);
+      expect(verifyBuildReportToken(key, futureExp, token)).toBe(true);
+      expect(verifyBuildReportToken("BMR-261218-9999-00000000.pdf", futureExp, token)).toBe(false);
+      expect(verifyBuildReportToken(key, futureExp - 7200, token)).toBe(false);
+    } finally {
+      if (prevKey === undefined) {
+        delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+      } else {
+        process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
+      }
+    }
+
+    const pdfUrl =
+      "https://buildmyrig-six.vercel.app/api/v1/builder/report-pdf/file?k=BMR-261218-9999.pdf&e=1800000000&s=0123456789abcdef01234567";
+    const msg = buildWizardShopWhatsAppMessage({
+      referenceCode: "BMR-261218-9999",
+      buildName: "Gaming Rig",
+      purpose: "GAMING",
+      compatibilityOutcome: "COMPATIBLE",
+      customer: {
+        fullName: "Aarav Sharma",
+        phone: "+91 98765 43210",
+        email: "aarav@example.com",
+        location: "Chennai",
+      },
+      shopName: "BLS Laptop Service",
+      shopCity: "Chennai",
+      pdfReportUrl: pdfUrl,
+      items: [
+        {
+          categoryName: "Processor",
+          brand: "AMD",
+          modelName: "Ryzen 7 7800X3D",
+          quantity: 1,
+        },
+      ],
+    });
+
+    expect(msg).toContain("Branded PDF Report:");
+    expect(msg).toContain(pdfUrl);
+    expect(msg).toContain("Ryzen 7 7800X3D");
+    expect(assertCustomerPricePrivacy({ msg })).toEqual({ msg });
+    const waUrl = buildWhatsAppClickToChatUrl("919789860286", msg);
+    expect(waUrl).toContain("https://wa.me/919789860286?text=");
   });
 });

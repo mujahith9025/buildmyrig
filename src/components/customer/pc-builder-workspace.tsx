@@ -2,17 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AlertTriangle,
-  ArrowRight,
-  Box,
-  CheckCircle2,
-  CircleDashed,
-  FileWarning,
-  Save,
-  ShieldCheck,
-  XCircle,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleDashed, FileWarning, XCircle } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import {
   evaluateBuilderConfiguration,
@@ -98,7 +88,6 @@ export function PcBuilderWorkspace({
   );
   const [purposeNotes, setPurposeNotes] = useState(initialWorkspace.purposeNotes ?? "");
   const [items, setItems] = useState<BuilderSelectedSlotItem[]>(initialWorkspace.items);
-  const [dirty, setDirty] = useState(false);
   const [wizardShopSlug, setWizardShopSlug] = useState<string>(
     initialWorkspace.selectedShop?.slug ?? "",
   );
@@ -190,7 +179,6 @@ export function PcBuilderWorkspace({
     }
 
     setItems(nextItems);
-    setDirty(true);
     setSaveSuccessMsg(null);
     void syncDraftToServer(nextItems);
   }
@@ -198,7 +186,6 @@ export function PcBuilderWorkspace({
   function handleRemoveComponent(componentId: string) {
     const nextItems = items.filter((entry) => entry.component.id !== componentId);
     setItems(nextItems);
-    setDirty(true);
     setSaveSuccessMsg(null);
     void syncDraftToServer(nextItems);
   }
@@ -207,7 +194,6 @@ export function PcBuilderWorkspace({
     const removeSet = new Set(componentIds);
     const nextItems = items.filter((entry) => !removeSet.has(entry.component.id));
     setItems(nextItems);
-    setDirty(true);
     setSaveSuccessMsg(null);
     void syncDraftToServer(nextItems);
   }
@@ -257,7 +243,6 @@ export function PcBuilderWorkspace({
         return;
       }
       setBuildId(json.data.id);
-      setDirty(false);
       setSaveSuccessMsg("Configuration saved to your account. Re-open anytime under My Builds.");
     } catch {
       setSyncError("Network error while saving build configuration.");
@@ -272,18 +257,15 @@ export function PcBuilderWorkspace({
         buildName={buildName}
         onBuildNameChange={(next) => {
           setBuildName(next);
-          setDirty(true);
         }}
         purpose={purpose}
         onPurposeChange={(next) => {
           setPurpose(next);
-          setDirty(true);
           void syncDraftToServer(items, buildName, next, purposeNotes);
         }}
         purposeNotes={purposeNotes}
         onPurposeNotesChange={(next) => {
           setPurposeNotes(next);
-          setDirty(true);
         }}
         items={items}
         categories={initialWorkspace.categories}
@@ -448,54 +430,6 @@ export function PcBuilderWorkspace({
                       ))}
                     </ul>
                   )}
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  <Button
-                    type="button"
-                    loading={saving}
-                    onClick={() => void handleSaveBuildToAccount()}
-                    className="min-h-11 w-full"
-                  >
-                    <Save className="h-4 w-4" aria-hidden="true" />
-                    <span>
-                      {isCustomerAuthenticated ? "Save Build Progress" : "Sign In to Save"}
-                    </span>
-                  </Button>
-                  {buildId && !dirty ? (
-                    <Button asChild className="min-h-11 w-full">
-                      <Link href={`/my-builds/${buildId}/summary`}>
-                        <span>Final Summary &amp; Enquiry Prep</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    </Button>
-                  ) : null}
-                  <Button variant="outline" asChild className="min-h-11 w-full">
-                    <Link
-                      href={
-                        buildId
-                          ? `/visualizer?buildId=${buildId}`
-                          : activeShopSlug
-                            ? `/visualizer?shop=${activeShopSlug}`
-                            : "/visualizer"
-                      }
-                    >
-                      <Box className="h-4 w-4 text-primary" aria-hidden="true" />
-                      <span>3D Cabinet Preview</span>
-                    </Link>
-                  </Button>
-                  <Button variant="outline" asChild className="min-h-11 w-full">
-                    <Link href="#compatibility-report">
-                      <span>Detailed Compatibility Report</span>
-                      <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                  <Button variant="outline" asChild className="min-h-11 w-full">
-                    <Link href="/my-builds">
-                      <span>My Saved Builds</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
                 </div>
               </CardContent>
             </Card>

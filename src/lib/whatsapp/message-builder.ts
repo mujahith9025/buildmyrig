@@ -284,3 +284,69 @@ export function buildWhatsAppClickToChatUrl(waDigits: string, message: string): 
   const digits = waDigits.replace(/[^\d]/g, "");
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
+
+export interface WizardShopWhatsAppInput {
+  referenceCode: string;
+  buildName: string;
+  purpose: PcBuildPurpose | null;
+  purposeNotes?: string | null;
+  compatibilityOutcome: string;
+  customer: {
+    fullName: string;
+    phone: string;
+    email: string;
+    location?: string | null;
+  };
+  shopName: string;
+  shopCity?: string | null;
+  pdfReportUrl?: string | null;
+  items: Array<{
+    categoryName: string;
+    brand: string;
+    modelName: string;
+    quantity: number;
+  }>;
+}
+
+/**
+ * Formats the Build Now WhatsApp handoff message sent directly to the selected shop owner,
+ * embedding the hosted branded PDF report link when available without exposing any commercial prices.
+ */
+export function buildWizardShopWhatsAppMessage(input: WizardShopWhatsAppInput): string {
+  const purposeLabel = input.purpose ? PC_BUILD_PURPOSE_LABELS[input.purpose] : "Custom PC";
+  const cleanShopName = sanitizeWhatsAppText(input.shopName) || "BuildMyRig Shop";
+  const cleanShopCity = sanitizeWhatsAppText(input.shopCity);
+  const cleanNotes = sanitizeWhatsAppText(input.purposeNotes);
+
+  const componentLines = input.items.map(
+    (item, idx) =>
+      `${idx + 1}. [${sanitizeWhatsAppText(item.categoryName)}] ${sanitizeWhatsAppText(item.brand)} ${sanitizeWhatsAppText(item.modelName)} x${item.quantity}`,
+  );
+
+  const lines: string[] = [
+    `*BUILDMYRIG CUSTOM PC ENQUIRY*`,
+    `Ref: ${sanitizeWhatsAppText(input.referenceCode)}`,
+    `Build: ${sanitizeWhatsAppText(input.buildName) || "Custom PC Configuration"}`,
+    `Purpose: ${purposeLabel}`,
+    ...(input.pdfReportUrl ? ["", `*Branded PDF Report:* ${input.pdfReportUrl}`] : []),
+    "",
+    `*Customer Details*`,
+    `Name: ${sanitizeWhatsAppText(input.customer.fullName) || "-"}`,
+    `Phone: ${sanitizeWhatsAppText(input.customer.phone) || "-"}`,
+    `Email: ${sanitizeWhatsAppText(input.customer.email) || "-"}`,
+    ...(input.customer.location ? [`City: ${sanitizeWhatsAppText(input.customer.location)}`] : []),
+    `Selected Shop: ${cleanShopName}${cleanShopCity ? ` (${cleanShopCity})` : ""}`,
+    "",
+    `*Selected Components (${input.items.length})*`,
+    ...componentLines,
+    "",
+    `Compatibility: ${sanitizeWhatsAppText(input.compatibilityOutcome)}`,
+    ...(cleanNotes ? [`Notes: ${cleanNotes}`] : []),
+    "",
+    input.pdfReportUrl
+      ? `Please open the PDF report link above to review my full specification and share availability & quotation.`
+      : `Please review this specification and share availability & quotation details.`,
+  ];
+
+  return lines.join("\n");
+}
