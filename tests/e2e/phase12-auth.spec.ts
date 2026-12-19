@@ -85,13 +85,11 @@ test.describe("BuildMyRig Phase 12 Auth & Protected Routes Verification", () => 
     const robotsMeta = await page.locator('meta[name="robots"]').getAttribute("content");
     expect(robotsMeta).toContain("noindex");
 
-    // Builder Step 1 shows guest sign-in autofill hint cleanly without duplicate panel
+    // Builder starts cleanly on Step 1 (Purpose + 1-Click Smart Auto-Build) without contact-wall friction
     await page.goto("/builder", { waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("heading", { name: /Where should we send your PC report\?/i }),
+      page.getByRole("heading", { name: /What will you use this PC for\?/i }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /Sign in to autofill your saved details/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Auto-Build My PC/i })).toBeVisible();
   });
 });

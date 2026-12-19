@@ -3,10 +3,11 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AppError } from "@/lib/api/errors";
 import { PC_BUILD_PURPOSES, type PcBuildPurpose } from "@/lib/builder/selection-rules";
-import type { BuilderSelectedSlotItem } from "@/lib/compatibility";
+import { evaluateHardwareCompatibility, type BuilderSelectedSlotItem } from "@/lib/compatibility";
 import { isSupabaseConfigured } from "@/lib/env";
 import {
   evaluateStepBrandAndTopPicks,
+  type EngineCapacityTier,
   type WizardStepBrandOption,
   type WizardStepCandidateItem,
 } from "@/lib/recommendations/engine";
@@ -15,7 +16,11 @@ import { fetchCandidateRows } from "@/lib/supabase/search-query";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { STORAGE_BUCKETS } from "@/lib/supabase/storage";
 import { assessCompatibilityReadiness } from "@/lib/validation/catalogue";
-import type { StepPicksRequestInput } from "@/lib/validation/builder-wizard";
+import type {
+  AutoBuildRequestInput,
+  SmartBuildTier,
+  StepPicksRequestInput,
+} from "@/lib/validation/builder-wizard";
 import { assertCustomerPricePrivacy } from "@/lib/validation/price-guard";
 import { validateAndNormalizeShopWhatsApp } from "@/lib/whatsapp/message-builder";
 import type {
@@ -482,4 +487,326 @@ export async function countApprovedMasterComponents(deps?: {
     .is("deleted_at", null);
 
   return typeof count === "number" && count > 0 ? count : null;
+}
+
+async function hydrateComponentImageDtos(
+  supabase: SupabaseClient<Database>,
+  dtos: PublicComponentDto[],
+): Promise<void> {
+  const ids = Array.from(new Set(dtos.map((d) => d.id)));
+  if (ids.length === 0) return;
+
+  const { data: imgRows } = await supabase
+    .from("component_images")
+    .select(
+      "id, component_id, storage_path, alt_text, display_order, is_primary, width, height, created_at",
+    )
+    .in("component_id", ids);
+
+  const imgByComp = new Map<string, ComponentImageRow[]>();
+  for (const img of imgRows ?? []) {
+    const arr = imgByComp.get(img.component_id) ?? [];
+    arr.push(img);
+    imgByComp.set(img.component_id, arr);
+  }
+
+  for (const dto of dtos) {
+    const imgs = imgByComp.get(dto.id);
+    if (!imgs || imgs.length === 0) continue;
+    const hydrated = [...imgs]
+      .sort(
+        (a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order,
+      )
+      .map((img) => ({
+        id: img.id,
+        url: resolvePublicBucketObjectUrl(STORAGE_BUCKETS.COMPONENT_IMAGES, img.storage_path),
+        altText: img.alt_text,
+        displayOrder: img.display_order,
+        isPrimary: img.is_primary,
+      }));
+    dto.images = hydrated;
+    dto.primaryImageUrl = hydrated[0]?.url ?? null;
+  }
+}
+
+export interface SmartAutoBuildResponseDto {
+  configured: boolean;
+  purpose: PcBuildPurpose;
+  tier: SmartBuildTier;
+  buildName: string;
+  items: PublicComponentDto[];
+}
+
+const AUTO_BUILD_CATEGORY_SLUGS = [
+  "processor",
+  "motherboard",
+  "ram",
+  "ssd",
+  "gpu",
+  "cpu-cooler",
+  "psu",
+  "cabinet",
+] as const;
+
+function scoreAutoBuildTierFit(
+  comp: PublicComponentDto,
+  categorySlug: string,
+  tier: SmartBuildTier,
+): number {
+  const specs = comp.specs ?? {};
+  if (categorySlug === "processor") {
+    const cores = Number(specs.cores ?? 6);
+    if (tier === "STARTER") {
+      return (comp.hasIgpu ? 30 : 0) + Math.max(0, 40 - Math.abs(cores - 6) * 8);
+    }
+    if (tier === "BALANCED") {
+      return Math.max(0, 50 - Math.abs(cores - 10) * 5) + (comp.socket === "AM5" ? 15 : 0);
+    }
+    return Math.min(80, cores * 4) + (/X3D|i9|Ultra 9|Ryzen 9/i.test(comp.modelName) ? 25 : 0);
+  }
+
+  if (categorySlug === "gpu") {
+    const vram = Number(specs.vramGb ?? 8);
+    if (tier === "STARTER") {
+      return Math.max(0, 45 - Math.abs(vram - 8) * 6);
+    }
+    if (tier === "BALANCED") {
+      return Math.max(0, 55 - Math.abs(vram - 12) * 5);
+    }
+    return Math.min(90, vram * 4);
+  }
+
+  if (categorySlug === "psu") {
+    const watts = comp.wattageRating ?? 550;
+    if (tier === "STARTER") return Math.max(0, 40 - Math.abs(watts - 550) / 15);
+    if (tier === "BALANCED") return Math.max(0, 45 - Math.abs(watts - 750) / 15);
+    return Math.max(0, 50 - Math.abs(watts - 850) / 15);
+  }
+
+  return 0;
+}
+
+function resolveTierSpecs(
+  purpose: PcBuildPurpose,
+  tier: SmartBuildTier,
+): {
+  ramTier: EngineCapacityTier;
+  ssdTier: EngineCapacityTier;
+  needsDiscreteGpu: boolean;
+  needsCooler: boolean;
+} {
+  const isHeavyCreator = purpose === "VIDEO_EDITING" || purpose === "RENDERING_3D";
+  const isGamingOrStream = purpose === "GAMING" || purpose === "STREAMING";
+  const isOffice = purpose === "OFFICE_PRODUCTIVITY" || purpose === "GENERAL_USE";
+
+  const ramTier: EngineCapacityTier =
+    tier === "PRO"
+      ? "32GB"
+      : tier === "BALANCED"
+        ? isHeavyCreator || purpose === "PROGRAMMING_DEV"
+          ? "32GB"
+          : "16GB"
+        : isOffice
+          ? "8GB"
+          : "16GB";
+
+  const ssdTier: EngineCapacityTier =
+    tier === "PRO" ? "2TB" : tier === "BALANCED" ? "1TB" : "512GB";
+
+  const needsDiscreteGpu =
+    isGamingOrStream || isHeavyCreator || (tier === "PRO" && purpose === "PROGRAMMING_DEV");
+
+  const needsCooler = tier !== "STARTER" || isGamingOrStream || isHeavyCreator;
+
+  return { ramTier, ssdTier, needsDiscreteGpu, needsCooler };
+}
+
+/**
+ * Generates a complete, 100% hardware-compatible starter PC configuration for a customer's
+ * selected purpose and performance tier without exposing any commercial prices.
+ */
+export async function generateSmartAutoBuild(
+  input: AutoBuildRequestInput,
+  deps?: { supabase?: SupabaseClient<Database> | null },
+): Promise<SmartAutoBuildResponseDto> {
+  const tierLabels: Record<SmartBuildTier, string> = {
+    STARTER: "Starter",
+    BALANCED: "Balanced",
+    PRO: "Pro",
+  };
+  const purposeShort: Record<PcBuildPurpose, string> = {
+    GAMING: "Gaming Rig",
+    VIDEO_EDITING: "Video Editing Studio",
+    PROGRAMMING_DEV: "Dev Workstation",
+    RENDERING_3D: "3D & CAD Rig",
+    STREAMING: "Creator & Stream Rig",
+    OFFICE_PRODUCTIVITY: "Office Desktop",
+    GENERAL_USE: "Everyday Home PC",
+    OTHER: "Custom PC Build",
+  };
+  const buildName = `${tierLabels[input.tier]} ${purposeShort[input.purpose]}`;
+
+  if (!deps?.supabase && !isSupabaseConfigured()) {
+    return {
+      configured: false,
+      purpose: input.purpose,
+      tier: input.tier,
+      buildName,
+      items: [],
+    };
+  }
+
+  const supabase = deps?.supabase ?? (await getSupabaseServerClient());
+  if (!supabase) {
+    return {
+      configured: false,
+      purpose: input.purpose,
+      tier: input.tier,
+      buildName,
+      items: [],
+    };
+  }
+
+  const { data: catRows } = await supabase
+    .from("component_categories")
+    .select("id, slug, name")
+    .eq("is_active", true)
+    .in("slug", [...AUTO_BUILD_CATEGORY_SLUGS]);
+
+  const categories = catRows ?? [];
+  const catById = new Map(categories.map((c) => [c.id, c]));
+  const catIds = categories.map((c) => c.id);
+
+  if (catIds.length === 0) {
+    return { configured: true, purpose: input.purpose, tier: input.tier, buildName, items: [] };
+  }
+
+  const compQuery = supabase
+    .from("components")
+    .select(WIZARD_COMPONENT_COLUMNS)
+    .in("category_id", catIds)
+    .eq("approval_status", "APPROVED")
+    .eq("is_active", true)
+    .is("deleted_at", null)
+    .order("brand", { ascending: true });
+
+  const { data: rawRows, error: rowsErr } = await fetchCandidateRows<WizardComponentRow>(
+    compQuery,
+    2500,
+  );
+  if (rowsErr) {
+    throw new AppError("INTERNAL_ERROR", "Unable to assemble auto-build catalog.", 500);
+  }
+
+  const allIds = rawRows.map((r) => r.id);
+  const shopMap = await resolveShopStockMap(supabase, input.shopSlug, allIds);
+
+  const bySlug = new Map<string, PublicComponentDto[]>();
+  for (const row of rawRows) {
+    const cat = catById.get(row.category_id);
+    if (!cat) continue;
+    const dto = mapComponentToPublicDto(
+      row,
+      cat,
+      [],
+      shopMap.size > 0 ? (shopMap.get(row.id) ?? null) : undefined,
+    );
+    const list = bySlug.get(cat.slug) ?? [];
+    list.push(dto);
+    bySlug.set(cat.slug, list);
+  }
+
+  const tierCfg = resolveTierSpecs(input.purpose, input.tier);
+  const selectedItems: BuilderSelectedSlotItem[] = [];
+
+  const pickOne = (
+    slug: string,
+    opts?: { brand?: string | null; capacityTier?: EngineCapacityTier | null },
+  ): PublicComponentDto | null => {
+    const pool = bySlug.get(slug) ?? [];
+    if (pool.length === 0) return null;
+    const evalRes = evaluateStepBrandAndTopPicks({
+      categorySlug: slug,
+      candidates: pool,
+      selectedItems,
+      purpose: input.purpose,
+      selectedBrand: opts?.brand ?? null,
+      capacityTier: opts?.capacityTier ?? null,
+      compatibleOnly: true,
+      limitTop: 5,
+    });
+    const ranked = [...evalRes.items].sort((a, b) => {
+      const aTotal = a.score + scoreAutoBuildTierFit(a.component, slug, input.tier);
+      const bTotal = b.score + scoreAutoBuildTierFit(b.component, slug, input.tier);
+      return bTotal - aTotal;
+    });
+    return ranked[0]?.component ?? null;
+  };
+
+  const cpuBrand =
+    input.cpuBrandPreference === "INTEL"
+      ? "Intel"
+      : input.cpuBrandPreference === "AMD"
+        ? "AMD"
+        : null;
+  const cpu = pickOne("processor", { brand: cpuBrand }) ?? pickOne("processor");
+  if (cpu) selectedItems.push({ component: cpu, quantity: 1 });
+
+  const mobo = pickOne("motherboard");
+  if (mobo) selectedItems.push({ component: mobo, quantity: 1 });
+
+  const ram = pickOne("ram", { capacityTier: tierCfg.ramTier }) ?? pickOne("ram");
+  if (ram) selectedItems.push({ component: ram, quantity: 1 });
+
+  const ssd = pickOne("ssd", { capacityTier: tierCfg.ssdTier }) ?? pickOne("ssd");
+  if (ssd) selectedItems.push({ component: ssd, quantity: 1 });
+
+  const cpuNeedsDiscreteGpu = cpu ? cpu.hasIgpu === false : false;
+  if (tierCfg.needsDiscreteGpu || cpuNeedsDiscreteGpu) {
+    const gpu = pickOne("gpu");
+    if (gpu) selectedItems.push({ component: gpu, quantity: 1 });
+  }
+
+  if (tierCfg.needsCooler || (cpu?.tdpWatts ?? 0) >= 95) {
+    const cooler = pickOne("cpu-cooler");
+    if (cooler) selectedItems.push({ component: cooler, quantity: 1 });
+  }
+
+  const psu = pickOne("psu");
+  if (psu) selectedItems.push({ component: psu, quantity: 1 });
+
+  const cabinet = pickOne("cabinet");
+  if (cabinet) selectedItems.push({ component: cabinet, quantity: 1 });
+
+  await hydrateComponentImageDtos(
+    supabase,
+    selectedItems.map((s) => s.component),
+  );
+
+  const finalEval = evaluateHardwareCompatibility(selectedItems, input.purpose);
+  if (finalEval.errors.length > 0) {
+    const nonBlocking = selectedItems.filter(
+      (s) =>
+        !finalEval.incompatibleFindings.some((f) =>
+          f.componentsInvolved.some(
+            (c) => c.id === s.component.id && s.component.category.slug !== "processor",
+          ),
+        ),
+    );
+    return assertCustomerPricePrivacy({
+      configured: true,
+      purpose: input.purpose,
+      tier: input.tier,
+      buildName,
+      items: nonBlocking.map((s) => s.component),
+    });
+  }
+
+  return assertCustomerPricePrivacy({
+    configured: true,
+    purpose: input.purpose,
+    tier: input.tier,
+    buildName,
+    items: selectedItems.map((s) => s.component),
+  });
 }

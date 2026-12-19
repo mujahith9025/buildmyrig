@@ -2,18 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, CircleDashed, FileWarning, XCircle } from "lucide-react";
+import { AlertTriangle, ChevronDown } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import {
   evaluateBuilderConfiguration,
   type BuilderSelectedSlotItem,
-  type BuilderVisualState,
 } from "@/lib/builder/compatibility";
 import { resolveCategoryBuilderRules, type PcBuildPurpose } from "@/lib/builder/selection-rules";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BuilderRecommendationsPanel } from "@/components/customer/builder-recommendations-panel";
 import { BuildNowWizard } from "@/components/customer/build-now-wizard";
 import type { HydratedBuilderWorkspaceDto } from "@/services/builder.service";
@@ -29,47 +26,6 @@ interface PcBuilderWorkspaceProps {
   initialAutofill?: CustomerEnquiryAutofillDto | null;
   initialPurpose?: PcBuildPurpose | null;
   defaultViewMode?: "wizard" | "workspace";
-}
-
-function renderCompatibilityBanner(state: BuilderVisualState) {
-  switch (state) {
-    case "COMPATIBLE":
-      return {
-        variant: "success" as const,
-        icon: CheckCircle2,
-        label: "Compatible",
-        message: "All selected components satisfy checked hardware compatibility rules.",
-      };
-    case "INCOMPATIBLE":
-      return {
-        variant: "error" as const,
-        icon: XCircle,
-        label: "Incompatible",
-        message: "Blocking hardware conflict detected. Replace the highlighted component below.",
-      };
-    case "INCOMPLETE_SPECS":
-      return {
-        variant: "warning" as const,
-        icon: FileWarning,
-        label: "Incomplete Specs",
-        message:
-          "Some selected parts are missing master compatibility attributes—verify physical fit with your shop.",
-      };
-    case "COMPATIBLE_WITH_WARNINGS":
-      return {
-        variant: "warning" as const,
-        icon: AlertTriangle,
-        label: "Needs Review",
-        message: "Review advisory notices (cooling or display output) below.",
-      };
-    default:
-      return {
-        variant: "neutral" as const,
-        icon: CircleDashed,
-        label: "Incomplete Build",
-        message: "Add remaining required core categories to verify full system compatibility.",
-      };
-  }
 }
 
 export function PcBuilderWorkspace({
@@ -92,20 +48,19 @@ export function PcBuilderWorkspace({
     initialWorkspace.selectedShop?.slug ?? "",
   );
   const [wizardStepKind, setWizardStepKind] = useState<
-    "contact" | "purpose" | "category" | "storage" | "peripherals" | "summary"
-  >("contact");
+    "purpose" | "core" | "category" | "storage" | "case-power" | "summary"
+  >("purpose");
 
   const handleStepChange = useCallback(
     (info: {
       stepIndex: number;
-      stepKind: "contact" | "purpose" | "category" | "storage" | "peripherals" | "summary";
+      stepKind: "purpose" | "core" | "category" | "storage" | "case-power" | "summary";
     }) => {
       setWizardStepKind(info.stepKind);
     },
     [],
   );
 
-  const [saving, setSaving] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
@@ -113,8 +68,6 @@ export function PcBuilderWorkspace({
   const activeShopSlug = wizardShopSlug || selectedShop?.slug || "";
   const isFinalWizardStep = wizardStepKind === "summary";
   const evaluation = useMemo(() => evaluateBuilderConfiguration(items, purpose), [items, purpose]);
-  const compatBanner = renderCompatibilityBanner(evaluation.visualState);
-  const CompatIcon = compatBanner.icon;
 
   async function syncDraftToServer(
     nextItems: BuilderSelectedSlotItem[],
@@ -216,7 +169,6 @@ export function PcBuilderWorkspace({
       return;
     }
 
-    setSaving(true);
     setSyncError(null);
     setSaveSuccessMsg(null);
     try {
@@ -246,9 +198,17 @@ export function PcBuilderWorkspace({
       setSaveSuccessMsg("Configuration saved to your account. Re-open anytime under My Builds.");
     } catch {
       setSyncError("Network error while saving build configuration.");
-    } finally {
-      setSaving(false);
     }
+  }
+
+  function handleReplaceAllItems(nextItems: BuilderSelectedSlotItem[], nextBuildName?: string) {
+    setItems(nextItems);
+    const resolvedName = nextBuildName ?? buildName;
+    if (nextBuildName) {
+      setBuildName(nextBuildName);
+    }
+    setSaveSuccessMsg(null);
+    void syncDraftToServer(nextItems, resolvedName, purpose, purposeNotes);
   }
 
   return (
@@ -276,25 +236,13 @@ export function PcBuilderWorkspace({
         initialAutofill={initialAutofill}
         isCustomerAuthenticated={isCustomerAuthenticated}
         onSelectComponent={(comp, replaceId) => applyRecommendedComponent(comp, replaceId)}
+        onReplaceAllItems={handleReplaceAllItems}
         onRemoveComponent={handleRemoveComponent}
         onRemoveComponents={handleRemoveComponents}
         onShopSlugChange={(slug) => setWizardShopSlug(slug)}
         onStepChange={handleStepChange}
         onSaveBuild={handleSaveBuildToAccount}
-        saving={saving}
       />
-
-      {isFinalWizardStep ? (
-        <div className="space-y-1 border-t border-border pt-6">
-          <h2 className="font-display text-base font-bold text-foreground sm:text-lg">
-            Smart Upgrades, Alternatives &amp; Configuration Summary
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Review optional upgrade suggestions, 3D cabinet preview, and save controls for your
-            final rig.
-          </p>
-        </div>
-      ) : null}
 
       {initialWorkspace.unavailableRemoved.length > 0 ? (
         <Alert variant="warning">
@@ -332,9 +280,13 @@ export function PcBuilderWorkspace({
         </Alert>
       ) : null}
 
-      {isFinalWizardStep ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="min-w-0 space-y-4 lg:col-span-8">
+      {isFinalWizardStep && items.length > 0 ? (
+        <details className="rounded-2xl border border-border bg-surface p-4">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-foreground">
+            <span>Optional: Check Smart Upgrade Ideas for This Rig</span>
+            <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          </summary>
+          <div className="mt-4">
             <BuilderRecommendationsPanel
               buildId={buildId}
               purpose={purpose}
@@ -344,97 +296,7 @@ export function PcBuilderWorkspace({
               onApplyComponent={applyRecommendedComponent}
             />
           </div>
-
-          <aside id="build-summary" className="space-y-4 lg:col-span-4">
-            <Card className="rounded-2xl border-border-strong bg-surface shadow-xs lg:sticky lg:top-22">
-              <CardHeader>
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-lg">Configuration Summary</CardTitle>
-                  <Badge variant={compatBanner.variant}>
-                    <CompatIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{compatBanner.label}</span>
-                  </Badge>
-                </div>
-                <CardDescription>{compatBanner.message}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4 text-xs">
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-lg border border-border bg-surface-elevated p-3">
-                    <p className="text-muted-foreground">Core Slots</p>
-                    <p className="mt-1 font-mono text-base font-bold text-foreground tabular-nums">
-                      {evaluation.progress.completedCoreSteps} /{" "}
-                      {evaluation.progress.totalCoreSteps}
-                    </p>
-                  </div>
-                  <div className="rounded-lg border border-border bg-surface-elevated p-3">
-                    <p className="text-muted-foreground">Selected Parts</p>
-                    <p className="mt-1 font-mono text-base font-bold text-primary tabular-nums">
-                      {items.length} {items.length === 1 ? "part" : "parts"}
-                    </p>
-                  </div>
-                </div>
-
-                {evaluation.errors.length > 0 ? (
-                  <Alert variant="error">
-                    <AlertTitle>Blocking Conflicts</AlertTitle>
-                    <AlertDescription>
-                      <ul className="mt-1 list-disc space-y-1 pl-4">
-                        {evaluation.errors.map((err) => (
-                          <li key={err}>{err}</li>
-                        ))}
-                      </ul>
-                    </AlertDescription>
-                  </Alert>
-                ) : null}
-
-                {evaluation.warnings.length > 0 ? (
-                  <Alert variant="warning">
-                    <AlertTitle>Compatibility Advisories</AlertTitle>
-                    <AlertDescription>
-                      <ul className="mt-1 list-disc space-y-1 pl-4">
-                        {evaluation.warnings.map((warn) => (
-                          <li key={warn}>{warn}</li>
-                        ))}
-                      </ul>
-                    </AlertDescription>
-                  </Alert>
-                ) : null}
-
-                <div className="space-y-2 border-t border-border pt-3">
-                  <p className="font-semibold text-foreground">
-                    Selected Components ({items.reduce((s, i) => s + i.quantity, 0)})
-                  </p>
-                  {items.length === 0 ? (
-                    <p className="text-muted-foreground">
-                      No hardware selected yet. Use the Build Now steps above to assemble your rig.
-                    </p>
-                  ) : (
-                    <ul className="space-y-2">
-                      {items.map(({ component, quantity }) => (
-                        <li
-                          key={component.id}
-                          className="flex items-start justify-between gap-2 rounded-lg border border-border bg-surface-elevated px-2.5 py-2"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-[11px] font-medium text-muted-foreground">
-                              {component.category.name}
-                            </p>
-                            <p className="truncate font-semibold text-foreground">
-                              {component.brand} {component.modelName}
-                            </p>
-                          </div>
-                          <Badge variant="neutral" className="shrink-0 font-mono">
-                            x{quantity}
-                          </Badge>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </aside>
-        </div>
+        </details>
       ) : null}
     </div>
   );

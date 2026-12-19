@@ -12,6 +12,7 @@ import {
   verifyBuildReportToken,
 } from "@/lib/pdf/report-storage";
 import { evaluateStepBrandAndTopPicks } from "@/lib/recommendations/engine";
+import { autoBuildRequestSchema } from "@/lib/validation/builder-wizard";
 import {
   assertCustomerPricePrivacy,
   findForbiddenCommercialKeys,
@@ -365,5 +366,19 @@ describe("Build Now Brand Visuals, Top-3 Step Recommendations & Branded PDF", ()
     expect(assertCustomerPricePrivacy({ msg })).toEqual({ msg });
     const waUrl = buildWhatsAppClickToChatUrl("919789860286", msg);
     expect(waUrl).toContain("https://wa.me/919789860286?text=");
+  });
+
+  it("validates 1-Click Smart Auto-Build request tiers and rejects invalid tier names", () => {
+    const valid = autoBuildRequestSchema.parse({
+      purpose: "GAMING",
+      tier: "BALANCED",
+      cpuBrandPreference: "AMD",
+      shopSlug: "bls-laptop-service",
+    });
+    expect(valid.purpose).toBe("GAMING");
+    expect(valid.tier).toBe("BALANCED");
+    expect(() =>
+      autoBuildRequestSchema.parse({ purpose: "GAMING", tier: "UNLIMITED_PRICE" }),
+    ).toThrow();
   });
 });

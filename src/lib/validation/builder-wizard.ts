@@ -91,6 +91,26 @@ export const wizardPdfReportRequestSchema = z
 
 export type WizardPdfReportRequestInput = z.infer<typeof wizardPdfReportRequestSchema>;
 
+export const SMART_BUILD_TIERS = ["STARTER", "BALANCED", "PRO"] as const;
+export type SmartBuildTier = (typeof SMART_BUILD_TIERS)[number];
+
+export const autoBuildRequestSchema = z
+  .object({
+    purpose: z.enum(PC_BUILD_PURPOSES),
+    tier: z.enum(SMART_BUILD_TIERS).default("BALANCED"),
+    cpuBrandPreference: z.enum(["INTEL", "AMD"]).optional().nullable(),
+    shopSlug: z
+      .string()
+      .trim()
+      .max(120)
+      .regex(/^[a-z0-9-]*$/)
+      .optional()
+      .nullable(),
+  })
+  .strip();
+
+export type AutoBuildRequestInput = z.infer<typeof autoBuildRequestSchema>;
+
 export function sanitizeWizardPayload<T>(payload: T): T {
   return assertCustomerPricePrivacy(payload);
 }

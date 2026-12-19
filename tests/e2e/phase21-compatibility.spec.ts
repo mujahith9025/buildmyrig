@@ -49,7 +49,7 @@ test.describe("BuildMyRig Phase 21 Compatibility Engine", () => {
       await page.goto("/builder", { waitUntil: "domcontentloaded" });
 
       await expect(
-        page.getByRole("heading", { name: /Where should we send your PC report\?/i }),
+        page.getByRole("heading", { name: /What will you use this PC for\?/i }),
       ).toBeVisible();
       await expect(
         page.getByRole("heading", { name: /Hardware Compatibility Verification/i }),
